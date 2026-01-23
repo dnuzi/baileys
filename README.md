@@ -366,17 +366,6 @@ await sock.sendMessage(jid, {
 
 ---
 
-## 💡 Examples
-
-Explore ready-to-run demos in the [examples](https://github.com/DanuZz/baileyz/tree/main/examples) folder:
-- `bot-basics.js`: Simple echo bot.
-- `interactive-menu.js`: Dynamic button flows.
-- `ecommerce-bot.js`: Product catalogs and payments.
-
-Run with: `node examples/bot-basics.js`.
-
----
-
 ## 🚀 Why Baileyz?
 
 In a sea of WhatsApp libraries, Baileyz stands out with:
