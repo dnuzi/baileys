@@ -364,8 +364,6 @@ await sock.sendMessage(jid, {
 }, { quoted: m });
 ```
 
-For exhaustive API docs, visit [baileyz.dev/docs](https://baileyz.dev/docs) or the [source code](https://github.com/DanuZz/baileyz).
-
 ---
 
 ## 💡 Examples
@@ -393,7 +391,7 @@ Switch to Baileyz for automation that just *works*.
 
 ## 📄 License
 
-MIT © [DanuZz](https://x.com/DanuZz). See [LICENSE](https://github.com/DanuZz/baileyz/blob/main/LICENSE) for details.
+MIT © [DanuZz](https://danuzz.movanest.xyz). See [LICENSE](https://github.com/DanuZz/baileyz/blob/main/LICENSE) for details.
 
 ---
 
