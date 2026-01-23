@@ -328,7 +328,7 @@ await sock.sendMessage(jid, {
         name: 'cta_url',
         buttonParamsJson: JSON.stringify({
           display_text: 'Read More',
-          url: 'https://t.me/DanuZz',
+          url: 'https://www.movanest.xyz',
           merchant_url: 'https://npmjs.com/baileyz'
         })
       }
