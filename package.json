@@ -1,6 +1,6 @@
 {
     "name": "baileyz",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "WhatsApp Web API Library Modification By DanuZz",
     "keywords": [
         "whatsapp",
@@ -17,7 +17,7 @@
         "botwa",
         "danuzz"
     ],
-    "homepage": "https://www.npmjs.com/package/baileyz",
+    "homepage": "https://www.movanest.xyz",
     "repository": {
         "url": "https://www.npmjs.com/package/baileyz"
     },
@@ -81,7 +81,7 @@
         "open": "^8.4.2",
         "qrcode-terminal": "^0.12.0",
         "release-it": "^15.10.3",
-        "sharp": "^0.30.5",
+        "sharp": "^0.34.5",
         "ts-jest": "^27.0.3",
         "ts-node": "^10.8.1",
         "typedoc": "^0.24.7",
@@ -92,7 +92,7 @@
         "jimp": "^0.16.1",
         "link-preview-js": "^3.0.0",
         "qrcode-terminal": "^0.12.0",
-        "sharp": "^0.32.2"
+        "sharp": "^0.34.5"
     },
     "peerDependenciesMeta": {
         "jimp": {
