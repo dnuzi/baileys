@@ -1,23 +1,23 @@
 {
-    "name": "@yumenative/baileys",
+    "name": "baileyz",
     "version": "2.0.3",
-    "description": "WhatsApp API Modification By K",
+    "description": "WhatsApp Web API Library Modification By DanuZz",
     "keywords": [
         "whatsapp",
-        "laurine-wabot",
+        "movanest",
         "baileys",
         "whatsapp-web",
         "whatsapp-chat",
         "whatsapp-group",
         "botwa",
-        "stvnnvs"
+        "danuzz"
     ],
-    "homepage": "https://www.npmjs.com/package/@stvnnvs/baileys",
+    "homepage": "https://www.npmjs.com/package/baileyz",
     "repository": {
-        "url": "https://www.npmjs.com/package/@stvnnvs/baileys"
+        "url": "https://www.npmjs.com/package/baileyz"
     },
     "license": "MIT",
-    "author": "Adhiraj Singh",
+    "author": "DanuZz Lk",
     "main": "lib/index.js",
     "types": "lib/index.d.ts",
     "files": [
