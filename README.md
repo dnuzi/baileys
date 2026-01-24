@@ -366,6 +366,330 @@ await sock.sendMessage(jid, {
 
 ---
 
+## 📺 YouTube Downloader & Search Usage Examples
+
+### 1️⃣ YouTube Search
+
+**JavaScript:**
+```javascript
+const { search } = require('baileyz');
+
+console.log('=== Testing Search ===');
+search('rick astley never gonna give you up', { limit: 5 })
+  .then(results => {
+    console.log('Search Results:', results);
+    console.log('First result title:', results[0].title);
+    console.log('First result URL:', results[0].url);
+  })
+  .catch(err => console.error('Search Error:', err.message));
+```
+
+**Python:**
+```python
+import subprocess, json
+
+command = 'node -e "const { search } = require(\'baileyz\'); search(\'coding tutorial\', { limit: 5 }).then(r => console.log(JSON.stringify(r)))"'
+result = subprocess.getoutput(command)
+data = json.loads(result)
+print(data)
+```
+
+---
+
+### 2️⃣ Download YouTube Audio (MP3) with Random Quality (Default)
+
+**JavaScript:**
+```javascript
+const { ytmp3 } = require('baileyz');
+
+console.log('=== Testing ytmp3 with random quality (passing null) ===');
+ytmp3('https://www.youtube.com/watch?v=dQw4w9WgXcQ', null)
+  .then(result => {
+    console.log('Random MP3 Result (quality:', result.quality, '):');
+    console.log('Title:', result.title);
+    console.log('Download URL:', result.downloadUrl);
+  })
+  .catch(err => console.error('Random MP3 Error:', err.message));
+```
+
+**Python:**
+```python
+import subprocess, json
+
+command = 'node -e "const { ytmp3 } = require(\'baileyz\'); ytmp3(\'https://www.youtube.com/watch?v=dQw4w9WgXcQ\', null).then(r => console.log(JSON.stringify(r)))"'
+result = subprocess.getoutput(command)
+data = json.loads(result)
+print(data)
+```
+
+---
+
+### 3️⃣ Download YouTube Audio (MP3) with Specific Quality
+
+**JavaScript:**
+```javascript
+const { ytmp3 } = require('baileyz');
+
+console.log('=== Testing ytmp3 with explicit quality (128k) ===');
+ytmp3('https://www.youtube.com/watch?v=dQw4w9WgXcQ', '128k')
+  .then(result => {
+    console.log('Title:', result.title);
+    console.log('Author:', result.author);
+    console.log('Format:', result.format);
+    console.log('Quality:', result.quality);
+    console.log('Download URL:', result.downloadUrl);
+  })
+  .catch(err => console.error('Explicit MP3 Error:', err.message));
+```
+
+**Python:**
+```python
+import subprocess, json
+
+command = 'node -e "const { ytmp3 } = require(\'baileyz\'); ytmp3(\'https://www.youtube.com/watch?v=dQw4w9WgXcQ\', \'128k\').then(r => console.log(JSON.stringify(r)))"'
+result = subprocess.getoutput(command)
+data = json.loads(result)
+print(data)
+```
+
+---
+
+### 4️⃣ Download YouTube Video (MP4) with Random Quality (Default)
+
+**JavaScript:**
+```javascript
+const { ytmp4 } = require('baileyz');
+
+console.log('=== Testing ytmp4 with random quality (passing null) ===');
+ytmp4('https://www.youtube.com/watch?v=dQw4w9WgXcQ', null)
+  .then(result => {
+    console.log('Random MP4 Result (quality:', result.quality, '):');
+    console.log('Title:', result.title);
+    console.log('Download URL:', result.downloadUrl);
+  })
+  .catch(err => console.error('Random MP4 Error:', err.message));
+```
+
+**Python:**
+```python
+import subprocess, json
+
+command = 'node -e "const { ytmp4 } = require(\'baileyz\'); ytmp4(\'https://www.youtube.com/watch?v=dQw4w9WgXcQ\', null).then(r => console.log(JSON.stringify(r)))"'
+result = subprocess.getoutput(command)
+data = json.loads(result)
+print(data)
+```
+
+---
+
+### 5️⃣ Download YouTube Video (MP4) with Specific Resolution
+
+**JavaScript:**
+```javascript
+const { ytmp4 } = require('baileyz');
+
+console.log('=== Testing ytmp4 with explicit quality (360p) ===');
+ytmp4('https://www.youtube.com/watch?v=dQw4w9WgXcQ', '360p')
+  .then(result => {
+    console.log('Title:', result.title);
+    console.log('Author:', result.author);
+    console.log('Format:', result.format);
+    console.log('Quality:', result.quality);
+    console.log('Download URL:', result.downloadUrl);
+  })
+  .catch(err => console.error('Explicit MP4 Error:', err.message));
+```
+
+**Python:**
+```python
+import subprocess, json
+
+command = 'node -e "const { ytmp4 } = require(\'baileyz\'); ytmp4(\'https://www.youtube.com/watch?v=dQw4w9WgXcQ\', \'360p\').then(r => console.log(JSON.stringify(r)))"'
+result = subprocess.getoutput(command)
+data = json.loads(result)
+print(data)
+```
+
+---
+
+### 6️⃣ Saving Files to Disk
+
+Use the options object `{ path: './filename.ext' }` to save files directly.
+
+**JavaScript (MP3 Save Example):**
+```javascript
+const { ytmp3 } = require('baileyz');
+const path = require('path');
+
+const savePath = path.join(__dirname, 'test_audio.mp3');
+ytmp3('https://www.youtube.com/watch?v=dQw4w9WgXcQ', '128k', { path: savePath })
+  .then(result => {
+    console.log('Title:', result.title);
+    console.log('Author:', result.author);
+    console.log('Format:', result.format);
+    console.log('Quality:', result.quality);
+    console.log('Saved to:', result.savedTo);
+  })
+  .catch(err => console.error('Save Error:', err.message));
+```
+
+**JavaScript (MP4 Save Example):**
+```javascript
+const { ytmp4 } = require('baileyz');
+const path = require('path');
+
+const savePath = path.join(__dirname, 'test_video.mp4');
+ytmp4('https://www.youtube.com/watch?v=dQw4w9WgXcQ', '360p', { path: savePath })
+  .then(result => {
+    console.log('Title:', result.title);
+    console.log('Author:', result.author);
+    console.log('Format:', result.format);
+    console.log('Quality:', result.quality);
+    console.log('Saved to:', result.savedTo);
+  })
+  .catch(err => console.error('Save Error:', err.message));
+```
+
+**Python (MP3 Save Example):**
+```python
+import subprocess, json
+
+command = 'node -e "const { ytmp3 } = require(\'baileyz\'); ytmp3(\'https://www.youtube.com/watch?v=dQw4w9WgXcQ\', \'128k\', { path: \'./audio.mp3\' }).then(r => console.log(JSON.stringify(r)))"'
+result = subprocess.getoutput(command)
+data = json.loads(result)
+print(data)
+```
+
+---
+
+## 📋 API Reference
+
+### search(query, options)
+
+Search YouTube for videos or playlists.
+
+```javascript
+const { search } = require('baileyz');
+
+const results = await search('query', { limit: 10, type: 'video' });
+```
+
+**Options:**
+| Parameter | Type | Description | Default |
+|-----------|------|-------------|---------|
+| `limit` | `number` | Max results to return | `10` |
+| `type` | `string` | `'video'` or `'playlist'` | `'video'` |
+
+**Returns:** `Array<Object>`
+```javascript
+[
+  {
+    title: "Video Title",
+    url: "https://www.youtube.com/watch?v=...",
+    author: "Channel Name",
+    duration: 212,
+    // ... other metadata
+  }
+]
+```
+
+---
+
+### ytmp3(url, quality, options)
+
+Download YouTube audio as MP3.
+
+```javascript
+const { ytmp3 } = require('baileyz');
+
+// Without saving (returns download URL)
+const result = await ytmp3('https://youtube.com/watch?v=VIDEO_ID', '128k');
+
+// With saving to file
+const result = await ytmp3('https://youtube.com/watch?v=VIDEO_ID', '128k', { path: './audio.mp3' });
+```
+
+**Parameters:**
+| Parameter | Type | Description | Default |
+|-----------|------|-------------|---------|
+| `url` | `string` | YouTube video URL | Required |
+| `quality` | `string\|null` | Audio quality (`32k`, `64k`, `128k`, `192k`, `256k`, `320k`, `best`) | Random if `null` |
+| `options.path` | `string` | File path to save | `undefined` |
+| `options.retries` | `number` | Max download retries | `3` |
+
+**Returns:** `Object`
+```javascript
+// Without save path:
+{
+  title: "Video Title",
+  author: "Channel Name",
+  format: "mp3",
+  quality: "128k",
+  duration: 212,
+  downloadUrl: "https://..."
+}
+
+// With save path:
+{
+  title: "Video Title",
+  author: "Channel Name",
+  format: "mp3",
+  quality: "128k",
+  duration: 212,
+  savedTo: "./audio.mp3"
+}
+```
+
+---
+
+### ytmp4(url, quality, options)
+
+Download YouTube video as MP4.
+
+```javascript
+const { ytmp4 } = require('baileyz');
+
+// Without saving (returns download URL)
+const result = await ytmp4('https://youtube.com/watch?v=VIDEO_ID', '360p');
+
+// With saving to file
+const result = await ytmp4('https://youtube.com/watch?v=VIDEO_ID', '720p', { path: './video.mp4' });
+```
+
+**Parameters:**
+| Parameter | Type | Description | Default |
+|-----------|------|-------------|---------|
+| `url` | `string` | YouTube video URL | Required |
+| `quality` | `string\|null` | Video quality (`144p`, `240p`, `360p`, `480p`, `720p`, `1080p`, `best`) | Random if `null` |
+| `options.path` | `string` | File path to save | `undefined` |
+| `options.retries` | `number` | Max download retries | `3` |
+
+**Returns:** `Object`
+```javascript
+// Without save path:
+{
+  title: "Video Title",
+  author: "Channel Name",
+  format: "mp4",
+  quality: "360p",
+  duration: 212,
+  downloadUrl: "https://..."
+}
+
+// With save path:
+{
+  title: "Video Title",
+  author: "Channel Name",
+  format: "mp4",
+  quality: "360p",
+  duration: 212,
+  filesize: 15728640,
+  savedTo: "./video.mp4"
+}
+```
+
+---
+
 ## 🚀 Why Baileyz?
 
 In a sea of WhatsApp libraries, Baileyz stands out with:
@@ -373,6 +697,7 @@ In a sea of WhatsApp libraries, Baileyz stands out with:
 - **Future-Proof**: Proactive updates for WhatsApp's evolving API—multi-device, interactive v2, and beyond.
 - **Developer-First**: TypeScript natives, zero-config auth, and hookable events for custom logic.
 - **Production-Grade**: Powers 10k+ sessions daily in bots from startups to enterprises.
+- **Built-in Media Magic**: Seamless YouTube integration via `ytmp4`/`ytmp3`/`search` for instant audio/video downloads—perfect for media bots. Fetch, convert, and send MP3s in seconds without extra deps.
 
 Switch to Baileyz for automation that just *works*.
 
