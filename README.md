@@ -48,6 +48,10 @@ pnpm add baileyz
 
 ---
 
+<details>
+
+<summary><strong>Click to expand: Baileyz Some Usage Things</strong></summary>
+
 ## 📖 Quick Start
 
 1. **Initialize the Socket**:
@@ -364,6 +368,8 @@ await sock.sendMessage(jid, {
 }, { quoted: m });
 ```
 
+</details>
+
 ---
 
 ## 📺 YouTube Downloader & Search Usage Examples
@@ -381,19 +387,12 @@ await sock.sendMessage(jid, {
 const { search } = require('baileyz');
 
 console.log('=== Testing Search ===');
-
 search('rick astley never gonna give you up', { limit: 5 })
-
   .then(results => {
-
     console.log('Search Results:', results);
-
     console.log('First result title:', results[0].title);
-
     console.log('First result URL:', results[0].url);
-
   })
-
   .catch(err => console.error('Search Error:', err.message));
 
 ```
@@ -403,13 +402,9 @@ search('rick astley never gonna give you up', { limit: 5 })
 ```python
 
 import subprocess, json
-
 command = 'node -e "const { search } = require(\'baileyz\'); search(\'coding tutorial\', { limit: 5 }).then(r => console.log(JSON.stringify(r)))"'
-
 result = subprocess.getoutput(command)
-
 data = json.loads(result)
-
 print(data)
 
 ```
@@ -423,19 +418,12 @@ print(data)
 const { ytmp3 } = require('baileyz');
 
 console.log('=== Testing ytmp3 with random quality (passing null) ===');
-
 ytmp3('https://www.youtube.com/watch?v=dQw4w9WgXcQ', null)
-
   .then(result => {
-
     console.log('Random MP3 Result (quality:', result.quality, '):');
-
     console.log('Title:', result.title);
-
     console.log('Download URL:', result.downloadUrl);
-
   })
-
   .catch(err => console.error('Random MP3 Error:', err.message));
 
 ```
@@ -445,13 +433,9 @@ ytmp3('https://www.youtube.com/watch?v=dQw4w9WgXcQ', null)
 ```python
 
 import subprocess, json
-
 command = 'node -e "const { ytmp3 } = require(\'baileyz\'); ytmp3(\'https://www.youtube.com/watch?v=dQw4w9WgXcQ\', null).then(r => console.log(JSON.stringify(r)))"'
-
 result = subprocess.getoutput(command)
-
 data = json.loads(result)
-
 print(data)
 
 ```
@@ -465,23 +449,14 @@ print(data)
 const { ytmp3 } = require('baileyz');
 
 console.log('=== Testing ytmp3 with explicit quality (128k) ===');
-
 ytmp3('https://www.youtube.com/watch?v=dQw4w9WgXcQ', '128k')
-
   .then(result => {
-
     console.log('Title:', result.title);
-
     console.log('Author:', result.author);
-
     console.log('Format:', result.format);
-
     console.log('Quality:', result.quality);
-
     console.log('Download URL:', result.downloadUrl);
-
   })
-
   .catch(err => console.error('Explicit MP3 Error:', err.message));
 
 ```
@@ -491,13 +466,9 @@ ytmp3('https://www.youtube.com/watch?v=dQw4w9WgXcQ', '128k')
 ```python
 
 import subprocess, json
-
 command = 'node -e "const { ytmp3 } = require(\'baileyz\'); ytmp3(\'https://www.youtube.com/watch?v=dQw4w9WgXcQ\', \'128k\').then(r => console.log(JSON.stringify(r)))"'
-
 result = subprocess.getoutput(command)
-
 data = json.loads(result)
-
 print(data)
 
 ```
@@ -511,19 +482,12 @@ print(data)
 const { ytmp4 } = require('baileyz');
 
 console.log('=== Testing ytmp4 with random quality (passing null) ===');
-
 ytmp4('https://www.youtube.com/watch?v=dQw4w9WgXcQ', null)
-
   .then(result => {
-
     console.log('Random MP4 Result (quality:', result.quality, '):');
-
     console.log('Title:', result.title);
-
     console.log('Download URL:', result.downloadUrl);
-
   })
-
   .catch(err => console.error('Random MP4 Error:', err.message));
 
 ```
@@ -533,13 +497,9 @@ ytmp4('https://www.youtube.com/watch?v=dQw4w9WgXcQ', null)
 ```python
 
 import subprocess, json
-
 command = 'node -e "const { ytmp4 } = require(\'baileyz\'); ytmp4(\'https://www.youtube.com/watch?v=dQw4w9WgXcQ\', null).then(r => console.log(JSON.stringify(r)))"'
-
 result = subprocess.getoutput(command)
-
 data = json.loads(result)
-
 print(data)
 
 ```
@@ -553,23 +513,14 @@ print(data)
 const { ytmp4 } = require('baileyz');
 
 console.log('=== Testing ytmp4 with explicit quality (360p) ===');
-
 ytmp4('https://www.youtube.com/watch?v=dQw4w9WgXcQ', '360p')
-
   .then(result => {
-
     console.log('Title:', result.title);
-
     console.log('Author:', result.author);
-
     console.log('Format:', result.format);
-
     console.log('Quality:', result.quality);
-
     console.log('Download URL:', result.downloadUrl);
-
   })
-
   .catch(err => console.error('Explicit MP4 Error:', err.message));
 
 ```
@@ -579,13 +530,9 @@ ytmp4('https://www.youtube.com/watch?v=dQw4w9WgXcQ', '360p')
 ```python
 
 import subprocess, json
-
 command = 'node -e "const { ytmp4 } = require(\'baileyz\'); ytmp4(\'https://www.youtube.com/watch?v=dQw4w9WgXcQ\', \'360p\').then(r => console.log(JSON.stringify(r)))"'
-
 result = subprocess.getoutput(command)
-
 data = json.loads(result)
-
 print(data)
 
 ```
@@ -605,21 +552,13 @@ const path = require('path');
 const savePath = path.join(__dirname, 'test_audio.mp3');
 
 ytmp3('https://www.youtube.com/watch?v=dQw4w9WgXcQ', '128k', { path: savePath })
-
   .then(result => {
-
     console.log('Title:', result.title);
-
     console.log('Author:', result.author);
-
     console.log('Format:', result.format);
-
     console.log('Quality:', result.quality);
-
     console.log('Saved to:', result.savedTo);
-
   })
-
   .catch(err => console.error('Save Error:', err.message));
 
 ```
@@ -631,25 +570,15 @@ ytmp3('https://www.youtube.com/watch?v=dQw4w9WgXcQ', '128k', { path: savePath })
 const { ytmp4 } = require('baileyz');
 
 const path = require('path');
-
 const savePath = path.join(__dirname, 'test_video.mp4');
-
 ytmp4('https://www.youtube.com/watch?v=dQw4w9WgXcQ', '360p', { path: savePath })
-
   .then(result => {
-
     console.log('Title:', result.title);
-
     console.log('Author:', result.author);
-
     console.log('Format:', result.format);
-
     console.log('Quality:', result.quality);
-
     console.log('Saved to:', result.savedTo);
-
   })
-
   .catch(err => console.error('Save Error:', err.message));
 
 ```
@@ -661,11 +590,8 @@ ytmp4('https://www.youtube.com/watch?v=dQw4w9WgXcQ', '360p', { path: savePath })
 import subprocess, json
 
 command = 'node -e "const { ytmp3 } = require(\'baileyz\'); ytmp3(\'https://www.youtube.com/watch?v=dQw4w9WgXcQ\', \'128k\', { path: \'./audio.mp3\' }).then(r => console.log(JSON.stringify(r)))"'
-
 result = subprocess.getoutput(command)
-
 data = json.loads(result)
-
 print(data)
 
 ```
