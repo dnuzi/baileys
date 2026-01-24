@@ -386,7 +386,7 @@ MIT © [DanuZz](https://danuzz.movanest.xyz). See [LICENSE](https://github.com/D
 
 ## 📞 Support & Contact
 
-- **Main Site**: [baileyz.dev](https://www.movanest.xyz)
+- **Main Site**: [MovaNest](https://www.movanest.xyz)
 - **Contact Site**: [@DanuZz](https://danuzz.movanest.xyz)
 
 **Built with ❤️ for the WhatsApp dev community. Let's automate the future!** 🚀
