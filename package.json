@@ -1,6 +1,6 @@
 {
     "name": "baileyz",
-    "version": "1.0.4-rc.1", 
+    "version": "1.0.5", 
     "description": "WhatsApp Web API Library Modification By DanuZz",
     "keywords": [
         "whatsapp",
@@ -12,7 +12,6 @@
         "whatsapp-bot",
         "automation",
         "js-whatsapp", 
-        "ytdl",
         "whatsapp-api", 
         "baileys-mod",
         "botwa",
