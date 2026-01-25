@@ -94,9 +94,141 @@ pnpm add baileyz
 
 ---
 
+| Category | Description |
+|---|---|
+|channels | Seamlessly send messages to WhatsApp Channels. |
+| 🖱️ Buttons | Create interactive messages with button options and quick replies. |
+| 🖼️ Albums | Send grouped images or videos as an album (carousel-like format). |
+| 👤 LID Grouping | Handle group operations using the latest @lid addressing style. |
+| 🤖 AI Message Style | Add a stylized “AI” icon to messages. |
+| 📷 HD Profile Pics | Upload full-size profile pictures without cropping. |
+| 🔐 Pairing Code | Generate custom alphanumeric pairing codes. |
+| 🛠️ Dev Experience | Reduced noise from logs with optimized libsignal printouts. |
+
+---
+
 ## 🔧 API Reference
 
 ### Utility Functions
+
+## 🚀 Features & Usage
+
+### 📬 Newsletter Control
+Manage WhatsApp Newsletters (Channels), from creation to message interactions.
+
+```js
+// Create a newsletter
+await sock.newsletterCreate("Mova Update");
+
+// Update description
+await sock.newsletterUpdateDescription(
+  "1234XXXX@newsletter",
+  "YOO updates come daily"
+);
+
+// React to a channel message
+await sock.newsletterReactMessage(
+  "1234XXXX@newsletter",
+  "192",
+  "💜"
+);
+```
+
+---
+
+### 📌 Interactive Messaging
+Send interactive messages using buttons to increase user engagement.
+
+```js
+const buttons = [
+  { buttonId: "btn1", buttonText: { displayText: "Click Me" }, type: 1 },
+  { buttonId: "btn2", buttonText: { displayText: "Visit Site" }, type: 1 }
+];
+
+await sock.sendMessage(id, {
+  text: "Choose one:",
+  footer: "Mova - Nest | Lk",
+  buttons,
+  headerType: 1
+});
+```
+
+---
+
+### 🖼️ Send Album
+Send multiple media (images or videos) in a single album message.
+
+```js
+const media = [
+  { image: { url: "https://example.com/pic1.jpg" } },
+  { video: { url: "https://example.com/clip.mp4" } }
+];
+
+await sock.sendMessage(
+  id,
+  { album: media, caption: "Memories 💫" }
+);
+```
+
+---
+
+### 🔐 Custom Pairing Code
+Pair a WhatsApp device using a custom code.
+
+```js
+const code = await sock.requestPairingCode("94XXXXXXXX","THANKUU1");
+
+console.log("Pairing Code:", code);
+```
+
+---
+
+### 📊 Poll Creation
+Create polls for quick voting in chats or groups.
+
+```js
+await sock.sendMessage(id, {
+  poll: {
+    name: "Favorite Color?",
+    values: ["Red", "Blue", "Green"],
+    selectableCount: 1
+  }
+});
+```
+
+---
+
+### 📍 Location Sharing
+Share a location complete with coordinates and address.
+
+```js
+await sock.sendMessage(id, {
+  location: {
+    degreesLatitude: 37.422,
+    degreesLongitude: -122.084,
+    name: "Googleplex",
+    address: "1600 Amphitheatre Pkwy, Mountain View"
+  }
+});
+```
+
+---
+
+### 👥 Group Management
+Manage WhatsApp groups: create groups, add members, and update descriptions.
+
+```js
+const group = await sock.groupCreate(
+  "My New Group",
+  [number1, number2]
+);
+
+await sock.groupAdd(group.id, [number3]);
+await sock.groupUpdateDescription(
+  group.id,
+  "This is our awesome group!"
+);
+```
 
 #### Get Newsletter/Channel ID
 Extracts the ID from a WhatsApp channel URL.
@@ -105,6 +237,8 @@ Extracts the ID from a WhatsApp channel URL.
 const channelId = await sock.newsletterId('https://whatsapp.com/channel/CHANNEL_ID');
 console.log(channelId); // Outputs: CHANNEL_ID
 ```
+
+---
 
 #### Check Banned Number
 Verifies if a JID (phone number) is banned.
