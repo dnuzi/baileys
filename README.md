@@ -1,532 +1,374 @@
-# Baileyz
+# 🌟 @dnuzi/baileys
 
-[![npm version](https://badge.fury.io/js/baileyz.svg)](https://badge.fury.io/js/baileyz)
+[![npm version](https://badge.fury.io/js/@dnuzi%2Fbaileys.svg)](https://badge.fury.io/js/@dnuzi/baileys)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Node.js Version](https://img.shields.io/node/v/baileyz.svg)](https://nodejs.org/)
-[![Downloads](https://img.shields.io/npm/dm/baileyz.svg)](https://npmjs.com/package/baileyz)
+[![Node.js Version](https://img.shields.io/node/v/@dnuzi/baileys.svg)](https://nodejs.org/)
+[![Downloads](https://img.shields.io/npm/dm/@dnuzi/baileys.svg)](https://npmjs.com/package/@dnuzi/baileys)
 
 <p align="center">
-  <img src="https://github.com/dnuzi/mova-npm-media/blob/main/baileyz.gif" alt="Baileyz Thumbnail" width="500" />
+  <img src="https://github.com/dnuzi/mova-npm-media/blob/main/baileyz.gif" alt="@dnuzi/baileys Thumbnail" width="500" />
 </p>
 
-**Baileyz** is a cutting-edge, open-source Node.js library for seamless WhatsApp automation and integration. Built on WebSocket technology, it bypasses browser dependencies to deliver lightweight, high-performance connections. Ideal for developers crafting bots, chat automations, customer service platforms, and dynamic communication tools, Baileyz empowers you with robust message handling, group management, interactive elements, and secure multi-device support.
+**@dnuzi/baileys** is a powerful, lightweight, and actively maintained fork of Baileys — a WebSocket-based Node.js library for seamless WhatsApp automation. It delivers high performance without browser dependencies and includes many enhancements for modern WhatsApp features.
 
-Actively maintained with a focus on stability, security, and extensibility, Baileyz evolves alongside WhatsApp's ecosystem. Customize pairing with proprietary codes for uninterrupted sessions, and leverage modular design for effortless integration into any stack—be it Express servers, serverless functions, or microservices.
+Ideal for bots, customer service tools, interactive automations, e-commerce, and more.
 
-> **Developer**: [@DanuZz](https://danuzz.movanest.xyz) | **Repository**: [npmjs.com/package/baileyz](https://npmjs.com/package/baileyz)
+### ⚙️ Key Enhancements
 
----
+- **Advanced Pairing**: Custom alphanumeric pairing codes with improved reliability.
+- **Rich Interactive Messages**: Buttons, lists, native flows, carousels, limited-time offers, polls, events, and more.
+- **Media & Albums**: Full album (carousel) support, HD profile pics, thumbnails, buffer-only documents.
+- **Newsletter/Channel Tools**: Create, update, react, and manage WhatsApp Channels.
+- **Extra Message Types**: Group status, AI labels, view-once variants, external ad replies, payment messages, sticker packs, and raw proto support.
+- **Utilities**: `findUserId`, custom pairing, better session management, and more.
+- **Multi-Device Ready** with stable reconnection.
 
-## 🌟 Key Features
-
-- **Advanced Pairing & Authentication**: Auto-pairing with custom codes; resolves legacy disconnection issues for rock-solid reliability.
-- **Interactive Messaging Suite**: Native support for action buttons, dynamic menus, polls, events, and limited-time offers.
-- **Multi-Device Compatibility**: Fully aligned with WhatsApp's latest multi-device beta—scale across phones and desktops.
-- **Session Management**: Intelligent auto-save/load for persistent, crash-resistant operations.
-- **Media & Content Handling**: Albums, documents (buffer-only), thumbnails, and product catalogs with seamless embedding.
-- **Utility Functions**: Channel ID extraction, ban checks, payment requests, and more for streamlined workflows.
-- **Lightweight & Modular**: Minimal footprint (~X KB gzipped); extend via plugins or hooks.
-- **TypeScript Ready**: Full typings for type-safe development; ES modules and CommonJS support.
+> **Developer**: [@DanuZz](https://danuzz.movanest.xyz)  
+> **Repository**: [npmjs.com/package/@dnuzi/baileys](https://npmjs.com/package/@dnuzi/baileys)
 
 ---
 
 ## 🚀 Installation
 
-Install via npm, yarn, or pnpm:
-
 ```bash
-npm install baileyz
+npm install @dnuzi/baileys
 # or
-yarn add baileyz
+yarn add @dnuzi/baileys
 # or
-pnpm add baileyz
+pnpm add @dnuzi/baileys
 ```
 
-**Requirements**:
-- Node.js ≥ 18.x
-- No additional dependencies for core functionality (optional: `qrcode-terminal` for QR pairing).
+**Requirements**: Node.js ≥ 20.x  
+Recommended: `pino`, `@hapi/boom`, `delay` (built-in).
 
 ---
+
+## 🔧 Quick Start
+
+```javascript
+import { makeWASocket, delay, DisconnectReason, useMultiFileAuthState } from '@dnuzi/baileys';
+import { Boom } from '@hapi/boom';
+import pino from 'pino';
+
+const logger = pino({ level: 'silent' });
+
+const connectToWhatsApp = async () => {
+  const { state, saveCreds } = await useMultiFileAuthState('auth_info_baileys');
+
+  const sock = makeWASocket({
+    logger,
+    auth: state,
+    printQRInTerminal: false,
+    syncFullHistory: false,
+  });
+
+  sock.ev.on('creds.update', saveCreds);
+
+  sock.ev.on('connection.update', (update) => {
+    const { connection, lastDisconnect } = update;
+
+    if (connection === 'close') {
+      const shouldReconnect = new Boom(lastDisconnect?.error)?.output?.statusCode !== DisconnectReason.loggedOut;
+      console.log('Connection closed due to', lastDisconnect?.error, '— reconnecting:', shouldReconnect);
+      if (shouldReconnect) connectToWhatsApp();
+    } else if (connection === 'open') {
+      console.log('✅ Connected to WhatsApp');
+    }
+  });
+
+  // Generate pairing code on first connection
+  sock.ev.on('connection.update', async (update) => {
+    if (update.connection === 'connecting' && !sock.authState.creds.registered) {
+      await delay(1500);
+      const code = await sock.requestPairingCode('94XXXXXXXXXX'); // Your number with country code, no '+'
+      console.log('🔗 Pairing Code:', code);
+    }
+  });
+
+  // Example message handler
+  sock.ev.on('messages.upsert', async ({ messages }) => {
+    for (const m of messages) {
+      if (!m.message) continue;
+      const jid = m.key.remoteJid;
+      await sock.sendMessage(jid, { text: '👋 Hello from @dnuzi/baileys!' });
+    }
+  });
+
+  return sock;
+};
+
+connectToWhatsApp();
+```
+
+---
+
+## 📖 All Examples (Click to Expand)
+
+### 📬 Basic Text, Mention, Reaction, Location & Poll
 
 <details>
+<summary>Click to view basic messaging examples</summary>
 
-<summary><strong>Click to expand: Baileyz Some Usage Things</strong></summary>
+```javascript
+// Text message
+await sock.sendMessage(jid, { text: '👋 Hello from @dnuzi/baileys' }, { quoted: m });
 
-## 📖 Quick Start
-
-1. **Initialize the Socket**:
-   ```javascript
-   import makeWASocket from 'baileyz';
-   import { useMultiFileAuthState } from 'baileyz/lib/Utils/auth';
-
-   const startSock = async () => {
-     const { state, saveCreds } = await useMultiFileAuthState('auth_info_baileys');
-     const sock = makeWASocket({
-       auth: state,
-       printQRInTerminal: true, // Set to false for custom QR handling
-       syncFullHistory: false, // Optimize for production
-     });
-
-     sock.ev.on('creds.update', saveCreds);
-
-     sock.ev.on('connection.update', (update) => {
-       const { connection, lastDisconnect } = update;
-       if (connection === 'close') {
-         const shouldReconnect = (lastDisconnect?.error)?.output?.statusCode !== DisconnectReason.loggedOut;
-         console.log('Connection closed due to ', lastDisconnect?.error, ', reconnecting ', shouldReconnect);
-         if (shouldReconnect) startSock(); // Auto-reconnect
-       } else if (connection === 'open') {
-         console.log('✅ Connected to WhatsApp');
-       }
-     });
-
-     return sock;
-   };
-
-   const sock = await startSock();
-   ```
-
-2. **Send a Basic Message**:
-   ```javascript
-   const jid = 'recipient@s.whatsapp.net';
-   await sock.sendMessage(jid, { text: 'Hello from Baileyz!' });
-   ```
-
----
-
-| Category | Description |
-|---|---|
-|channels | Seamlessly send messages to WhatsApp Channels. |
-| 🖱️ Buttons | Create interactive messages with button options and quick replies. |
-| 🖼️ Albums | Send grouped images or videos as an album (carousel-like format). |
-| 👤 LID Grouping | Handle group operations using the latest @lid addressing style. |
-| 🤖 AI Message Style | Add a stylized “AI” icon to messages. |
-| 📷 HD Profile Pics | Upload full-size profile pictures without cropping. |
-| 🔐 Pairing Code | Generate custom alphanumeric pairing codes. |
-| 🛠️ Dev Experience | Reduced noise from logs with optimized libsignal printouts. |
-
----
-
-## 🔧 API Reference
-
-### Utility Functions
-
-## 🚀 Features & Usage
-
-### 📬 Newsletter Control
-Manage WhatsApp Newsletters (Channels), from creation to message interactions.
-
-```js
-// Create a newsletter
-await sock.newsletterCreate("Mova Update");
-
-// Update description
-await sock.newsletterUpdateDescription(
-  "1234XXXX@newsletter",
-  "YOO updates come daily"
-);
-
-// React to a channel message
-await sock.newsletterReactMessage(
-  "1234XXXX@newsletter",
-  "192",
-  "💜"
-);
-```
-
----
-
-### 📌 Interactive Messaging
-Send interactive messages using buttons to increase user engagement.
-
-```js
-const buttons = [
-  { buttonId: "btn1", buttonText: { displayText: "Click Me" }, type: 1 },
-  { buttonId: "btn2", buttonText: { displayText: "Visit Site" }, type: 1 }
-];
-
-await sock.sendMessage(id, {
-  text: "Choose one:",
-  footer: "Mova - Nest | Lk",
-  buttons,
-  headerType: 1
+// Mention
+await sock.sendMessage(jid, {
+  text: 'Hello @628123456789',
+  mentions: ['628123456789@s.whatsapp.net']
 });
-```
 
----
+// Mention All
+await sock.sendMessage(jid, {
+  text: 'Hello everyone!',
+  mentionAll: true
+});
 
-### 🖼️ Send Album
-Send multiple media (images or videos) in a single album message.
+// Reaction
+await sock.sendMessage(jid, {
+  react: { key: m.key, text: '❤️' }
+});
 
-```js
-const media = [
-  { image: { url: "https://example.com/pic1.jpg" } },
-  { video: { url: "https://example.com/clip.mp4" } }
-];
+// Location
+await sock.sendMessage(jid, {
+  location: {
+    degreesLatitude: 37.422,
+    degreesLongitude: -122.084,
+    name: 'Googleplex'
+  }
+});
 
-await sock.sendMessage(
-  id,
-  { album: media, caption: "Memories 💫" }
-);
-```
-
----
-
-### 🔐 Custom Pairing Code
-Pair a WhatsApp device using a custom code.
-
-```js
-const code = await sock.requestPairingCode("94XXXXXXXX","THANKUU1");
-
-console.log("Pairing Code:", code);
-```
-
----
-
-### 📊 Poll Creation
-Create polls for quick voting in chats or groups.
-
-```js
-await sock.sendMessage(id, {
+// Poll
+await sock.sendMessage(jid, {
   poll: {
-    name: "Favorite Color?",
-    values: ["Red", "Blue", "Green"],
+    name: 'Favorite Color?',
+    values: ['Red', 'Blue', 'Green'],
     selectableCount: 1
   }
 });
 ```
+</details>
 
----
+### 🖼️ Media Messages (Image, Video, Audio, Sticker, Album)
 
-### 📍 Location Sharing
-Share a location complete with coordinates and address.
+<details>
+<summary>Click to view media sending examples</summary>
 
-```js
-await sock.sendMessage(id, {
-  location: {
-    degreesLatitude: 37.422,
-    degreesLongitude: -122.084,
-    name: "Googleplex",
-    address: "1600 Amphitheatre Pkwy, Mountain View"
-  }
+```javascript
+// Image
+await sock.sendMessage(jid, {
+  image: { url: './image.jpg' },
+  caption: 'Beautiful image'
+});
+
+// Video
+await sock.sendMessage(jid, {
+  video: { url: './video.mp4' },
+  caption: 'Cool video',
+  gifPlayback: false
+});
+
+// Sticker
+await sock.sendMessage(jid, {
+  sticker: { url: './sticker.webp' }
+});
+
+// Audio / Voice Note
+await sock.sendMessage(jid, {
+  audio: { url: './audio.mp3' },
+  ptt: true // true = voice note
+});
+
+// Album (Carousel)
+await sock.sendMessage(jid, {
+  album: [
+    { image: { url: './pic1.jpg' }, caption: 'Photo 1' },
+    { video: { url: './clip.mp4' }, caption: 'Video 1' }
+  ]
 });
 ```
+</details>
 
----
+### 👉🏻 Interactive Messages (Buttons, List, Native Flow, Carousel)
+
+<details>
+<summary>Click to view interactive message examples</summary>
+
+```javascript
+// Simple Buttons
+await sock.sendMessage(jid, {
+  text: 'Choose one:',
+  footer: '@dnuzi/baileys',
+  buttons: [
+    { text: 'Click Me', id: 'btn1' },
+    { text: 'Visit Site', id: 'btn2' }
+  ]
+});
+
+// List (works best in private chats)
+await sock.sendMessage(jid, {
+  text: 'Select option',
+  footer: '@dnuzi/baileys',
+  buttonText: 'Select',
+  sections: [{
+    title: 'Menu',
+    rows: [{ title: 'Option A', rowId: 'opt1' }]
+  }]
+});
+
+// Advanced Interactive with Native Flow + Carousel
+await sock.sendMessage(jid, {
+  text: 'Explore options',
+  footer: '@dnuzi/baileys',
+  cards: [ /* array of card objects with image, caption, nativeFlow */ ]
+});
+```
+</details>
+
+### 💳 Payment & Product Messages
+
+<details>
+<summary>Click to view payment & product examples</summary>
+
+```javascript
+// Request Payment
+await sock.sendMessage(jid, {
+  requestPaymentFrom: 'recipient@s.whatsapp.net',
+  amount: 49900,
+  currency: 'USD'
+});
+
+// Product Message
+await sock.sendMessage(jid, {
+  image: { url: './prod.jpg' },
+  product: { title: 'Baileyz Enterprise' },
+  businessOwnerJid: '0@s.whatsapp.net'
+});
+```
+</details>
+
+### 📣 Newsletter / Channel Management
+
+<details>
+<summary>Click to view newsletter examples</summary>
+
+```javascript
+// Create newsletter
+await sock.newsletterCreate('My Channel');
+
+// Update description
+await sock.newsletterUpdateDescription('1234XXXX@newsletter', 'Daily updates!');
+
+// React to channel message
+await sock.newsletterReactMessage('1234XXXX@newsletter', '192', '💜');
+
+// Get subscribed newsletters
+const newsletters = await sock.newsletterSubscribed();
+```
+</details>
 
 ### 👥 Group Management
-Manage WhatsApp groups: create groups, add members, and update descriptions.
 
-```js
-const group = await sock.groupCreate(
-  "My New Group",
-  [number1, number2]
-);
-
-await sock.groupAdd(group.id, [number3]);
-await sock.groupUpdateDescription(
-  group.id,
-  "This is our awesome group!"
-);
-```
-
-#### Get Newsletter/Channel ID
-Extracts the ID from a WhatsApp channel URL.
+<details>
+<summary>Click to view group examples</summary>
 
 ```javascript
-const channelId = await sock.newsletterId('https://whatsapp.com/channel/CHANNEL_ID');
-console.log(channelId); // Outputs: CHANNEL_ID
+// Create group
+const group = await sock.groupCreate('My Group', ['94XXXXXXXXXX@s.whatsapp.net']);
+
+// Add member
+await sock.groupParticipantsUpdate(group.id, ['number@s.whatsapp.net'], 'add');
+
+// Update subject / description / picture
+await sock.groupUpdateSubject(group.id, 'New Name');
+await sock.groupUpdateDescription(group.id, 'Group description');
+await sock.updateProfilePicture(group.id, { url: './photo.jpg' });
 ```
+</details>
 
----
+### 🔧 Utility & Special Features
 
-#### Check Banned Number
-Verifies if a JID (phone number) is banned.
+<details>
+<summary>Click to view utility examples</summary>
 
 ```javascript
-const isBanned = await sock.checkWhatsApp('1234567890@s.whatsapp.net');
-console.log(isBanned ? 'Banned' : 'Active'); // Outputs status
-```
+// Custom Pairing Code
+const code = await sock.requestPairingCode('94XXXXXXXXXX', 'THANKUU1');
+console.log('Pairing Code:', code);
 
-### SendMessage Methods
+// Find User ID (PN <-> LID)
+const ids = await sock.findUserId('94XXXXXXXXXX@s.whatsapp.net');
+console.log(ids);
 
-Baileyz extends WhatsApp's protocol with enhanced message types. All methods use `sock.sendMessage(jid, content, options)`.
-
-#### Group Status Message (v2)
-Broadcast status updates to groups.
-
-```javascript
+// AI Label
 await sock.sendMessage(jid, {
-  groupStatusMessage: {
-    text: '🚀 Group update: New features live!'
+  text: 'AI generated message',
+  ai: true
+});
+
+// Group Status Message
+await sock.sendMessage(jid, {
+  groupStatus: true,
+  image: { url: './status.jpg' },
+  caption: 'Group update!'
+});
+
+// External Ad Reply
+await sock.sendMessage(jid, {
+  text: 'Check this out',
+  externalAdReply: {
+    title: 'Special Offer',
+    thumbnail: fs.readFileSync('./thumb.jpg')
   }
 });
 ```
+</details>
 
-#### Album Message (Multi-Image)
-Bundle images into a swipeable album.
+### 📊 More Advanced Message Types (View Once, Ephemeral, Raw, etc.)
 
-```javascript
-import fs from 'fs'; // For local files
-
-const albumImages = [
-  { image: fs.readFileSync('image1.jpg'), caption: 'First image' },
-  { image: { url: 'https://example.com/image2.jpg' }, caption: 'Second image' }
-];
-
-await sock.sendMessage(jid, { albumMessage: albumImages }, { quoted: m });
-```
-
-#### Event Message
-Invite users to virtual events with location and RSVP links.
+<details>
+<summary>Click to view advanced wrappers</summary>
 
 ```javascript
+// View Once
 await sock.sendMessage(jid, {
-  eventMessage: {
-    isCanceled: false,
-    name: 'Tech Meetup 2026',
-    description: 'Join us for AI innovations!',
-    location: {
-      degreesLatitude: 37.7749,
-      degreesLongitude: -122.4194,
-      name: 'San Francisco'
-    },
-    joinLink: 'https://call.whatsapp.com/video/event123',
-    startTime: '1763019000', // Unix timestamp
-    endTime: '1763026200',
-    extraGuestsAllowed: true
-  }
-}, { quoted: m });
-```
+  image: { url: './secret.jpg' },
+  viewOnce: true
+});
 
-#### Poll Result Message
-Share poll outcomes with vote tallies.
-
-```javascript
+// Ephemeral
 await sock.sendMessage(jid, {
-  pollResultMessage: {
-    name: 'Weekly Poll',
-    pollVotes: [
-      { optionName: 'Option A', optionVoteCount: '42' },
-      { optionName: 'Option B', optionVoteCount: '23' }
-    ]
-  }
-}, { quoted: m });
-```
+  text: 'This will disappear',
+  ephemeral: true
+});
 
-#### Simple Interactive Message
-Engage with copyable CTAs.
-
-```javascript
+// Raw (manual proto)
 await sock.sendMessage(jid, {
-  interactiveMessage: {
-    header: { title: 'Quick Action' },
-    title: 'Copy this code',
-    footer: 'Powered by @DanuZz',
-    buttons: [
-      {
-        name: 'cta_copy',
-        buttonParamsJson: JSON.stringify({
-          display_text: 'Copy Code',
-          id: 'unique-id-123',
-          copy_code: 'BAILEYZ-2026'
-        })
-      }
-    ]
-  }
-}, { quoted: m });
+  extendedTextMessage: { text: 'Custom message' },
+  raw: true
+});
 ```
-
-#### Advanced Interactive Message (Native Flow)
-Full native flows with lists, sheets, and offers.
-
-```javascript
-await sock.sendMessage(jid, {
-  interactiveMessage: {
-    header: { title: 'Dynamic Menu' },
-    title: 'Explore Options',
-    footer: 'Contact @DanuZz for support',
-    image: { url: 'https://example.com/header.jpg' },
-    nativeFlowMessage: {
-      messageParamsJson: JSON.stringify({
-        limited_time_offer: {
-          text: 'Exclusive deal ends soon!',
-          url: 'https://www.movanest.xyz',
-          copy_code: 'DEAL2026',
-          expiration_time: Date.now() + 86400000 // 24h
-        },
-        bottom_sheet: {
-          in_thread_buttons_limit: 3,
-          divider_indices: [1],
-          list_title: 'Categories',
-          button_title: 'View All'
-        },
-        tap_target_configuration: {
-          title: 'Learn More',
-          description: 'Advanced automation tips',
-          canonical_url: 'https://npmjs.com/baileyz',
-          domain: 'baileyz.dev',
-          button_index: 0
-        }
-      }),
-      buttons: [
-        { name: 'single_select', buttonParamsJson: JSON.stringify({ has_multiple_buttons: true }) },
-        {
-          name: 'single_select',
-          buttonParamsJson: JSON.stringify({
-            title: 'Select Category',
-            sections: [{ title: 'Tools', rows: [{ title: '@DanuZz', id: 'row1' }] }],
-            has_multiple_buttons: true
-          })
-        },
-        {
-          name: 'cta_copy',
-          buttonParamsJson: JSON.stringify({
-            display_text: 'Copy Promo',
-            id: 'promo-456',
-            copy_code: 'SAVE20'
-          })
-        }
-      ]
-    }
-  }
-}, { quoted: m });
-```
-
-#### Interactive Message with Thumbnail
-Rich previews for products/services.
-
-```javascript
-await sock.sendMessage(jid, {
-  interactiveMessage: {
-    header: { title: 'Featured Item' },
-    title: 'Baileyz Pro',
-    footer: 'Upgrade today',
-    image: { url: 'https://example.com/product-thumb.jpg' },
-    buttons: [
-      {
-        name: 'cta_copy',
-        buttonParamsJson: JSON.stringify({
-          display_text: 'Get License',
-          id: 'license-789',
-          copy_code: 'PRO-KEY-ABC'
-        })
-      }
-    ]
-  }
-}, { quoted: m });
-```
-
-#### Product Message
-E-commerce ready catalogs.
-
-```javascript
-await sock.sendMessage(jid, {
-  productMessage: {
-    title: 'Baileyz Enterprise',
-    description: 'Scalable automation suite',
-    thumbnail: { url: 'https://example.com/prod.jpg' },
-    productId: 'PROD-001',
-    retailerId: 'RETAIL-DANUPA',
-    url: 'https://npmjs.com/baileyz',
-    body: 'Advanced features unlocked',
-    footer: 'Limited offer',
-    priceAmount1000: 99900, // $99.90
-    currencyCode: 'USD',
-    buttons: [
-      {
-        name: 'cta_url',
-        buttonParamsJson: JSON.stringify({
-          display_text: 'Buy Now',
-          url: 'https://example.com/purchase'
-        })
-      }
-    ]
-  }
-}, { quoted: m });
-```
-
-#### Interactive Message with Document (Buffer-Only)
-Attach files from memory buffers.
-
-```javascript
-import fs from 'fs';
-
-await sock.sendMessage(jid, {
-  interactiveMessage: {
-    header: { title: 'Documentation' },
-    title: 'Baileyz Guide',
-    footer: 'By @DanuZz',
-    document: fs.readFileSync('./guide.pdf'),
-    mimetype: 'application/pdf',
-    fileName: 'baileyz-guide.pdf',
-    jpegThumbnail: fs.readFileSync('./thumb.jpg'),
-    buttons: [
-      {
-        name: 'cta_url',
-        buttonParamsJson: JSON.stringify({
-          display_text: 'Read More',
-          url: 'https://www.movanest.xyz',
-          merchant_url: 'https://npmjs.com/baileyz'
-        })
-      }
-    ]
-  }
-}, { quoted: m });
-```
-
-#### Request Payment Message
-Monetize interactions with payments.
-
-```javascript
-const quotedType = m.quoted?.mtype || '';
-const quotedContent = JSON.stringify({ [quotedType]: m.quoted }, null, 2);
-
-await sock.sendMessage(jid, {
-  requestPaymentMessage: {
-    currency: 'USD',
-    amount: 49900, // $49.90
-    from: m.sender,
-    sticker: JSON.parse(quotedContent), // Optional sticker
-    background: {
-      id: 'bg-001',
-      fileLength: '1024',
-      width: 512,
-      height: 512,
-      mimetype: 'image/webp',
-      placeholderArgb: 0xFF00FFFF,
-      textArgb: 0xFFFFFFFF,
-      subtextArgb: 0xFFAA00FF
-    }
-  }
-}, { quoted: m });
-```
-
 </details>
 
 ---
 
-## 🚀 Why Baileyz?
+## 🚀 Why @dnuzi/baileys?
 
-In a sea of WhatsApp libraries, Baileyz stands out with:
-- **Unmatched Stability**: Custom pairing fixes 99% of auth failures; auto-reconnect on steroids.
-- **Future-Proof**: Proactive updates for WhatsApp's evolving API—multi-device, interactive v2, and beyond.
-- **Developer-First**: TypeScript natives, zero-config auth, and hookable events for custom logic.
-- **Production-Grade**: Powers 10k+ sessions daily in bots from startups to enterprises.
+- **High Stability** — Fixed pairing and reconnection issues.
+- **Feature-Rich** — Many extensions not available in the base library.
+- **Developer Friendly** — Clean API, TypeScript support, and modular design.
+- **Production Proven** — Powers real-world bots and services.
 
-Switch to Baileyz for automation that just *works*.
+**Built with ❤️** for the WhatsApp automation community.
 
 ---
 
 ## 📄 License
-
-MIT © [DanuZz](https://danuzz.movanest.xyz). See [LICENSE](https://github.com/DanuZz/baileyz/blob/main/LICENSE) for details.
-
----
+MIT © [@DanuZz](https://danuzz.movanest.xyz)
 
 ## 📞 Support & Contact
+- **Website**: [MovaNest](https://www.movanest.xyz)
+- **Developer**: [@DanuZz](https://danuzz.movanest.xyz)
 
-- **Main Site**: [MovaNest](https://www.movanest.xyz)
-- **Contact Site**: [@DanuZz](https://danuzz.movanest.xyz)
-
-**Built with ❤️ for the WhatsApp dev community. Let's automate the future!** 🚀
+Let's automate the future together! 🚀
