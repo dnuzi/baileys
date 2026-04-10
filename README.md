@@ -1,6 +1,6 @@
 # @dnuzi/baileys
 
-[![npm version](https://badge.fury.io/js/@dnuzi/baileys.svg)](https://badge.fury.io/js/@dnuzi/baileys)
+[![npm version](https://badge.fury.io/js/@dnuzi%2Fbaileys.svg)](https://badge.fury.io/js/@dnuzi/baileys)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Node.js Version](https://img.shields.io/node/v/@dnuzi/baileys.svg)](https://nodejs.org/)
 [![Downloads](https://img.shields.io/npm/dm/@dnuzi/baileys.svg)](https://npmjs.com/package/@dnuzi/baileys)
@@ -56,7 +56,7 @@ Via `package.json`:
 }
 ```
 
-**Requirements**: Node.js ≥ 18.x
+**Requirements**: Node.js ≥ 20.x
 
 ---
 
