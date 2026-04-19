@@ -25,11 +25,22 @@
 
 ### 📨 Message Handling & Compatibility
 - 👉 Added support for sending interactive message types (button, list, interactive, template, carousel).
-- 📩 Added support for album messages, group status messages, status mention messages, sticker pack messages, and several payment-related messages (request payment, payment invite, order, invoice).
+- 📩 Added support for:
+  - Album messages
+  - Group status messages
+  - Status mention messages
+  - Sticker pack messages
+  - Event messages **[NEW]**
+  - Rich response messages **[NEW]**
+  - Messages with code blocks **[NEW]**
+  - Messages with tables **[NEW]**
+  - Poll update messages **[NEW]**
+  - Button/list/flow response messages **[NEW]**
+  - Several payment-related messages (request payment, payment invite, order, invoice)
 - 📰 Simplified sending messages with ad thumbnails via `externalAdReply` without requiring manual `contextInfo`.
 
 ### 🧩 Additional Message Options
-- 👁️ Added optional boolean flags: `ai`, `mentionAll`, `ephemeral`, `groupStatus`, `viewOnce`, `viewOnceV2`, `viewOnceV2Extension`, `interactiveAsTemplate`, `secureMetaServiceLabel`, `raw`.
+- 👁️ Added optional boolean flags: `ai`, `mentionAll` **[NEW]**, `ephemeral`, `groupStatus`, `viewOnce`, `viewOnceV2`, `viewOnceV2Extension`, `interactiveAsTemplate`, `secureMetaServiceLabel` **[NEW]**, `raw`.
 
 ---
 
@@ -260,6 +271,30 @@ sock.sendMessage(jid, {
 })
 ```
 
+### 🗓️ Event
+
+```javascript
+sock.sendMessage(jid, {
+  event: {
+    name: '🎶 Meet & Mingle Party',
+    description: 'Meet & Mingle Party is a fun, casual gathering to connect, chat, and build new relationships within the community.',
+    call: 'audio', // Or "video", this field is optional
+    startDate: new Date(Date.now() + 3600000),
+    endDate: new Date(Date.now() + 28800000),
+    isCancelled: false,       // Optional
+    isScheduleCall: false,    // Optional
+    extraGuestsAllowed: false, // Optional
+    location: {
+      name: 'Jakarta',
+      degreesLatitude: -6.2,
+      degreesLongitude: 106.8
+    }
+  }
+}, {
+  quoted: message
+})
+```
+
 ### 📊 Polls
 
 ```javascript
@@ -295,6 +330,73 @@ sock.sendMessage(jid, {
     ],
     pollType: 0 // 1 for quiz
   }
+})
+
+// Poll update
+sock.sendMessage(jid, {
+  pollUpdate: {
+    metadata: {},
+    key: message.key,
+    vote: {
+      enclv: /* <Buffer> */,
+      encPayload: /* <Buffer> */
+    }
+  }
+}, {
+  quoted: message
+})
+```
+
+### 💭 Response
+
+```javascript
+// Using buttonsResponseMessage
+sock.sendMessage(jid, {
+  type: 'plain',
+  buttonReply: {
+    id: '#Menu',
+    displayText: '✨ Interesting Menu'
+  }
+}, {
+  quoted: message
+})
+
+// Using interactiveResponseMessage
+sock.sendMessage(jid, {
+  flowReply: {
+    format: 0,
+    text: '💭 Response',
+    name: 'menu_options',
+    paramsJson: JSON.stringify({
+      id: '#Menu',
+      description: '✨ Interesting Menu'
+    })
+  }
+}, {
+  quoted: message
+})
+
+// Using listResponseMessage
+sock.sendMessage(jid, {
+  listReply: {
+    title: '📄 See More',
+    description: '✨ Interesting Menu',
+    id: '#Menu'
+  }
+}, {
+  quoted: message
+})
+
+// Using templateButtonReplyMessage
+sock.sendMessage(jid, {
+  type: 'template',
+  buttonReply: {
+    id: '#Menu',
+    displayText: '✨ Interesting Menu',
+    index: 1
+  }
+}, {
+  quoted: message
 })
 ```
 
@@ -361,10 +463,10 @@ sock.sendMessage(jid, {
     video: { url: './path/to/video.mp4' },
     caption: '1st video'
   }, {
-    image: { url: './path/to/image2.jpg' },
+    image: { url: './path/to/image.jpg' },
     caption: '2nd image'
   }, {
-    video: { url: './path/to/video2.mp4' },
+    video: { url: './path/to/video.mp4' },
     caption: '2nd video'
   }]
 }, {
@@ -390,6 +492,14 @@ sock.sendMessage(jid, {
   description: '@dnuzi/baileys'
 }, {
   quoted: message
+})
+```
+
+### 🎞️ Status Mention
+
+```javascript
+sock.sendMessage([jidA, jidB, jidC], {
+  text: 'Hello! 👋🏻'
 })
 ```
 
@@ -587,6 +697,75 @@ sock.sendMessage(jid, {
   }]
 }, {
   quoted: message
+})
+```
+
+---
+
+## ✨ Rich & Structured Messages
+
+### ✨ Rich Response
+
+> [!NOTE]
+> `richResponse[]` is a representation of `submessages[]` inside `richResponseMessage`. You can still use the original `submessages[]` field directly — the helper below is optional.
+
+```javascript
+sock.sendMessage(jid, {
+  richResponse: [{
+    text: 'Example Usage',
+  }, {
+    language: 'javascript',
+    code: [{
+      highlightType: 0,
+      codeContent: 'console.log("Hello, World!")'
+    }]
+  }, {
+    text: 'Pretty simple, right?\n'
+  }, {
+    text: 'Comparison between Node.js, Bun, and Deno',
+  }, {
+    title: 'Runtime Comparison',
+    table: [{
+      isHeading: true,
+      items: ['', 'Node.js', 'Bun', 'Deno']
+    }, {
+      isHeading: false,
+      items: ['Engine', 'V8 (C++)', 'JavaScriptCore (C++)', 'V8 (C++)']
+    }, {
+      isHeading: false,
+      items: ['Performance', '4/5', '5/5', '4/5']
+    }]
+  }, {
+    text: 'Does this help clarify the differences?'
+  }]
+})
+```
+
+### 🧾 Message with Code Block
+
+```javascript
+sock.sendMessage(jid, {
+  headerText: '## Example Usage',
+  contentText: '---',
+  code: 'console.log("Hello, World!")',
+  language: 'javascript',
+  footerText: 'Pretty simple, right?'
+})
+```
+
+### 📋 Message with Table
+
+```javascript
+sock.sendMessage(jid, {
+  headerText: '## Comparison between Node.js, Bun, and Deno',
+  contentText: '---',
+  title: 'Runtime Comparison',
+  table: [
+    ['', 'Node.js', 'Bun', 'Deno'],
+    ['Engine', 'V8 (C++)', 'JavaScriptCore (C++)', 'V8 (C++)'],
+    ['Performance', '4/5', '5/5', '4/5']
+  ],
+  footerText: 'Does this help clarify the differences?'
 })
 ```
 
@@ -801,6 +980,56 @@ await sock.requestPairingCode(phoneNumber, customPairingCode)
 console.log('🔗 Pairing code:', customPairingCode)
 ```
 
+### 🖼️ Image Processing
+
+> [!NOTE]
+> Automatically uses the best available image processing library: `sharp`, `@napi-rs/image`, or `jimp`.
+
+```javascript
+import { getImageProcessingLibrary } from '@dnuzi/baileys'
+import { readFile } from 'fs/promises'
+
+const lib = await getImageProcessingLibrary()
+
+const bufferOrFilePath = './path/to/image.jpg'
+const width = 512
+
+let output
+
+// If sharp is installed
+if (lib.sharp?.default) {
+  const img = lib.sharp.default(bufferOrFilePath)
+  output = await img.resize(width).jpeg({ quality: 80 }).toBuffer()
+}
+
+// If @napi-rs/image is installed
+else if (lib.image?.Transformer) {
+  // Must be a buffer
+  const inputBuffer = Buffer.isBuffer(bufferOrFilePath)
+    ? bufferOrFilePath
+    : await readFile(bufferOrFilePath)
+
+  const img = new lib.image.Transformer(inputBuffer)
+  output = await img.resize(width, undefined, 0).jpeg(50)
+}
+
+// If jimp is installed
+else if (lib.jimp?.Jimp) {
+  const img = await lib.jimp.Jimp.read(bufferOrFilePath)
+  output = await img
+    .resize({ w: width, mode: lib.jimp.ResizeStrategy.BILINEAR })
+    .getBuffer('image/jpeg', { quality: 50 })
+}
+
+// Fallback
+else {
+  throw new Error('No image processing library available')
+}
+
+console.log('✅ Process completed!')
+console.dir(output, { depth: null })
+```
+
 ---
 
 ## 📣 Newsletter Management
@@ -848,6 +1077,10 @@ sock.groupInviteCode(jid)
 sock.groupRevokeInvite(jid)
 sock.groupLeave(jid)
 sock.groupAcceptInvite(code)
+
+// Get group info from invite link
+const group = await sock.groupGetInviteInfo('https://chat.whatsapp.com/ABC123')
+console.log('👥 Got group info from link:', group)
 
 // Members
 sock.groupParticipantsUpdate(jid, ['628123456789@s.whatsapp.net'], 'add')
