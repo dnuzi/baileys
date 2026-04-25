@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Node.js Version](https://img.shields.io/node/v/@dnuzi/baileys.svg)](https://nodejs.org/)
 [![Downloads](https://img.shields.io/npm/dm/@dnuzi/baileys.svg)](https://npmjs.com/package/@dnuzi/baileys)
-[![ESM only](https://img.shields.io/badge/ESM-only-yellow?logo=javascript&labelColor=yellow&logoColor=black&style=flat)](https://nodejs.org)
+[![ESM only](https://img.shields.io/badge/ESM-yellow?logo=javascript&labelColor=yellow&logoColor=black&style=flat)](https://nodejs.org)
 
 <p align="center">
   <img src="https://github.com/dnuzi/mova-npm-media/blob/main/Electric%20energy%20in%20black%20and%20white.png" alt="@dnuzi/baileys" width="500" />
