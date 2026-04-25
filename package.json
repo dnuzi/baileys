@@ -1,0 +1,77 @@
+{
+   "name": "@dnuzi/baileys",
+   "version": "0.0.4",
+   "description": "WhatsApp Web API Library Modification By DanuZz",
+   "main": "lib/index.js",
+   "type": "module",
+   "scripts": {
+      "preinstall": "node ./engine-requirements.js"
+   },
+   "engines": {
+      "node": ">=20.0.0"
+   },
+   "repository": {
+      "type": "git",
+      "url": "https://www.npmjs.com/package/@dnuzi/baileys"
+   },
+   "files": [
+      "lib/**/*",
+      "WAProto/**/*",
+      "engine-requirements.js"
+   ],
+   "keywords": [
+      "whatsapp",
+      "movanest",
+      "baileys",
+      "whatsapp-web",
+      "whatsapp-chat",
+      "whatsapp-group",
+      "whatsapp-bot",
+      "automation",
+      "js-whatsapp",
+      "whatsapp-api",
+      "baileys-mod",
+      "botwa",
+      "danuzz"
+   ],
+   "homepage": "https://www.movanest.xyz",
+   "author": "DanuZz Lk",
+   "license": "MIT",
+   "dependencies": {
+      "@adiwajshing/keyed-db": "^0.2.4",
+      "@cacheable/node-cache": "^1.4.0",
+      "@hapi/boom": "^9.1.3",
+      "async-mutex": "^0.5.0",
+      "fflate": "^0.8.2",
+      "libsignal": "npm:@dnuzi/libsignal-node",
+      "lru-cache": "^11.2.6",
+      "music-metadata": "^11.7.0",
+      "p-queue": "^9.1.0",
+      "pino": "^9.6.0",
+      "protobufjs": "^7.5.4",
+      "whatsapp-rust-bridge": "0.5.3",
+      "ws": "^8.19.0"
+   },
+   "peerDependencies": {
+      "@napi-rs/image": "~1.12.0",
+      "audio-decode": "^2.2.3",
+      "jimp": "^0.16.1",
+      "link-preview-js": "^3.0.0",
+      "sharp": "^0.34.5"
+   },
+   "peerDependenciesMeta": {
+      "@napi-rs/image": {
+         "optional": true
+      },
+      "audio-decode": {
+         "optional": true
+      },
+      "jimp": {
+         "optional": true
+      },
+      "link-preview-js": {
+         "optional": true
+      }
+   },
+   "packageManager": "yarn@4.9.2"
+}
