@@ -1,8 +1,9 @@
 {
    "name": "@dnuzi/baileys",
-   "version": "0.0.5",
-   "description": "WhatsApp Web API Library Modification By DanuZz",
+   "version": "0.0.6",
+   "description": "WhatsApp Web API Library Modification By DanuZz.",
    "main": "lib/index.js",
+   "types": "lib/index.d.ts",
    "type": "module",
    "scripts": {
       "preinstall": "node ./engine-requirements.js"
@@ -45,7 +46,7 @@
       "fflate": "^0.8.2",
       "libsignal": "npm:@dnuzi/libsignal-node",
       "lru-cache": "^11.2.6",
-      "music-metadata": "^11.7.0",
+      "music-metadata": "11.12.1",
       "p-queue": "^9.1.0",
       "pino": "^9.6.0",
       "protobufjs": "^7.5.4",
@@ -57,7 +58,7 @@
       "audio-decode": "^2.2.3",
       "jimp": "^0.16.1",
       "link-preview-js": "^3.0.0",
-      "sharp": "^0.34.5"
+      "sharp": "*"
    },
    "peerDependenciesMeta": {
       "@napi-rs/image": {
