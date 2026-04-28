@@ -16,6 +16,37 @@
 
 ---
 
+## 🙏 Credits & Attribution
+
+> [!NOTE]
+> This project stands on the shoulders of those who came before it.
+> Proper credit matters — always.
+
+### 📦 Upstream & Original Authors
+
+| Project | Author | Role |
+|---|---|---|
+| [Baileys](https://github.com/WhiskeySockets/Baileys) | [@WhiskeySockets](https://github.com/WhiskeySockets) | Original upstream library |
+
+### ✨ About This Fork
+
+This fork builds upon **@itsliaaa/baileys** with a focus on production readiness and transparency.
+
+Full credit for the foundational fork goes to **@itsliaaa** — this project would not exist without their work.
+
+> [!IMPORTANT]
+> If you fork or redistribute this project, please:
+>
+> - ✅ Keep original attributions intact
+> - ✅ Credit **@itsliaaa** for the fork base
+> - ✅ Credit **@WhiskeySockets** for the upstream library
+> - 🚫 Do **not** claim others' work as your own
+> - 🚫 Do **not** rename and reupload without meaningful changes and proper credit
+
+---
+
+*Made with 🤍 — because open source thrives on honesty.*
+
 ## ⚙️ Changes from Upstream
 
 ### 🛠️ Internal Adjustments
