@@ -16,11 +16,11 @@
       "url": "https://www.npmjs.com/package/@dnuzi/baileys"
    },
    "files": [
-      "lib/**/*",
-      "WAProto/**/*",
+      "lib/*",
+      "WAProto/*",
       "engine-requirements.js"
    ],
-    "keywords": [
+   "keywords": [
       "whatsapp",
       "movanest",
       "baileys",
@@ -43,6 +43,7 @@
       "@cacheable/node-cache": "^1.4.0",
       "@hapi/boom": "^9.1.3",
       "async-mutex": "^0.5.0",
+      "chalk": "^4.1.2",
       "fflate": "^0.8.2",
       "libsignal": "npm:@dnuzi/libsignal-node",
       "lru-cache": "^11.2.6",
