@@ -16,8 +16,8 @@
       "url": "https://www.npmjs.com/package/@dnuzi/baileys"
    },
    "files": [
-      "lib/*",
-      "WAProto/*",
+      "lib/**/*",
+      "WAProto/**/*",
       "engine-requirements.js"
    ],
    "keywords": [
