@@ -20,7 +20,7 @@
       "WAProto/**/*",
       "engine-requirements.js"
    ],
-   "keywords": [
+    "keywords": [
       "whatsapp",
       "movanest",
       "baileys",
@@ -50,15 +50,33 @@
       "p-queue": "^9.1.0",
       "pino": "^9.6.0",
       "protobufjs": "^7.5.6",
-      "whatsapp-rust-bridge": "0.5.4",
+      "whatsapp-rust-bridge": "0.5.5",
       "ws": "^8.19.0"
    },
    "peerDependencies": {
       "@napi-rs/image": "~1.12.0",
       "audio-decode": "^2.2.3",
+      "better-sqlite3": "^11.0.0",
       "jimp": "^1.6.1",
       "link-preview-js": "^3.0.0",
       "sharp": "*"
+   },
+   "peerDependenciesMeta": {
+      "@napi-rs/image": {
+         "optional": true
+      },
+      "audio-decode": {
+         "optional": true
+      },
+      "better-sqlite3": {
+         "optional": true
+      },
+      "jimp": {
+         "optional": true
+      },
+      "link-preview-js": {
+         "optional": true
+      }
    },
    "resolutions": {
       "ajv@npm:^6.12.4": "^6.14.0",
@@ -88,20 +106,6 @@
       "tmp": "^0.2.5",
       "underscore": "^1.13.8",
       "yaml@npm:^2.6.1": "^2.8.4"
-   },
-   "peerDependenciesMeta": {
-      "@napi-rs/image": {
-         "optional": true
-      },
-      "audio-decode": {
-         "optional": true
-      },
-      "jimp": {
-         "optional": true
-      },
-      "link-preview-js": {
-         "optional": true
-      }
    },
    "packageManager": "yarn@4.9.2"
 }
