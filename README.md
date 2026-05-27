@@ -77,6 +77,8 @@ Full credit for the foundational fork goes to **@itsliaaa** — this project wou
   - 🤖 `ai` — AI icon on message
   - 📣 `mentionAll` — Mention all group participants without requiring JIDs **[NEW]**
   - 🔧 `ephemeral`, `groupStatus`, `viewOnce`, `viewOnceV2`, `viewOnceV2Extension`, `interactiveAsTemplate` — Message wrappers
+  - 🐱 `isLottie` — Lottie sticker wrapper **[NEW]**
+  - 📑 `spoiler` — Spoiler message wrapper **[NEW]**
   - 🔒 `secureMetaServiceLabel` — Secure meta service label on message **[NEW]**
   - 📄 `raw` — Build your message manually *(DO NOT USE FOR EXPLOITATION)*
 
@@ -99,7 +101,9 @@ Full credit for the foundational fork goes to **@itsliaaa** — this project wou
 - [🧰 Additional Utilities](#-additional-utilities)
 - [📣 Newsletter Management](#-newsletter-management)
 - [👥 Group Management](#-group-management)
+- [👥 Community Management](#-community-management)
 - [👤 Profile Management](#-profile-management)
+- [🛒 Business Management](#-business-management)
 - [🔐 Privacy Management](#-privacy-management)
 - [📡 Events](#-events)
 - [📦 Fork Base](#-fork-base)
@@ -190,6 +194,11 @@ const connectToWhatsApp = async () => {
 connectToWhatsApp()
 ```
 
+### 🔐 Auth State
+
+> [!NOTE]
+> You can use the experimental `useSingleFileAuthState` and `useSqliteAuthState` as an alternative to `useMultiFileAuthState`. However, `useSingleFileAuthState` already includes an internal caching mechanism, so there is no need to wrap `state.keys` with `makeCacheableSignalKeyStore`.
+
 ---
 
 ## 🗄️ Implementing a Data Store
@@ -255,10 +264,60 @@ connectToWhatsApp()
 ### 🔠 Text
 
 ```javascript
+// Regular text message
 sock.sendMessage(jid, {
   text: '👋🏻 Hello'
 }, {
   quoted: message
+})
+
+// Text with a link preview
+const urlA = 'https://www.npmjs.com/package/@dnuzi/baileys'
+
+sock.sendMessage(jid, {
+  text: urlA + ' 👆🏻 Check it out!',
+  linkPreview: {
+    'matched-text': urlA,
+    title: '🌱 @dnuzi/baileys',
+    description: 'Underrated Baileys Fork',
+    previewType: 0, // Use 1 for video playback in the link preview
+    jpegThumbnail: fs.readFileSync('./path/to/image.jpg')
+  }
+})
+
+// Text with a large link preview and favicon
+import { prepareWAMessageMedia } from '@dnuzi/baileys'
+
+const urlB = 'https://www.npmjs.com/package/@dnuzi/baileys#readme'
+
+const { imageMessage: image } = await prepareWAMessageMedia({
+  image: { url: './path/to/image.jpg' }
+}, {
+  upload: sock.waUploadToServer,
+  mediaTypeOverride: 'thumbnail-link'
+})
+
+// Set the thumbnail display size
+image.height = 720
+image.width = 480
+
+sock.sendMessage(jid, {
+  text: urlB + ' 👆🏻 Check it out!',
+  linkPreview: {
+    'matched-text': urlB,
+    title: '🌱 @dnuzi/baileys',
+    description: 'Underrated Baileys Fork',
+    previewType: 0,
+    jpegThumbnail: fs.readFileSync('./path/to/image.jpg'),
+    highQualityThumbnail: image,
+    linkPreviewMetadata: {
+      linkMediaDuration: 0,       // Duration in seconds (for video/audio content)
+      socialMediaPostType: 1      // 0=NONE, 1=REEL, 2=LIVE_VIDEO, 3=LONG_VIDEO, 4=SINGLE_IMAGE, 5=CAROUSEL
+    }
+  },
+  favicon: {
+    url: './path/to/tiny-image.ico'
+  }
 })
 ```
 
@@ -300,6 +359,18 @@ sock.sendMessage(jid, {
   pin: message.key,
   time: 86400, // 86400 (1d), 604800 (7d), 2592000 (30d)
   type: 1      // 0 to unpin
+})
+```
+
+### 🔖 Keep Chat
+
+> [!NOTE]
+> Keep Chat can only be used in chats or groups with disappearing messages enabled.
+
+```javascript
+sock.sendMessage(jid, {
+  keep: message.key,
+  type: 1 // Or 2 to remove
 })
 ```
 
@@ -421,7 +492,10 @@ sock.sendMessage(jid, {
     name: '🔥 Voting time',
     values: ['Yes', 'No'],
     selectableCount: 1,
-    toAnnouncementGroup: false
+    toAnnouncementGroup: false,
+    endDate: new Date(Date.now() + 28800000), // Optional
+    hideVoter: false,                          // Optional
+    canAddOption: false                        // Optional
   }
 }, {
   quoted: message
@@ -760,11 +834,8 @@ sock.sendMessage(jid, {
 }, {
   quoted: message
 })
-```
 
-### 4️⃣ Carousel
-
-```javascript
+// Carousel & Native Flow
 sock.sendMessage(jid, {
   text: '🗂️ Interactive with Carousel!',
   footer: '@dnuzi/baileys',
@@ -810,9 +881,28 @@ sock.sendMessage(jid, {
 }, {
   quoted: message
 })
+
+// Native Flow with Audio in the Footer
+sock.sendMessage(jid, {
+  text: '🔈 Music in the footer!',
+  audioFooter: {
+    url: './path/to/audio.mp3'
+  }, // Like other media upload methods, buffers and streams are supported
+  nativeFlow: [{
+    text: '👍🏻 Good, next',
+    id: '#Next',
+    icon: 'review'
+  }, {
+    text: '👎🏻 Skip',
+    id: '#Skip',
+    icon: 'default'
+  }]
+}, {
+  quoted: message
+})
 ```
 
-### 5️⃣ Hydrated Template
+### 4️⃣ Hydrated Template
 
 ```javascript
 sock.sendMessage(jid, {
@@ -1061,7 +1151,19 @@ sock.sendMessage(jid, {
 })
 ```
 
-### 5️⃣ Raw
+### 5️⃣ Lottie Sticker
+
+> [!NOTE]
+> Wraps message into `lottieStickerMessage`.
+
+```javascript
+sock.sendMessage(jid, {
+  sticker: { url: './path/to/sticker.webp' },
+  isLottie: true
+})
+```
+
+### 6️⃣ Raw
 
 ```javascript
 sock.sendMessage(jid, {
@@ -1083,7 +1185,7 @@ sock.sendMessage(jid, {
 })
 ```
 
-### 6️⃣ Secure Meta Service Label
+### 7️⃣ Secure Meta Service Label
 
 ```javascript
 sock.sendMessage(jid, {
@@ -1092,7 +1194,20 @@ sock.sendMessage(jid, {
 })
 ```
 
-### 7️⃣ View Once
+### 8️⃣ Spoiler
+
+> [!NOTE]
+> Wraps message into `spoilerMessage`.
+
+```javascript
+sock.sendMessage(jid, {
+  image: { url: './path/to/image.jpg' },
+  caption: '❔ Spoiler',
+  spoiler: true
+})
+```
+
+### 9️⃣ View Once
 
 > [!NOTE]
 > Wraps message into `viewOnceMessage`.
@@ -1105,7 +1220,7 @@ sock.sendMessage(jid, {
 })
 ```
 
-### 8️⃣ View Once V2
+### 🔟 View Once V2
 
 > [!NOTE]
 > Wraps message into `viewOnceMessageV2`.
@@ -1118,7 +1233,7 @@ sock.sendMessage(jid, {
 })
 ```
 
-### 9️⃣ View Once V2 Extension
+### 1️⃣1️⃣ View Once V2 Extension
 
 > [!NOTE]
 > Wraps message into `viewOnceMessageV2Extension`.
@@ -1269,6 +1384,9 @@ sock.newsletterDemote('1231111111111@newsletter', '9481111111111@s.whatsapp.net'
 // Change owner
 sock.newsletterChangeOwner('1231111111111@newsletter', '9481111111111@s.whatsapp.net')
 
+// Update newsletter (generic)
+sock.newsletterUpdate('1231111111111@newsletter', { name: '@dnuzi/baileys' })
+
 // Update name & description
 sock.newsletterUpdateName('1231111111111@newsletter', '📦 @dnuzi/baileys')
 sock.newsletterUpdateDescription('1231111111111@newsletter', '📣 Fresh updates weekly')
@@ -1363,6 +1481,72 @@ sock.updateMemberLabel(jid, '@dnuzi/baileys')
 
 ---
 
+## 👥 Community Management
+
+```javascript
+// Create a new community with description
+const community = await sock.communityCreate('@dnuzi/baileys', '📣 Fresh updates weekly')
+console.dir(community, { depth: null })
+
+// Create a subgroup for community and add participants
+const group = await sock.communityCreateGroup('📢 Announcements', ['948123456789@s.whatsapp.net'], communityJid)
+
+// Link / unlink an existing group
+sock.communityLinkGroup(groupJid, communityJid)
+sock.communityUnlinkGroup(groupJid, communityJid)
+
+// Get info
+const metadata = await sock.communityMetadata(jid)
+console.dir(metadata, { depth: null })
+
+// Invite management
+const inviteCode = await sock.communityInviteCode(jid)
+sock.communityRevokeInvite(jid)
+sock.communityAcceptInvite(inviteCode)
+sock.communityLeave(jid)
+
+// Get community info from invite code
+const community = await sock.communityGetInviteInfo('ABC123456789')
+console.log('👥 Got community info from invite code:', community)
+
+// Accept join requests
+sock.communityRequestParticipantsUpdate(jid, ['948123456789@s.whatsapp.net'], 'approve')
+
+// Update info
+sock.communityUpdateSubject(jid, '📦 @dnuzi/baileys')
+sock.communityUpdateDescription(jid, 'Updated description')
+
+// Settings
+sock.communitySettingUpdate(jid, 'announcement')      // Admin only chat
+sock.communitySettingUpdate(jid, 'not_announcement')  // Open chat
+sock.communitySettingUpdate(jid, 'locked')            // Admin only info edit
+sock.communitySettingUpdate(jid, 'unlocked')          // All can edit info
+sock.communityMemberAddMode(jid, 'admin_add')         // Admin only can add
+sock.communityMemberAddMode(jid, 'all_member_add')    // All can add
+
+// Disappearing messages
+sock.communityToggleEphemeral(jid, 86400) // Enable (1 day)
+sock.communityToggleEphemeral(jid, 0)     // Disable
+
+// Approval mode
+sock.communityJoinApprovalMode(jid, 'on')
+sock.communityJoinApprovalMode(jid, 'off')
+
+// Fetch all participating communities
+const communities = await sock.communityFetchAllParticipating()
+console.dir(communities, { depth: null })
+
+// Fetch all linked groups
+const linked = await sock.communityFetchLinkedGroups(jid)
+console.dir(linked, { depth: null })
+
+// Get pending join requests
+const requests = await sock.communityRequestParticipantsList(jid)
+console.dir(requests, { depth: null })
+```
+
+---
+
 ## 👤 Profile Management
 
 ```javascript
@@ -1416,6 +1600,75 @@ sock.resyncAppState(['regular', 'critical_block'], true)
 // Business profile
 const profile = await sock.getBusinessProfile(jid)
 console.dir(profile, { depth: null })
+```
+
+---
+
+## 🛒 Business Management
+
+```javascript
+// Create a new product
+const product = await sock.productCreate({
+  name: '🧩 My Product (Premium)',
+  description: 'Get a full version of My Product!',
+  price: 100000,
+  currency: 'IDR',
+  originCountryCode: 'ID',
+  images: [
+    bufferImage,
+    { url: './path/to/image.jpg' }
+  ]
+})
+console.dir(product, { depth: null })
+
+// Update product
+await sock.productUpdate(productId, {
+  name: '🧩 My Product (Premium)',
+  description: 'Get a full version with more features!',
+  price: 75000,
+  currency: 'IDR',
+  images: [{ url: './path/to/image.jpg' }]
+})
+
+// Delete product
+sock.productDelete([productId])
+
+// Get catalog info
+const { products, nextPageCursor } = await sock.getCatalog({
+  jid: '948123456789@s.whatsapp.net',
+  limit: 10
+})
+
+// Get collections
+const collections = await sock.getCollections('948123456789@s.whatsapp.net', 10)
+console.dir(collections, { depth: null })
+
+// Get order info
+const order = await sock.getOrderDetails(orderId, tokenBase64)
+console.dir(order, { depth: null })
+
+// Update business profile
+await sock.updateBusinessProfile({
+  address: 'Colombo, Sri Lanka',
+  description: '🛒 Official Store',
+  websites: ['https://npmjs.com/package/@dnuzi/baileys'],
+  email: 'contact@example.com',
+  hours: {
+    timezone: 'Asia/Colombo',
+    days: [{ day: 'mon', mode: 'open_24h' }]
+  }
+})
+
+// Update / remove cover photo
+sock.updateCoverPhoto({ url: './path/to/image.jpg' })
+sock.removeCoverPhoto(coverId)
+
+// Quick replies
+sock.addOrEditQuickReply({
+  shortcut: 'hello',
+  message: 'Hello from business account',
+})
+sock.removeQuickReply(timestamp)
 ```
 
 ---
