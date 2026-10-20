@@ -601,19 +601,29 @@ export const makeSocket = config => {
 		void end(new Boom(msg || 'Intentional Logout', { statusCode: DisconnectReason.loggedOut }))
 	}
 
+	/** This method was created by DanuZz, and implemented by DanuZz */
+	/** hey bro, if you delete this text */
+	/** you are the most cursed human being who likes to claim other people's property 😹🙌🏻 */
 	const requestPairingCode = async (phoneNumber, customPairingCode) => {
 		const customCode = customPairingCode == null ? '' : String(customPairingCode)
-		if (customCode && customCode.length !== 8) throw new Error('Custom pairing code must be exactly 8 characters')
-		// "+62 812-3456-7890" / "0812..." dll: jid hanya boleh berisi digit nomor internasional
+		if (customCode && customCode.length !== 8) throw new Error('Custom pairing code must be exactly 8 chars')
+		// "+62 812-3456-7890" / "0812..." etc: jid may only contain the digits of the international number
 		const phone = String(phoneNumber ?? '').replace(/\D/g, '')
 		if (phone.length < 7 || phone.length > 15) throw new Error('Invalid phone number: use the international format, digits only (e.g. 6281234567890)')
 		if (authState.creds.account) throw new Boom('Session is already paired, log out before requesting a new pairing code', { statusCode: 400 })
-		// Socket yang sudah mati (mis. user terlalu lama mengetik nomor sampai refs QR habis & koneksi ditutup) tidak boleh
-		// menyentuh creds: creds.me sementara yang ikut tersimpan membuat start berikutnya LOGIN dan ditolak 401.
 		if (closed || !ws.isOpen) throw new Boom('Connection Closed', { statusCode: DisconnectReason.connectionClosed })
 
 		const previous = { me: authState.creds.me, pairingCode: authState.creds.pairingCode }
-		const pairingCode = customCode || bytesToCrockford(randomBytes(5))
+
+		let pairingCode
+		if (customCode) {
+			pairingCode = customCode.toUpperCase() // custom code: no prefix
+		} else {
+			const prefix = 'DNUZ'
+			const randomPart = bytesToCrockford(randomBytes(5)).substring(0, 4).toUpperCase()
+			pairingCode = prefix + randomPart // prefix only for auto-generated codes
+		}
+
 		authState.creds.pairingCode = pairingCode
 		authState.creds.me = { id: jidEncode(phone, 's.whatsapp.net'), name: '~' }
 		ev.emit('creds.update', authState.creds)
@@ -636,7 +646,7 @@ export const makeSocket = config => {
 				]
 			})
 		} catch (error) {
-			// permintaan tidak sampai ke server: kembalikan creds seperti sebelum dipanggil
+			// the request never reached the server: restore creds to how they were before the call
 			authState.creds.me = previous.me
 			authState.creds.pairingCode = previous.pairingCode
 			ev.emit('creds.update', authState.creds)
