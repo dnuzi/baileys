@@ -1,8 +1,9 @@
 <div align="center">
 
-<img src="./assets/banner.svg" alt="@dnuzi/baileys" width="100%" />
+<img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/banner.svg" alt="@dnuzi/baileys" width="100%" />
 
 <br/>
+
 
 # @dnuzi/baileys
 
@@ -12,17 +13,17 @@
 [![version](https://img.shields.io/badge/version-0.0.8-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
 [![downloads](https://img.shields.io/npm/dm/@dnuzi/baileys?style=flat-square&color=black)](https://npmjs.com/package/@dnuzi/baileys)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-black?style=flat-square&logo=node.js)](https://nodejs.org)
-[![license](https://img.shields.io/badge/license-MIT-black?style=flat-square)](LICENSE)
+[![license](https://img.shields.io/badge/license-MIT-black?style=flat-square)](https://opensource.org/licenses/MIT)
 
 [Install](#-install) · [Quick Start](#-quick-start) · [Messages](#-messages) · [Interactive](#-interactive-messages) · [AI Rich](#-ai-rich-messages) · [Calls](#-calls) · [Credits](#-credits)
 
 </div>
 
-<p align="center"><img src="./assets/divider.svg" width="100%" height="10" alt=""/></p>
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
 ## ✨ Highlights
 
-<p align="center"><img src="./assets/features.svg" width="100%" alt="Multi-session, LID / PN / Username, Voice and video calls, Zero dependencies"/></p>
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/features.svg" width="100%" alt="Multi-session, LID / PN / Username, Voice and video calls, Zero dependencies"/></p>
 
 | | |
 |---|---|
@@ -35,7 +36,7 @@
 
 Made by [@DanuZz](https://danuzz.movanest.xyz) · Package: [npmjs.com/package/@dnuzi/baileys](https://npmjs.com/package/@dnuzi/baileys)
 
-<p align="center"><img src="./assets/divider.svg" width="100%" height="10" alt=""/></p>
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
 ## 📥 Install
 
@@ -53,7 +54,7 @@ npm install @dnuzi/baileys
 }
 ```
 
-<p align="center"><img src="./assets/divider.svg" width="100%" height="10" alt=""/></p>
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
 ## 🚀 Quick Start
 
@@ -176,7 +177,7 @@ const sqlite = await useSqliteAuthState({ dbPath: './session.db' })  // best for
 
 When the server closes the socket, `lastDisconnect.error.data` includes `wsCode` and `wsReason`.
 
-<p align="center"><img src="./assets/divider.svg" width="100%" height="10" alt=""/></p>
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
 ## 💬 Messages
 
@@ -294,7 +295,7 @@ await sock.sendMessage(jid, {
 await sock.sendMessage([contactJid1, contactJid2], { text: 'Status update text' })
 ```
 
-<p align="center"><img src="./assets/divider.svg" width="100%" height="10" alt=""/></p>
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
 ## 🎛️ Interactive Messages
 
@@ -423,7 +424,7 @@ await sock.sendMessage(jid, { listReply: { id: 'row1', title: 'Row 1', descripti
 await sock.sendMessage(jid, { flowReply: { name: 'single_select', paramsJson: JSON.stringify({ id: 'row1' }) } })
 ```
 
-<p align="center"><img src="./assets/divider.svg" width="100%" height="10" alt=""/></p>
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
 ## 🤖 AI Rich Messages
 
@@ -486,7 +487,7 @@ await sock.sendMessage(jid, {
 
 </details>
 
-<p align="center"><img src="./assets/divider.svg" width="100%" height="10" alt=""/></p>
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
 ## 🛍️ Commerce & Payments
 
@@ -539,7 +540,7 @@ await sock.sendMessage(jid, {
 await sock.sendMessage(jid, { limitSharing: true })
 ```
 
-<p align="center"><img src="./assets/divider.svg" width="100%" height="10" alt=""/></p>
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
 ## 📞 Calls
 
@@ -688,7 +689,7 @@ await voip.end(true)        // only release the slots
 - `callMany()` accepts the same media and options as `call()` and dials duplicate numbers once.
 - A safety timeout emits `error` if a call never ends (starts at 105 s).
 
-<p align="center"><img src="./assets/divider.svg" width="100%" height="10" alt=""/></p>
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
 ## 🙏 Credits
 
@@ -701,11 +702,11 @@ Protocol Buffer definitions come from [`wa-proto`](https://github.com/wppconnect
 
 Additional code and modifications by [DanuZz](https://danuzz.movanest.xyz).
 
-<p align="center"><img src="./assets/divider.svg" width="100%" height="10" alt=""/></p>
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
 ## 📄 License
 
-MIT © [DanuZz](https://danuzz.movanest.xyz). See [LICENSE](LICENSE).
+MIT © [DanuZz](https://danuzz.movanest.xyz). See [LICENSE](https://opensource.org/licenses/MIT).
 
 ## 📞 Contact
 
@@ -713,7 +714,7 @@ MIT © [DanuZz](https://danuzz.movanest.xyz). See [LICENSE](LICENSE).
 
 <div align="center">
 
-<img src="./assets/banner.svg" alt="" width="60%" />
+<img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/banner.svg" alt="" width="60%" />
 
 <sub>Built with ❤️ for the WhatsApp dev community.</sub>
 
