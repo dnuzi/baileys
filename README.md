@@ -4,8 +4,6 @@
 
 <br/>
 
-<img src="https://github.com/dnuzi/mova-npm-media/blob/main/Electric%20energy%20in%20black%20and%20white.png" alt="@dnuzi/baileys" width="360" />
-
 # @dnuzi/baileys
 
 **A fast, lightweight WhatsApp Web API for Node.js.**
