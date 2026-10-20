@@ -1,1795 +1,722 @@
+<div align="center">
+
+<img src="./assets/banner.svg" alt="@dnuzi/baileys" width="100%" />
+
+<br/>
+
+<img src="https://github.com/dnuzi/mova-npm-media/blob/main/Electric%20energy%20in%20black%20and%20white.png" alt="@dnuzi/baileys" width="360" />
+
 # @dnuzi/baileys
 
-[![npm version](https://badge.fury.io/js/@dnuzi%2Fbaileys.svg)](https://badge.fury.io/js/@dnuzi/baileys)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Node.js Version](https://img.shields.io/node/v/@dnuzi/baileys.svg)](https://nodejs.org/)
-[![Downloads](https://img.shields.io/npm/dm/@dnuzi/baileys.svg)](https://npmjs.com/package/@dnuzi/baileys)
-[![ESM only](https://img.shields.io/badge/ESM-yellow?logo=javascript&labelColor=yellow&logoColor=black&style=flat)](https://nodejs.org)
+**A fast, lightweight WhatsApp Web API for Node.js.**
 
-<p align="center">
-  <img src="https://github.com/dnuzi/mova-npm-media/blob/main/Electric%20energy%20in%20black%20and%20white.png" alt="@dnuzi/baileys" width="500" />
-</p>
+[![npm](https://img.shields.io/npm/v/@dnuzi/baileys?style=flat-square&color=black&label=npm)](https://npmjs.com/package/@dnuzi/baileys)
+[![version](https://img.shields.io/badge/version-0.0.8-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
+[![downloads](https://img.shields.io/npm/dm/@dnuzi/baileys?style=flat-square&color=black)](https://npmjs.com/package/@dnuzi/baileys)
+[![node](https://img.shields.io/badge/node-%E2%89%A518-black?style=flat-square&logo=node.js)](https://nodejs.org)
+[![license](https://img.shields.io/badge/license-MIT-black?style=flat-square)](LICENSE)
 
-**@dnuzi/baileys** is a cutting-edge, open-source Node.js library for seamless WhatsApp automation and integration. Built on WebSocket technology, it bypasses browser dependencies to deliver lightweight, high-performance connections. Ideal for developers crafting bots, chat automations, customer service platforms, and dynamic communication tools.
+[Install](#-install) · [Quick Start](#-quick-start) · [Messages](#-messages) · [Interactive](#-interactive-messages) · [AI Rich](#-ai-rich-messages) · [Calls](#-calls) · [Credits](#-credits)
 
-> **Developer**: [@DanuZz](https://danuzz.movanest.xyz) | **Package**: [npmjs.com/package/@dnuzi/baileys](https://npmjs.com/package/@dnuzi/baileys)
+</div>
 
----
+<p align="center"><img src="./assets/divider.svg" width="100%" height="10" alt=""/></p>
 
-## 🙏 Credits & Attribution
+## ✨ Highlights
 
-> [!NOTE]
-> This project stands on the shoulders of those who came before it.
-> Proper credit matters — always.
+<p align="center"><img src="./assets/features.svg" width="100%" alt="Multi-session, LID / PN / Username, Voice and video calls, Zero dependencies"/></p>
 
-### 📦 Upstream & Original Authors
+| | |
+|---|---|
+| 🆔 **Identity** | LID, phone number and username support |
+| ⚡ **Performance** | Built for many sessions at once, low CPU and memory use |
+| 📦 **Dependencies** | Zero runtime dependencies, no native or WebRTC builds |
+| 📞 **Calls** | Audio and video calls, playlists, multi-call |
+| 🧩 **Messages** | Buttons, carousels, widgets, polls, events, payments, AI rich |
+| 🗄️ **Sessions** | Multi-file, single-file or SQLite auth storage |
 
-| Project | Author | Role |
-|---|---|---|
-| [Baileys](https://github.com/WhiskeySockets/Baileys) | [@WhiskeySockets](https://github.com/WhiskeySockets) | Original upstream library |
+Made by [@DanuZz](https://danuzz.movanest.xyz) · Package: [npmjs.com/package/@dnuzi/baileys](https://npmjs.com/package/@dnuzi/baileys)
 
-### ✨ About This Fork
+<p align="center"><img src="./assets/divider.svg" width="100%" height="10" alt=""/></p>
 
-This fork builds upon **@itsliaaa/baileys** with a focus on production readiness and transparency.
+## 📥 Install
 
-Full credit for the foundational fork goes to **@itsliaaa** — this project would not exist without their work.
-
-> [!IMPORTANT]
-> If you fork or redistribute this project, please:
->
-> - ✅ Keep original attributions intact
-> - ✅ Credit **@itsliaaa** for the fork base
-> - ✅ Credit **@WhiskeySockets** for the upstream library
-> - 🚫 Do **not** claim others' work as your own
-> - 🚫 Do **not** rename and reupload without meaningful changes and proper credit
-
----
-
-*Made with 🤍 — because open source thrives on honesty.*
-
-## ⚙️ Changes from Upstream
-
-### 🛠️ Internal Adjustments
-- 🖼️ Fixed an issue where media could not be sent to newsletters due to an upstream issue.
-- 📁 Reintroduced `makeInMemoryStore` with a minimal ESM adaptation and small adjustments for Baileys v7.
-- 📦 Switched FFmpeg execution from `exec` to `spawn` for safer process handling.
-- 🗃️ Added `@napi-rs/image` as a supported image processing backend in `getImageProcessingLibrary()`, offering a balance between performance and compatibility.
-
-### 📨 Message Handling & Compatibility
-- 👉 Added support for sending interactive message types (button, list, interactive, template, carousel).
-- 📩 Added support for:
-  - 🖼️ Album messages
-  - 👤 Group status messages
-  - 🎞️ Status mention messages
-  - 📦 Sticker pack messages
-  - 🗓️ Event messages **[NEW]**
-  - ✨ Rich response messages **[NEW]**
-  - 🧾 Messages with code blocks **[NEW]**
-  - 📋 Messages with tables **[NEW]**
-  - 📊 Poll update messages **[NEW]**
-  - 💭 Button/list/flow response messages **[NEW]**
-  - 💳 Payment-related messages (request payment, payment invite, order, invoice)
-- 📰 Simplified sending messages with ad thumbnails via `externalAdReply` without requiring manual `contextInfo`.
-- 💭 Added support for quoting messages inside channels (newsletters).
-
-### 🧩 Additional Message Options
-- 👁️ Added optional boolean flags:
-  - 🤖 `ai` — AI icon on message
-  - 📣 `mentionAll` — Mention all group participants without requiring JIDs **[NEW]**
-  - 🔧 `ephemeral`, `groupStatus`, `viewOnce`, `viewOnceV2`, `viewOnceV2Extension`, `interactiveAsTemplate` — Message wrappers
-  - 🐱 `isLottie` — Lottie sticker wrapper **[NEW]**
-  - 📑 `spoiler` — Spoiler message wrapper **[NEW]**
-  - 🔒 `secureMetaServiceLabel` — Secure meta service label on message **[NEW]**
-  - 📄 `raw` — Build your message manually *(DO NOT USE FOR EXPLOITATION)*
-
----
-
-## 📋 Index
-
-- [📥 Installation](#-installation)
-- [🧩 Import (ESM & CJS)](#-import-esm--cjs)
-- [🌐 Connect to WhatsApp](#-connect-to-whatsapp)
-- [🗄️ Implementing a Data Store](#%EF%B8%8F-implementing-a-data-store)
-- [🪪 WhatsApp IDs (JID) Formats](#-whatsapp-ids-jid-formats)
-- [✉️ Sending Messages](#%EF%B8%8F-sending-messages)
-- [📁 Sending Media Messages](#-sending-media-messages)
-- [👉 Sending Interactive Messages](#-sending-interactive-messages)
-- [✨ Rich & Structured Messages](#-rich--structured-messages)
-- [💳 Sending Payment Messages](#-sending-payment-messages)
-- [👁️ Other Message Options](#%EF%B8%8F-other-message-options)
-- [♻️ Modify Messages](#%EF%B8%8F-modify-messages)
-- [🧰 Additional Utilities](#-additional-utilities)
-- [📣 Newsletter Management](#-newsletter-management)
-- [👥 Group Management](#-group-management)
-- [👥 Community Management](#-community-management)
-- [👤 Profile Management](#-profile-management)
-- [🛒 Business Management](#-business-management)
-- [🔐 Privacy Management](#-privacy-management)
-- [📡 Events](#-events)
-- [📦 Fork Base](#-fork-base)
-- [📣 Credits](#-credits)
-
----
-
-## 📥 Installation
+Requires **Node.js 18+** and **FFmpeg**. Calls also need `ffprobe` available in `PATH`.
 
 ```bash
-# npm
 npm install @dnuzi/baileys
-
-# yarn
-yarn add @dnuzi/baileys
-
-# pnpm
-pnpm add @dnuzi/baileys
 ```
-
-Via `package.json`:
 
 ```json
 {
   "dependencies": {
-    "@dnuzi/baileys": "latest"
+    "@dnuzi/baileys": "0.0.8"
   }
 }
 ```
 
-**Requirements**: Node.js ≥ 20.x
+<p align="center"><img src="./assets/divider.svg" width="100%" height="10" alt=""/></p>
 
----
+## 🚀 Quick Start
 
-## 🧩 Import (ESM & CJS)
-
-```javascript
-// ESM
-import { makeWASocket } from '@dnuzi/baileys'
-
-// CJS (tested and working on Node.js 24 ✅)
-const { makeWASocket } = require('@dnuzi/baileys')
-```
-
----
-
-## 🌐 Connect to WhatsApp
+A complete bot that links by QR or pairing code and answers `!ping`.
 
 ```javascript
-import { makeWASocket, delay, DisconnectReason, useMultiFileAuthState } from '@dnuzi/baileys'
-import { Boom } from '@hapi/boom'
-import pino from 'pino'
+import makeWASocket, {
+  useMultiFileAuthState,
+  DisconnectReason,
+  extractMessageContent
+} from '@dnuzi/baileys'
 
-const myPhoneNumber = '9488888888888'
-const logger = pino({ level: 'silent' })
+const PHONE_NUMBER = '' // e.g. '948123456789' to use a pairing code
+const PAIR_CODE = ''    // optional custom 8-character code
 
-const connectToWhatsApp = async () => {
-  const { state, saveCreds } = await useMultiFileAuthState('session')
+const start = async () => {
+  const { state, saveCreds } = await useMultiFileAuthState('./session')
 
-  const sock = makeWASocket({ logger, auth: state })
+  const sock = makeWASocket({
+    auth: state,
+    printQRInTerminal: !PHONE_NUMBER,
+    syncFullHistory: false
+  })
 
   sock.ev.on('creds.update', saveCreds)
 
-  sock.ev.on('connection.update', async (update) => {
-    const { connection, lastDisconnect } = update
-    if (connection === 'connecting' && !sock.authState.creds.registered) {
-      await delay(1500)
-      const code = await sock.requestPairingCode(myPhoneNumber)
-      console.log('🔗 Pairing code:', code)
-    } else if (connection === 'close') {
-      const shouldReconnect = new Boom(lastDisconnect?.error)?.output?.statusCode !== DisconnectReason.loggedOut
-      console.log('⚠️ Connection closed, reconnecting:', shouldReconnect)
-      if (shouldReconnect) connectToWhatsApp()
-    } else if (connection === 'open') {
-      console.log('✅ Successfully connected to WhatsApp')
-    }
-  })
-
-  sock.ev.on('messages.upsert', async ({ messages }) => {
-    for (const message of messages) {
-      if (!message.message) continue
-      console.log('🔔 Got new message:', message)
-      await sock.sendMessage(message.key.remoteJid, { text: '👋🏻 Hello world' })
-    }
-  })
-}
-
-connectToWhatsApp()
-```
-
-### 🔐 Auth State
-
-> [!NOTE]
-> You can use the experimental `useSingleFileAuthState` and `useSqliteAuthState` as an alternative to `useMultiFileAuthState`. However, `useSingleFileAuthState` already includes an internal caching mechanism, so there is no need to wrap `state.keys` with `makeCacheableSignalKeyStore`.
-
----
-
-## 🗄️ Implementing a Data Store
-
-> [!CAUTION]
-> Keeping an entire chat history in memory can lead to excessive RAM usage. Build your own data store for production.
-
-```javascript
-import { makeWASocket, makeInMemoryStore, useMultiFileAuthState } from '@dnuzi/baileys'
-import pino from 'pino'
-
-const storePath = './store.json'
-const logger = pino({ level: 'silent' })
-
-const connectToWhatsApp = async () => {
-  const { state, saveCreds } = await useMultiFileAuthState('session')
-  const sock = makeWASocket({ logger, auth: state })
-
-  const store = makeInMemoryStore({ logger, socket: sock })
-  store.bind(sock.ev)
-
-  sock.ev.on('creds.update', saveCreds)
-
-  sock.ev.on('chats.upsert', () => {
-    console.log('✉️ Got chats', store.chats.all())
-  })
-
-  sock.ev.on('contacts.upsert', () => {
-    console.log('👥 Got contacts', Object.values(store.contacts))
-  })
-
-  // Read store from file on startup
-  store.readFromFile(storePath)
-
-  // Auto-save every 3 minutes
-  setInterval(() => store.writeToFile(storePath), 180000)
-}
-
-connectToWhatsApp()
-```
-
----
-
-## 🪪 WhatsApp IDs (JID) Formats
-
-| Type | Format |
-|------|--------|
-| Private chat | `19999999999@s.whatsapp.net` |
-| LID | `12699999999@lid` |
-| Group | `123456789-123345@g.us` |
-| Meta AI | `11111111111@bot` |
-| Broadcast | `[timestamp]@broadcast` |
-| Stories | `status@broadcast` |
-| Newsletter | `1234XXXX@newsletter` |
-
----
-
-## ✉️ Sending Messages
-
-> [!NOTE]
-> You can get the `jid` from `message.key.remoteJid`.
-
-### 🔠 Text
-
-```javascript
-// Regular text message
-sock.sendMessage(jid, {
-  text: '👋🏻 Hello'
-}, {
-  quoted: message
-})
-
-// Text with a link preview
-const urlA = 'https://www.npmjs.com/package/@dnuzi/baileys'
-
-sock.sendMessage(jid, {
-  text: urlA + ' 👆🏻 Check it out!',
-  linkPreview: {
-    'matched-text': urlA,
-    title: '🌱 @dnuzi/baileys',
-    description: 'Underrated Baileys Fork',
-    previewType: 0, // Use 1 for video playback in the link preview
-    jpegThumbnail: fs.readFileSync('./path/to/image.jpg')
-  }
-})
-
-// Text with a large link preview and favicon
-import { prepareWAMessageMedia } from '@dnuzi/baileys'
-
-const urlB = 'https://www.npmjs.com/package/@dnuzi/baileys#readme'
-
-const { imageMessage: image } = await prepareWAMessageMedia({
-  image: { url: './path/to/image.jpg' }
-}, {
-  upload: sock.waUploadToServer,
-  mediaTypeOverride: 'thumbnail-link'
-})
-
-// Set the thumbnail display size
-image.height = 720
-image.width = 480
-
-sock.sendMessage(jid, {
-  text: urlB + ' 👆🏻 Check it out!',
-  linkPreview: {
-    'matched-text': urlB,
-    title: '🌱 @dnuzi/baileys',
-    description: 'Underrated Baileys Fork',
-    previewType: 0,
-    jpegThumbnail: fs.readFileSync('./path/to/image.jpg'),
-    highQualityThumbnail: image,
-    linkPreviewMetadata: {
-      linkMediaDuration: 0,       // Duration in seconds (for video/audio content)
-      socialMediaPostType: 1      // 0=NONE, 1=REEL, 2=LIVE_VIDEO, 3=LONG_VIDEO, 4=SINGLE_IMAGE, 5=CAROUSEL
-    }
-  },
-  favicon: {
-    url: './path/to/tiny-image.ico'
-  }
-})
-```
-
-### 🔔 Mention
-
-```javascript
-// Regular mention
-sock.sendMessage(jid, {
-  text: '👋🏻 Hello @948123456789',
-  mentions: ['948123456789@s.whatsapp.net']
-}, {
-  quoted: message
-})
-
-// Mention all (no JIDs needed)
-sock.sendMessage(jid, {
-  text: '👋🏻 Hello @all',
-  mentionAll: true
-}, {
-  quoted: message
-})
-```
-
-### 😁 Reaction
-
-```javascript
-sock.sendMessage(jid, {
-  react: {
-    key: message.key,
-    text: '✨'
-  }
-})
-```
-
-### 📌 Pin Message
-
-```javascript
-sock.sendMessage(jid, {
-  pin: message.key,
-  time: 86400, // 86400 (1d), 604800 (7d), 2592000 (30d)
-  type: 1      // 0 to unpin
-})
-```
-
-### 🔖 Keep Chat
-
-> [!NOTE]
-> Keep Chat can only be used in chats or groups with disappearing messages enabled.
-
-```javascript
-sock.sendMessage(jid, {
-  keep: message.key,
-  type: 1 // Or 2 to remove
-})
-```
-
-### ➡️ Forward Message
-
-```javascript
-sock.sendMessage(jid, {
-  forward: message,
-  force: true // Optional
-})
-```
-
-### 👤 Contact
-
-```javascript
-const vcard = 'BEGIN:VCARD\n'
-            + 'VERSION:3.0\n'
-            + 'FN:DanuZz\n'
-            + 'ORG:Waitress;\n'
-            + 'TEL;type=CELL;type=VOICE;waid=948123456789:+62 8123 4567 89\n'
-            + 'END:VCARD'
-
-sock.sendMessage(jid, {
-  contacts: {
-    displayName: 'Dnuzi',
-    contacts: [{ vcard }]
-  }
-}, {
-  quoted: message
-})
-```
-
-### 📍 Location
-
-```javascript
-sock.sendMessage(jid, {
-  location: {
-    degreesLatitude: 24.121231,
-    degreesLongitude: 55.1121221,
-    name: '👋🏻 I am here'
-  }
-}, {
-  quoted: message
-})
-```
-
-### 🗓️ Event
-
-```javascript
-sock.sendMessage(jid, {
-  event: {
-    name: '🎶 Meet & Mingle Party',
-    description: 'Meet & Mingle Party is a fun, casual gathering to connect, chat, and build new relationships within the community.',
-    call: 'audio', // Or "video", this field is optional
-    startDate: new Date(Date.now() + 3600000),
-    endDate: new Date(Date.now() + 28800000),
-    isCancelled: false,        // Optional
-    isScheduleCall: false,     // Optional
-    extraGuestsAllowed: false, // Optional
-    location: {
-      name: 'Sri Lanka',
-      degreesLatitude: -6.2,
-      degreesLongitude: 106.8
-    }
-  }
-}, {
-  quoted: message
-})
-```
-
-### 👥 Group Invite
-
-```javascript
-const inviteCode = groupUrl.split('chat.whatsapp.com/')[1]?.split('?')[0]
-
-sock.sendMessage(jid, {
-  groupInvite: {
-    inviteCode,
-    inviteExpiration: Date.now() + 86400000,
-    text: '👋🏻 Hello, we invite you to join our group.',
-    jid: '1201111111111@g.us',
-    subject: '@dnuzi/baileys',
-  }
-}, {
-  quoted: message
-})
-```
-
-### 🛍️ Product
-
-```javascript
-import { randomUUID } from 'crypto'
-
-sock.sendMessage(jid, {
-  image: { url: './path/to/image.jpg' },
-  body: '👋🏻 Check my product here!',
-  footer: '@dnuzi/baileys',
-  product: {
-    currencyCode: 'IDR',
-    description: '🛍️ Interesting product!',
-    priceAmount1000: 70_000_000,
-    productId: randomUUID(),
-    productImageCount: 1,
-    salePriceAmount1000: 65_000_000,
-    signedUrl: 'https://npmjs.com/package/@dnuzi/baileys',
-    title: '📦 My Product (Premium)',
-    url: 'https://npmjs.com/package/@dnuzi/baileys'
-  },
-  businessOwnerJid: '0@s.whatsapp.net'
-})
-```
-
-### 📊 Polls
-
-```javascript
-// Regular poll
-sock.sendMessage(jid, {
-  poll: {
-    name: '🔥 Voting time',
-    values: ['Yes', 'No'],
-    selectableCount: 1,
-    toAnnouncementGroup: false,
-    endDate: new Date(Date.now() + 28800000), // Optional
-    hideVoter: false,                          // Optional
-    canAddOption: false                        // Optional
-  }
-}, {
-  quoted: message
-})
-
-// Quiz (newsletter only)
-sock.sendMessage('1211111111111@newsletter', {
-  poll: {
-    name: '🔥 Quiz',
-    values: ['Yes', 'No'],
-    correctAnswer: 'Yes',
-    pollType: 1
-  }
-})
-
-// Poll result
-sock.sendMessage(jid, {
-  pollResult: {
-    name: '📝 Poll Result',
-    votes: [
-      { name: 'Nice', voteCount: 10 },
-      { name: 'Nah', voteCount: 2 }
-    ],
-    pollType: 0 // 1 for quiz
-  }
-})
-
-// Poll update
-sock.sendMessage(jid, {
-  pollUpdate: {
-    metadata: {},
-    key: message.key,
-    vote: {
-      enclv: /* <Buffer> */,
-      encPayload: /* <Buffer> */
-    }
-  }
-}, {
-  quoted: message
-})
-```
-
-### 💭 Button Response
-
-```javascript
-// Using buttonsResponseMessage
-sock.sendMessage(jid, {
-  type: 'plain',
-  buttonReply: {
-    id: '#Menu',
-    displayText: '✨ Interesting Menu'
-  }
-}, {
-  quoted: message
-})
-
-// Using interactiveResponseMessage
-sock.sendMessage(jid, {
-  flowReply: {
-    format: 0,
-    text: '💭 Response',
-    name: 'menu_options',
-    paramsJson: JSON.stringify({
-      id: '#Menu',
-      description: '✨ Interesting Menu'
-    })
-  }
-}, {
-  quoted: message
-})
-
-// Using listResponseMessage
-sock.sendMessage(jid, {
-  listReply: {
-    title: '📄 See More',
-    description: '✨ Interesting Menu',
-    id: '#Menu'
-  }
-}, {
-  quoted: message
-})
-
-// Using templateButtonReplyMessage
-sock.sendMessage(jid, {
-  type: 'template',
-  buttonReply: {
-    id: '#Menu',
-    displayText: '✨ Interesting Menu',
-    index: 1
-  }
-}, {
-  quoted: message
-})
-```
-
-### 🎞️ Status Mention
-
-```javascript
-sock.sendMessage([jidA, jidB, jidC], {
-  text: 'Hello! 👋🏻'
-})
-```
-
----
-
-## 📁 Sending Media Messages
-
-> [!NOTE]
-> For media, you can pass a `Buffer`, `{ stream: Readable }`, or `{ url: string }` (local path or HTTP/HTTPS URL).
-
-### 🖼️ Image
-
-```javascript
-sock.sendMessage(jid, {
-  image: { url: './path/to/image.jpg' },
-  caption: '🔥 Superb'
-}, {
-  quoted: message
-})
-```
-
-### 🎥 Video
-
-```javascript
-sock.sendMessage(jid, {
-  video: { url: './path/to/video.mp4' },
-  gifPlayback: false, // true → send as GIF
-  ptv: false,         // true → Picture-in-Picture (PTV)
-  caption: '🔥 Superb'
-}, {
-  quoted: message
-})
-```
-
-### 📃 Sticker
-
-```javascript
-sock.sendMessage(jid, {
-  sticker: { url: './path/to/sticker.webp' }
-}, {
-  quoted: message
-})
-```
-
-### 💽 Audio
-
-```javascript
-sock.sendMessage(jid, {
-  audio: { url: './path/to/audio.mp3' },
-  ptt: false // true → Voice Note
-}, {
-  quoted: message
-})
-```
-
-### 🗂️ Document
-
-```javascript
-sock.sendMessage(jid, {
-  document: { url: './path/to/document.pdf' },
-  mimetype: 'application/pdf',
-  caption: '✨ My work!'
-}, {
-  quoted: message
-})
-```
-
-### 🖼️ Album (Image & Video)
-
-```javascript
-sock.sendMessage(jid, {
-  album: [{
-    image: { url: './path/to/image.jpg' },
-    caption: '1st image'
-  }, {
-    video: { url: './path/to/video.mp4' },
-    caption: '1st video'
-  }, {
-    image: { url: './path/to/image.jpg' },
-    caption: '2nd image'
-  }, {
-    video: { url: './path/to/video.mp4' },
-    caption: '2nd video'
-  }]
-}, {
-  quoted: message
-})
-```
-
-### 📦 Sticker Pack
-
-> [!IMPORTANT]
-> If `sharp` or `@napi-rs/image` is not installed, `cover` and `stickers` must already be in WebP format.
-
-```javascript
-sock.sendMessage(jid, {
-  cover: { url: './path/to/cover.webp' },
-  stickers: [
-    { data: { url: './path/to/s1.webp' } },
-    { data: { url: './path/to/s2.webp' } },
-    { data: { url: './path/to/s3.webp' } }
-  ],
-  name: '📦 My Sticker Pack',
-  publisher: '🌟 DanuZz',
-  description: '@dnuzi/baileys'
-}, {
-  quoted: message
-})
-```
-
----
-
-## 👉 Sending Interactive Messages
-
-### 1️⃣ Buttons
-
-```javascript
-// Simple buttons
-sock.sendMessage(jid, {
-  text: '👆🏻 Buttons!',
-  footer: '@dnuzi/baileys',
-  buttons: [{
-    text: '👋🏻 SignUp',
-    id: '#SignUp'
-  }]
-}, {
-  quoted: message
-})
-
-// Buttons with media & native flow sections
-sock.sendMessage(jid, {
-  image: { url: './path/to/image.jpg' },
-  caption: '👆🏻 Buttons and Native Flow!',
-  footer: '@dnuzi/baileys',
-  buttons: [{
-    text: '👋🏻 Rating',
-    id: '#Rating'
-  }, {
-    text: '📋 Select',
-    sections: [{
-      title: '✨ Section 1',
-      rows: [{
-        header: '',
-        title: '💭 Secret Ingredient',
-        description: '',
-        id: '#SecretIngredient'
-      }]
-    }, {
-      title: '✨ Section 2',
-      highlight_label: '🔥 Popular',
-      rows: [{
-        header: '',
-        title: '🏷️ Coupon',
-        description: '',
-        id: '#CouponCode'
-      }]
-    }]
-  }]
-}, {
-  quoted: message
-})
-```
-
-### 2️⃣ List
-
-> [!NOTE]
-> List messages only work in private chat (`@s.whatsapp.net`).
-
-```javascript
-sock.sendMessage(jid, {
-  text: '📋 List!',
-  footer: '@dnuzi/baileys',
-  buttonText: '📋 Select',
-  title: '👋🏻 Hello',
-  sections: [{
-    title: '🚀 Menu 1',
-    rows: [{
-      title: '✨ AI',
-      description: '',
-      rowId: '#AI'
-    }]
-  }, {
-    title: '🌱 Menu 2',
-    rows: [{
-      title: '🔍 Search',
-      description: '',
-      rowId: '#Search'
-    }]
-  }]
-}, {
-  quoted: message
-})
-```
-
-### 3️⃣ Interactive (Native Flow)
-
-```javascript
-// Native Flow
-sock.sendMessage(jid, {
-  image: { url: './path/to/image.jpg' },
-  caption: '🗄️ Interactive!',
-  footer: '@dnuzi/baileys',
-  optionText: '👉🏻 Select Options',   // Wraps all native flow into a single list
-  optionTitle: '📄 Select Options',
-  offerText: '🏷️ Newest Coupon!',
-  offerCode: '@dnuzi/baileys',
-  offerUrl: 'https://npmjs.com/package/@dnuzi/baileys',
-  offerExpiration: Date.now() + 3_600_000,
-  nativeFlow: [{
-    text: '👋🏻 Greeting',
-    id: '#Greeting',
-    icon: 'review' // Optional
-  }, {
-    text: '📞 Call',
-    call: '948123456789'
-  }, {
-    text: '📋 Copy',
-    copy: '@dnuzi/baileys'
-  }, {
-    text: '🌐 Source',
-    url: 'https://npmjs.com/package/@dnuzi/baileys',
-    useWebview: true // Optional
-  }, {
-    text: '📋 Select',
-    sections: [{
-      title: '✨ Section 1',
-      rows: [{ header: '', title: '🏷️ Coupon', description: '', id: '#CouponCode' }]
-    }, {
-      title: '✨ Section 2',
-      highlight_label: '🔥 Popular',
-      rows: [{ header: '', title: '💭 Secret Ingredient', description: '', id: '#SecretIngredient' }]
-    }],
-    icon: 'default' // Optional
-  }],
-  interactiveAsTemplate: false // Optional
-}, {
-  quoted: message
-})
-
-// Carousel & Native Flow
-sock.sendMessage(jid, {
-  text: '🗂️ Interactive with Carousel!',
-  footer: '@dnuzi/baileys',
-  cards: [{
-    image: { url: './path/to/image.jpg' },
-    caption: '🖼️ Image 1',
-    footer: '🏷️ Pinterest',
-    nativeFlow: [{
-      text: '🌐 Source',
-      url: 'https://npmjs.com/package/@dnuzi/baileys',
-      useWebview: true
-    }]
-  }, {
-    image: { url: './path/to/image.jpg' },
-    caption: '🖼️ Image 2',
-    footer: '🏷️ Pinterest',
-    offerText: '🏷️ New Coupon!',
-    offerCode: '@dnuzi/baileys',
-    offerUrl: 'https://npmjs.com/package/@dnuzi/baileys',
-    offerExpiration: Date.now() + 3_600_000,
-    nativeFlow: [{
-      text: '🌐 Source',
-      url: 'https://npmjs.com/package/@dnuzi/baileys'
-    }]
-  }, {
-    image: { url: './path/to/image.jpg' },
-    caption: '🖼️ Image 3',
-    footer: '🏷️ Pinterest',
-    optionText: '👉🏻 Select Options',
-    optionTitle: '📄 Select Options',
-    offerText: '🏷️ New Coupon!',
-    offerCode: '@dnuzi/baileys',
-    offerExpiration: Date.now() + 3_600_000,
-    nativeFlow: [{
-      text: '🛒 Product',
-      id: '#Product',
-      icon: 'default'
-    }, {
-      text: '🌐 Source',
-      url: 'https://npmjs.com/package/@dnuzi/baileys'
-    }]
-  }]
-}, {
-  quoted: message
-})
-
-// Native Flow with Audio in the Footer
-sock.sendMessage(jid, {
-  text: '🔈 Music in the footer!',
-  audioFooter: {
-    url: './path/to/audio.mp3'
-  }, // Like other media upload methods, buffers and streams are supported
-  nativeFlow: [{
-    text: '👍🏻 Good, next',
-    id: '#Next',
-    icon: 'review'
-  }, {
-    text: '👎🏻 Skip',
-    id: '#Skip',
-    icon: 'default'
-  }]
-}, {
-  quoted: message
-})
-```
-
-### 4️⃣ Hydrated Template
-
-```javascript
-sock.sendMessage(jid, {
-  title: '👋🏻 Hello',
-  image: { url: './path/to/image.jpg' },
-  caption: '🫙 Template!',
-  footer: '@dnuzi/baileys',
-  templateButtons: [{
-    text: '👉🏻 Tap Here',
-    id: '#Order'
-  }, {
-    text: '🌐 Source',
-    url: 'https://npmjs.com/package/@dnuzi/baileys'
-  }, {
-    text: '📞 Call',
-    call: '948123456789'
-  }]
-}, {
-  quoted: message
-})
-```
-
----
-
-## ✨ Rich & Structured Messages
-
-### ✨ Rich Response
-
-> [!NOTE]
-> `richResponse[]` is a representation of `submessages[]` inside `richResponseMessage`. You can still use the original `submessages[]` field directly — the helper below is optional.
-
-```javascript
-sock.sendMessage(jid, {
-  richResponse: [{
-    text: 'Example Usage',
-  }, {
-    language: 'javascript',
-    code: [{
-      highlightType: 0,
-      codeContent: 'console.log("Hello, World!")'
-    }]
-  }, {
-    text: 'Pretty simple, right?\n'
-  }, {
-    text: 'Comparison between Node.js, Bun, and Deno',
-  }, {
-    title: 'Runtime Comparison',
-    table: [{
-      isHeading: true,
-      items: ['', 'Node.js', 'Bun', 'Deno']
-    }, {
-      isHeading: false,
-      items: ['Engine', 'V8 (C++)', 'JavaScriptCore (C++)', 'V8 (C++)']
-    }, {
-      isHeading: false,
-      items: ['Performance', '4/5', '5/5', '4/5']
-    }]
-  }, {
-    text: 'Does this help clarify the differences?'
-  }]
-})
-```
-
-> [!TIP]
-> You can add syntax highlighting by importing `tokenizeCode` directly from the package.
-
-```javascript
-import { tokenizeCode } from '@dnuzi/baileys'
-
-const language = 'javascript'
-const code = 'console.log("Hello, World!")'
-
-sock.sendMessage(jid, {
-  richResponse: [{
-    text: 'Example Usage',
-  }, {
-    language,
-    code: tokenizeCode(code, language)
-  }, {
-    text: 'Pretty simple, right?'
-  }]
-})
-```
-
-### 🧾 Message with Code Block
-
-> [!NOTE]
-> This feature already includes a built-in tokenizer.
-
-```javascript
-sock.sendMessage(jid, {
-  headerText: '## Example Usage',
-  contentText: '---',
-  code: 'console.log("Hello, World!")',
-  language: 'javascript',
-  footerText: 'Pretty simple, right?'
-})
-```
-
-### 🌏 Message with Inline Entities
-
-```javascript
-sock.sendMessage(jid, {
-  headerText: '## Check Out!',
-  contentText: '---',
-  links: [{
-    text: '1. Google',
-    title: 'Popular Search Engine',
-    url: 'https://www.google.com/'
-  }, {
-    text: '2. YouTube',
-    title: 'Popular Streaming Platform',
-    url: 'https://www.youtube.com/'
-  }, {
-    text: '3. @dnuzi/baileys',
-    title: 'WhatsApp Automation Library',
-    url: 'https://npmjs.com/package/@dnuzi/baileys'
-  }],
-  footerText: '---'
-})
-```
-
-### 📋 Message with Table
-
-```javascript
-sock.sendMessage(jid, {
-  headerText: '## Comparison between Node.js, Bun, and Deno',
-  contentText: '---',
-  title: 'Runtime Comparison',
-  table: [
-    ['', 'Node.js', 'Bun', 'Deno'],
-    ['Engine', 'V8 (C++)', 'JavaScriptCore (C++)', 'V8 (C++)'],
-    ['Performance', '4/5', '5/5', '4/5']
-  ],
-  noHeading: false, // Optional
-  footerText: 'Does this help clarify the differences?'
-})
-```
-
----
-
-## 💳 Sending Payment Messages
-
-### 1️⃣ Payment Invite
-
-```javascript
-sock.sendMessage(jid, {
-  paymentInviteServiceType: 3 // 1, 2, or 3
-})
-```
-
-### 2️⃣ Invoice
-
-> [!NOTE]
-> Invoice messages are not fully supported yet.
-
-```javascript
-sock.sendMessage(jid, {
-  image: { url: './path/to/image.jpg' },
-  invoiceNote: '🏷️ Invoice'
-})
-```
-
-### 3️⃣ Order
-
-```javascript
-sock.sendMessage(jid, {
-  orderText: '🛍️ Order',
-  thumbnail: fs.readFileSync('./path/to/image.jpg') // Must be Buffer
-}, {
-  quoted: message
-})
-```
-
-### 4️⃣ Request Payment
-
-```javascript
-sock.sendMessage(jid, {
-  text: '💳 Request Payment',
-  requestPaymentFrom: '0@s.whatsapp.net'
-})
-```
-
----
-
-## 👁️ Other Message Options
-
-### 1️⃣ AI Label
-
-> [!NOTE]
-> Only works in private chat (`@s.whatsapp.net`).
-
-```javascript
-sock.sendMessage(jid, {
-  image: { url: './path/to/image.jpg' },
-  caption: '🤖 AI Labeled!',
-  ai: true
-}, {
-  quoted: message
-})
-```
-
-### 2️⃣ Ephemeral
-
-> [!NOTE]
-> Wraps message into `ephemeralMessage`.
-
-```javascript
-sock.sendMessage(jid, {
-  image: { url: './path/to/image.jpg' },
-  caption: '👁️ Ephemeral',
-  ephemeral: true
-})
-```
-
-### 3️⃣ External Ad Reply
-
-> [!NOTE]
-> Adds an ad thumbnail to messages (may not be displayed on all WhatsApp versions).
-
-```javascript
-sock.sendMessage(jid, {
-  text: '📰 External Ad Reply',
-  externalAdReply: {
-    title: '📝 Did you know?',
-    body: '❓ I dont know',
-    thumbnail: fs.readFileSync('./path/to/image.jpg'), // Must be Buffer
-    largeThumbnail: false,
-    url: 'https://npmjs.com/package/@dnuzi/baileys' // Optional
-  }
-}, {
-  quoted: message
-})
-```
-
-### 4️⃣ Group Status
-
-> [!NOTE]
-> Only works in group chat (`@g.us`).
-
-```javascript
-sock.sendMessage(jid, {
-  image: { url: './path/to/image.jpg' },
-  caption: '👥 Group Status!',
-  groupStatus: true
-})
-```
-
-### 5️⃣ Lottie Sticker
-
-> [!NOTE]
-> Wraps message into `lottieStickerMessage`.
-
-```javascript
-sock.sendMessage(jid, {
-  sticker: { url: './path/to/sticker.webp' },
-  isLottie: true
-})
-```
-
-### 6️⃣ Raw
-
-```javascript
-sock.sendMessage(jid, {
-  extendedTextMessage: {
-    text: '📃 Built manually from scratch using the raw WhatsApp proto structure',
-    contextInfo: {
-      externalAdReply: {
-        title: '@dnuzi/baileys',
-        thumbnail: fs.readFileSync('./path/to/image.jpg'),
-        sourceApp: 'whatsapp',
-        showAdAttribution: true,
-        mediaType: 1
+  let pairingRequested = false
+  sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
+    if (qr && PHONE_NUMBER && !pairingRequested) {
+      pairingRequested = true
+      try {
+        console.log('Pairing code:', await sock.requestPairingCode(PHONE_NUMBER, PAIR_CODE || undefined))
+      } catch (err) {
+        console.error('Could not request a pairing code:', err.message)
       }
     }
-  },
-  raw: true
-}, {
-  quoted: message
-})
-```
 
-### 7️⃣ Secure Meta Service Label
+    if (connection === 'open') console.log('Connected as', sock.user?.id)
 
-```javascript
-sock.sendMessage(jid, {
-  text: '🏷️ Just a label!',
-  secureMetaServiceLabel: true
-})
-```
+    if (connection === 'close') {
+      const code = lastDisconnect?.error?.output?.statusCode
+      if (code === DisconnectReason.loggedOut) {
+        return console.log('Logged out. Delete ./session and run again to link a new device.')
+      }
+      if (code === DisconnectReason.connectionReplaced) {
+        return console.log('This session was opened somewhere else. Not reconnecting.')
+      }
+      console.log(`Connection closed (${code}), reconnecting...`)
+      setTimeout(start, 1000)
+    }
+  })
 
-### 8️⃣ Spoiler
-
-> [!NOTE]
-> Wraps message into `spoilerMessage`.
-
-```javascript
-sock.sendMessage(jid, {
-  image: { url: './path/to/image.jpg' },
-  caption: '❔ Spoiler',
-  spoiler: true
-})
-```
-
-### 9️⃣ View Once
-
-> [!NOTE]
-> Wraps message into `viewOnceMessage`.
-
-```javascript
-sock.sendMessage(jid, {
-  image: { url: './path/to/image.jpg' },
-  caption: '👁️ View Once',
-  viewOnce: true
-})
-```
-
-### 🔟 View Once V2
-
-> [!NOTE]
-> Wraps message into `viewOnceMessageV2`.
-
-```javascript
-sock.sendMessage(jid, {
-  image: { url: './path/to/image.jpg' },
-  caption: '👁️ View Once V2',
-  viewOnceV2: true
-})
-```
-
-### 1️⃣1️⃣ View Once V2 Extension
-
-> [!NOTE]
-> Wraps message into `viewOnceMessageV2Extension`.
-
-```javascript
-sock.sendMessage(jid, {
-  image: { url: './path/to/image.jpg' },
-  caption: '👁️ View Once V2 Extension',
-  viewOnceV2Extension: true
-})
-```
-
----
-
-## ♻️ Modify Messages
-
-### 🗑️ Delete Messages
-
-```javascript
-sock.sendMessage(jid, {
-  delete: message.key
-})
-```
-
-### ✏️ Edit Messages
-
-```javascript
-// Edit plain text
-sock.sendMessage(jid, {
-  text: '✨ I mean, nice!',
-  edit: message.key
-})
-
-// Edit media caption
-sock.sendMessage(jid, {
-  caption: '✨ I mean, here is the image!',
-  edit: message.key
-})
-```
-
----
-
-## 🧰 Additional Utilities
-
-### 🏷️ Find User ID (JID / LID)
-
-> [!NOTE]
-> The ID must contain numbers only (no `+`, `()`, or `-`) and must include the country code.
-
-```javascript
-// By phone number
-const ids = await sock.findUserId('9481111111111@s.whatsapp.net')
-
-// By LID
-const ids = await sock.findUserId('43411111111111@lid')
-
-console.log(ids)
-// Output: { phoneNumber: '9481111111111@s.whatsapp.net', lid: '43411111111111@lid' }
-// On failure: { phoneNumber: '...', lid: 'id-not-found' }
-```
-
-### 🔑 Custom Pairing Code
-
-> [!NOTE]
-> Phone number must contain numbers only, no `+`, `()`, or `-`.
-
-```javascript
-const phoneNumber = '9481111111111'
-const customPairingCode = 'STARFALL'
-
-await sock.requestPairingCode(phoneNumber, customPairingCode)
-console.log('🔗 Pairing code:', customPairingCode)
-```
-
-### 🖼️ Image Processing
-
-> [!NOTE]
-> Automatically uses the best available image processing library: `sharp`, `@napi-rs/image`, or `jimp`.
-
-```javascript
-import { getImageProcessingLibrary } from '@dnuzi/baileys'
-import { readFile } from 'fs/promises'
-
-const lib = await getImageProcessingLibrary()
-const bufferOrFilePath = './path/to/image.jpg'
-const width = 512
-let output
-
-// If sharp is installed
-if (lib.sharp?.default) {
-  const img = lib.sharp.default(bufferOrFilePath)
-  output = await img.resize(width).jpeg({ quality: 80 }).toBuffer()
+  sock.ev.on('messages.upsert', async ({ messages, type }) => {
+    if (type !== 'notify') return
+    for (const m of messages) {
+      if (m.key.fromMe || !m.message) continue
+      const content = extractMessageContent(m.message)
+      const text = content?.conversation || content?.extendedTextMessage?.text
+      if (text === '!ping') {
+        await sock.sendMessage(m.key.remoteJid, { text: 'pong' }, { quoted: m }).catch(console.error)
+      }
+    }
+  })
 }
 
-// If @napi-rs/image is installed
-else if (lib.image?.Transformer) {
-  const inputBuffer = Buffer.isBuffer(bufferOrFilePath)
-    ? bufferOrFilePath
-    : await readFile(bufferOrFilePath)
-  const img = new lib.image.Transformer(inputBuffer)
-  output = await img.resize(width, undefined, 0).jpeg(50)
-}
-
-// If jimp is installed
-else if (lib.jimp?.Jimp) {
-  const img = await lib.jimp.Jimp.read(bufferOrFilePath)
-  output = await img
-    .resize({ w: width, mode: lib.jimp.ResizeStrategy.BILINEAR })
-    .getBuffer('image/jpeg', { quality: 50 })
-}
-
-// Fallback
-else {
-  throw new Error('No image processing library available')
-}
-
-console.log('✅ Process completed!')
-console.dir(output, { depth: null })
+start()
 ```
 
----
+**How to link**
 
-## 📣 Newsletter Management
+| Method | Steps |
+|---|---|
+| QR code | Leave `PHONE_NUMBER` empty, then scan from *Linked devices → Link a device* |
+| Pairing code | Set `PHONE_NUMBER`, choose *Link with phone number instead*, enter the code |
+| Custom code | Set `PAIR_CODE` to any 8 characters (empty = random) |
+
+> Your login is stored in `./session`. Keep it private and out of git.
+
+### ⚙️ Socket options
+
+| Option | Default | What it does |
+|---|---|---|
+| `auth` | – | **Required.** The `state` from an auth helper |
+| `browser` | `Browsers.macOS('Chrome')` | Device name in *Linked devices* (also `.ubuntu()`, `.windows()`, `.appropriate()`) |
+| `printQRInTerminal` | `false` | Print each QR in the terminal (`qr` is always emitted on `connection.update`) |
+| `qrTimeout` | `60000`, then `20000` | How long each QR stays valid |
+| `syncFullHistory` | `true` | Set `false` for lighter bots |
+| `markOnlineOnConnect` | `true` | Set `false` to keep notifications on your phone |
+| `connectTimeoutMs` | `20000` | Opening handshake timeout |
+| `keepAliveIntervalMs` | `30000` | Ping interval |
+| `defaultQueryTimeoutMs` | `60000` | Server request timeout |
+| `getMessage` | `undefined` | Return a stored message by key so retries and poll votes can be decrypted |
+| `disableStickyRouting` | `false` | `true` stops sending `ED` in the URL and the `sticky_routing` cookie |
+| `waWebSocketUrl` | `wss://web.whatsapp.com/ws/chat` | Custom endpoint only |
+| `logger` | built-in | Any pino-style logger |
+
+### 🗄️ Session storage
+
+All helpers return `{ state, saveCreds }`, so you can swap them freely.
 
 ```javascript
-// Create
-sock.newsletterCreate('@dnuzi/baileys', '📣 Fresh updates weekly')
+import { useMultiFileAuthState, useSingleFileAuthState, useSqliteAuthState } from '@dnuzi/baileys'
 
-// Get info
-const metadata = await sock.newsletterMetadata('1231111111111@newsletter')
-console.dir(metadata, { depth: null })
-
-// Get subscribers count
-const subscribers = await sock.newsletterSubscribers('1231111111111@newsletter')
-console.dir(subscribers, { depth: null })
-
-// Follow and Unfollow
-sock.newsletterFollow('1231111111111@newsletter')
-sock.newsletterUnfollow('1231111111111@newsletter')
-
-// Mute and Unmute
-sock.newsletterMute('1231111111111@newsletter')
-sock.newsletterUnmute('1231111111111@newsletter')
-
-// Demote admin
-sock.newsletterDemote('1231111111111@newsletter', '9481111111111@s.whatsapp.net')
-
-// Change owner
-sock.newsletterChangeOwner('1231111111111@newsletter', '9481111111111@s.whatsapp.net')
-
-// Update newsletter (generic)
-sock.newsletterUpdate('1231111111111@newsletter', { name: '@dnuzi/baileys' })
-
-// Update name & description
-sock.newsletterUpdateName('1231111111111@newsletter', '📦 @dnuzi/baileys')
-sock.newsletterUpdateDescription('1231111111111@newsletter', '📣 Fresh updates weekly')
-
-// Update / remove photo
-sock.newsletterUpdatePicture('1231111111111@newsletter', { url: './image.jpg' })
-sock.newsletterRemovePicture('1231111111111@newsletter')
-
-// React to a message
-sock.newsletterReactMessage('1231111111111@newsletter', '100', '💛')
-
-// Get admin count
-const count = await sock.newsletterAdminCount('1231111111111@newsletter')
-
-// Get all subscribed newsletters
-const newsletters = await sock.newsletterSubscribed()
-console.dir(newsletters, { depth: null })
-
-// Fetch messages
-const messages = sock.newsletterFetchMessages('jid', '1231111111111@newsletter', 50, 0, 0)
-console.dir(messages, { depth: null })
-
-// Delete newsletter
-sock.newsletterDelete('1231111111111@newsletter')
+const multi  = await useMultiFileAuthState('./session')              // one file per key
+const single = await useSingleFileAuthState('./session.json')        // one file, flushed in batches
+const sqlite = await useSqliteAuthState({ dbPath: './session.db' })  // best for many sessions
 ```
 
----
+### 🔌 Disconnect reasons
 
-## 👥 Group Management
+`lastDisconnect.error.output.statusCode` maps to `DisconnectReason`:
+
+| Code | Reason | Do this |
+|---|---|---|
+| `401` | `loggedOut` | Delete the session and link again |
+| `440` | `connectionReplaced` | Do **not** reconnect |
+| `515` | `restartRequired` | Normal after pairing, reconnect |
+| `428` / `408` | `connectionClosed` / `connectionLost` / `timedOut` | Network drop, reconnect |
+| `500` | `badSession` | Reconnect |
+
+When the server closes the socket, `lastDisconnect.error.data` includes `wsCode` and `wsReason`.
+
+<p align="center"><img src="./assets/divider.svg" width="100%" height="10" alt=""/></p>
+
+## 💬 Messages
+
+### Text, mentions, reactions, contacts
 
 ```javascript
-// Create and add participants
-const group = await sock.groupCreate('@dnuzi/baileys', ['948123456789@s.whatsapp.net'])
-console.dir(group, { depth: null })
+await sock.sendMessage(jid, { text: 'Hello there!' })
 
-// Get info
-const metadata = await sock.groupMetadata(jid)
-console.dir(metadata, { depth: null })
+await sock.sendMessage(jid, {
+  text: 'Hi @948123456789',
+  mentions: ['948123456789@s.whatsapp.net']
+}, { quoted: m, ephemeralExpiration: 86400 })
 
-// Invite management
-sock.groupInviteCode(jid)
-sock.groupRevokeInvite(jid)
-sock.groupAcceptInvite(inviteCode)
-sock.groupLeave(jid)
+await sock.sendMessage(jid, { react: { text: '👍', key: m.key } })
 
-// Get group info from invite link
-const group = await sock.groupGetInviteInfo('https://chat.whatsapp.com/ABC123')
-console.log('👥 Got group info from link:', group)
-
-// Members
-sock.groupParticipantsUpdate(jid, ['948123456789@s.whatsapp.net'], 'add')
-sock.groupParticipantsUpdate(jid, ['948123456789@s.whatsapp.net'], 'remove')
-sock.groupParticipantsUpdate(jid, ['948123456789@s.whatsapp.net'], 'promote')
-sock.groupParticipantsUpdate(jid, ['948123456789@s.whatsapp.net'], 'demote')
-
-// Accept join requests
-sock.groupRequestParticipantsUpdate(jid, ['948123456789@s.whatsapp.net'], 'approve')
-
-// Update info
-sock.groupUpdateSubject(jid, '📦 @dnuzi/baileys')
-sock.groupUpdateDescription(jid, 'Updated description')
-sock.updateProfilePicture(jid, { url: './image.jpg' })
-sock.removeProfilePicture(jid)
-
-// Settings
-sock.groupSettingUpdate(jid, 'announcement')      // Admin only chat
-sock.groupSettingUpdate(jid, 'not_announcement')  // Open chat
-sock.groupSettingUpdate(jid, 'locked')            // Admin only info edit
-sock.groupSettingUpdate(jid, 'unlocked')          // All can edit info
-sock.groupMemberAddMode(jid, 'admin_add')         // Admin only can add
-sock.groupMemberAddMode(jid, 'all_member_add')    // All can add
-
-// Disappearing messages
-sock.groupToggleEphemeral(jid, 86400) // Enable (1 day)
-sock.groupToggleEphemeral(jid, 0)     // Disable
-
-// Approval mode
-sock.groupJoinApprovalMode(jid, 'on')
-sock.groupJoinApprovalMode(jid, 'off')
-
-// Fetch all participating groups
-const groups = await sock.groupFetchAllParticipating()
-console.dir(groups, { depth: null })
-
-// Get pending join requests
-const requests = await sock.groupRequestParticipantsList(jid)
-console.dir(requests, { depth: null })
-
-// Update bot member label
-sock.updateMemberLabel(jid, '@dnuzi/baileys')
+await sock.sendMessage(jid, {
+  contacts: {
+    contacts: [{
+      displayName: 'DanuZz',
+      vcard: 'BEGIN:VCARD\nVERSION:3.0\nFN:DanuZz\nTEL;type=CELL:+948123456789\nEND:VCARD'
+    }]
+  }
+})
 ```
 
----
-
-## 👥 Community Management
+### Media
 
 ```javascript
-// Create a new community with description
-const community = await sock.communityCreate('@dnuzi/baileys', '📣 Fresh updates weekly')
-console.dir(community, { depth: null })
-
-// Create a subgroup for community and add participants
-const group = await sock.communityCreateGroup('📢 Announcements', ['948123456789@s.whatsapp.net'], communityJid)
-
-// Link / unlink an existing group
-sock.communityLinkGroup(groupJid, communityJid)
-sock.communityUnlinkGroup(groupJid, communityJid)
-
-// Get info
-const metadata = await sock.communityMetadata(jid)
-console.dir(metadata, { depth: null })
-
-// Invite management
-const inviteCode = await sock.communityInviteCode(jid)
-sock.communityRevokeInvite(jid)
-sock.communityAcceptInvite(inviteCode)
-sock.communityLeave(jid)
-
-// Get community info from invite code
-const community = await sock.communityGetInviteInfo('ABC123456789')
-console.log('👥 Got community info from invite code:', community)
-
-// Accept join requests
-sock.communityRequestParticipantsUpdate(jid, ['948123456789@s.whatsapp.net'], 'approve')
-
-// Update info
-sock.communityUpdateSubject(jid, '📦 @dnuzi/baileys')
-sock.communityUpdateDescription(jid, 'Updated description')
-
-// Settings
-sock.communitySettingUpdate(jid, 'announcement')      // Admin only chat
-sock.communitySettingUpdate(jid, 'not_announcement')  // Open chat
-sock.communitySettingUpdate(jid, 'locked')            // Admin only info edit
-sock.communitySettingUpdate(jid, 'unlocked')          // All can edit info
-sock.communityMemberAddMode(jid, 'admin_add')         // Admin only can add
-sock.communityMemberAddMode(jid, 'all_member_add')    // All can add
-
-// Disappearing messages
-sock.communityToggleEphemeral(jid, 86400) // Enable (1 day)
-sock.communityToggleEphemeral(jid, 0)     // Disable
-
-// Approval mode
-sock.communityJoinApprovalMode(jid, 'on')
-sock.communityJoinApprovalMode(jid, 'off')
-
-// Fetch all participating communities
-const communities = await sock.communityFetchAllParticipating()
-console.dir(communities, { depth: null })
-
-// Fetch all linked groups
-const linked = await sock.communityFetchLinkedGroups(jid)
-console.dir(linked, { depth: null })
-
-// Get pending join requests
-const requests = await sock.communityRequestParticipantsList(jid)
-console.dir(requests, { depth: null })
+await sock.sendMessage(jid, { image: { url: './photo.jpg' }, caption: 'Nice view' })
+await sock.sendMessage(jid, { video: { url: './clip.mp4' }, caption: 'Clip', gifPlayback: false })
+await sock.sendMessage(jid, { audio: { url: './voice.ogg' }, ptt: true })
+await sock.sendMessage(jid, { document: { url: './file.pdf' }, mimetype: 'application/pdf', fileName: 'file.pdf' })
+await sock.sendMessage(jid, { sticker: { url: './sticker.webp' } })
 ```
 
----
-
-## 👤 Profile Management
+**Wrappers and albums**
 
 ```javascript
-// Get profile picture URL
-const url = await sock.profilePictureUrl(jid, 'image')
-console.log('🖼️ Got profile url:', url)
+await sock.sendMessage(jid, { image: { url: './photo.jpg' }, viewOnce: true })                       // view once
+await sock.sendMessage(jid, { video: { url: './clip.mp4' }, ptv: true })                             // video note
+await sock.sendMessage(jid, { image: { url: './surprise.jpg' }, caption: 'Peekaboo', spoiler: true }) // spoiler
 
-// Update / remove profile picture
-sock.updateProfilePicture(jid, buffer)
-sock.updateProfilePicture(jid, { url })
-sock.removeProfilePicture(jid)
-
-// Update name and status
-sock.updateProfileName('My Name')
-sock.updateProfileStatus('Available')
-
-// Presence
-sock.sendPresenceUpdate('available', jid)
-sock.presenceSubscribe(jid)
-
-// Read receipts
-sock.readMessages([message.key])
-sock.sendReceipt(jid, participant, [messageId], 'read')
-
-// Block / Unblock
-sock.updateBlockStatus(jid, 'block')
-sock.updateBlockStatus(jid, 'unblock')
-
-// Fetch blocklist
-const blocked = await sock.fetchBlocklist()
-console.dir(blocked, { depth: null })
-
-// Modify chats
-sock.chatModify({ archive: true, lastMessageOrig: message, lastMessage: message }, jid)
-
-// Star messages
-sock.star(jid, [{ id: messageId, fromMe: true }], true)
-
-// Contacts
-sock.addOrEditContact(jid, { displayName: 'DanuZz' })
-sock.removeContact(jid)
-
-// Labels
-sock.addChatLabel(jid, labelId)
-sock.removeChatLabel(jid, labelId)
-sock.addMessageLabel(jid, messageId, labelId)
-
-// App state sync
-sock.resyncAppState(['regular', 'critical_block'], true)
-
-// Business profile
-const profile = await sock.getBusinessProfile(jid)
-console.dir(profile, { depth: null })
-```
-
----
-
-## 🛒 Business Management
-
-```javascript
-// Create a new product
-const product = await sock.productCreate({
-  name: '🧩 My Product (Premium)',
-  description: 'Get a full version of My Product!',
-  price: 100000,
-  currency: 'IDR',
-  originCountryCode: 'ID',
-  images: [
-    bufferImage,
-    { url: './path/to/image.jpg' }
+await sock.sendMessage(jid, {
+  album: [
+    { image: { url: './1.jpg' } },
+    { image: { url: './2.jpg' } },
+    { video: { url: './clip.mp4' } }
   ]
 })
-console.dir(product, { depth: null })
+```
 
-// Update product
-await sock.productUpdate(productId, {
-  name: '🧩 My Product (Premium)',
-  description: 'Get a full version with more features!',
-  price: 75000,
-  currency: 'IDR',
-  images: [{ url: './path/to/image.jpg' }]
+### Stickers & sticker packs
+
+```javascript
+// Pack: needs sharp or @napi-rs/image, max 60 stickers, cover is required
+await sock.sendMessage(jid, {
+  stickers: [{ data: { url: './s1.webp' } }, { data: { url: './s2.webp' } }],
+  cover: { url: './cover.webp' },
+  name: 'My Sticker Pack',
+  publisher: 'DanuZz'
+})
+```
+
+### Location & events
+
+```javascript
+await sock.sendMessage(jid, {
+  location: { degreesLatitude: -6.2088, degreesLongitude: 106.8456, name: 'Monas' }
 })
 
-// Delete product
-sock.productDelete([productId])
+await sock.sendMessage(jid, {
+  event: {
+    name: 'Team Sync',
+    description: 'Discuss the Q1 roadmap',
+    startDate: new Date(Date.now() + 3600_000)
+  }
+})
+```
 
-// Get catalog info
-const { products, nextPageCursor } = await sock.getCatalog({
-  jid: '948123456789@s.whatsapp.net',
-  limit: 10
+### Polls
+
+```javascript
+await sock.sendMessage(jid, {
+  poll: { name: 'Favorite language?', values: ['JavaScript', 'Python', 'Rust'], selectableCount: 1 }
 })
 
-// Get collections
-const collections = await sock.getCollections('948123456789@s.whatsapp.net', 10)
-console.dir(collections, { depth: null })
+// Quiz polls: newsletters only, require correctAnswer
+await sock.sendMessage(newsletterJid, {
+  poll: { name: 'Capital of Japan?', values: ['Tokyo', 'Osaka'], pollType: 1, correctAnswer: 'Tokyo' }
+})
 
-// Get order info
-const order = await sock.getOrderDetails(orderId, tokenBase64)
-console.dir(order, { depth: null })
+// Final tally of a poll you created
+await sock.sendMessage(jid, {
+  pollResult: {
+    name: 'Favorite language?',
+    votes: [{ name: 'JavaScript', voteCount: 12 }, { name: 'Python', voteCount: 9 }]
+  }
+})
+```
 
-// Update business profile
-await sock.updateBusinessProfile({
-  address: 'Colombo, Sri Lanka',
-  description: '🛒 Official Store',
-  websites: ['https://npmjs.com/package/@dnuzi/baileys'],
-  email: 'contact@example.com',
-  hours: {
-    timezone: 'Asia/Colombo',
-    days: [{ day: 'mon', mode: 'open_24h' }]
+### Edit, delete, pin, keep
+
+| Action | Code |
+|---|---|
+| Edit | `sock.sendMessage(jid, { text: 'Updated text', edit: m.key })` |
+| Delete | `sock.sendMessage(jid, { delete: m.key })` |
+| Pin / unpin | `sock.sendMessage(jid, { pin: m.key, type: 1, time: 86400 })` (`type: 0` unpins) |
+| Keep / remove | `sock.sendMessage(jid, { keep: m.key, type: 1 })` (`type: 0` removes) |
+| Disappearing (group) | `sock.sendMessage(groupJid, { disappearingMessagesInChat: 86400 })` (`true` = 7 days, `false` = off) |
+
+### Status updates
+
+```javascript
+// jid can be an array to choose who sees the status
+await sock.sendMessage([contactJid1, contactJid2], { text: 'Status update text' })
+```
+
+<p align="center"><img src="./assets/divider.svg" width="100%" height="10" alt=""/></p>
+
+## 🎛️ Interactive Messages
+
+### Native flow buttons
+
+```javascript
+await sock.sendMessage(jid, {
+  text: 'Choose one:',
+  footer: 'DanuZz',
+  nativeFlow: [
+    { text: '👋🏻 Yes', id: 'yes_1' },
+    { text: '📞 Call', call: '948123456789' },
+    { text: '📋 Copy', copy: 'PROMO123' },
+    { text: '🌐 Source', url: 'https://example.com' },
+    {
+      text: '📋 Select',
+      sections: [{ title: '✨ Section 1', rows: [{ title: '🏷️ Coupon', id: 'coupon_code' }] }]
+    }
+  ]
+})
+```
+
+With a media header, use `caption` instead of `text` (works with image, video, document, location, product):
+
+```javascript
+await sock.sendMessage(jid, {
+  image: { url: './promo.jpg' },
+  title: 'Flash Sale',
+  caption: 'Up to 50% off today only',
+  footer: 'DanuZz',
+  nativeFlow: [
+    { text: 'Shop Now', url: 'https://shop.example.com' },
+    { text: 'Copy Code', copy: 'SALE50' }
+  ]
+})
+```
+
+### Carousel
+
+Card headers can be an image, a video or a product.
+
+```javascript
+await sock.sendMessage(jid, {
+  text: 'Check out our new arrivals:',
+  footer: 'DanuZz',
+  cards: [
+    { image: { url: './item-a.jpg' }, title: 'Item A', caption: 'New in stock', nativeFlow: [{ text: 'View', id: 'view_a' }] },
+    { video: { url: './item-b.mp4' }, title: 'Item B', caption: 'Limited edition', nativeFlow: [{ text: 'View', id: 'view_b' }] },
+    {
+      businessOwnerJid: '1234567890@s.whatsapp.net',
+      product: { title: 'Wireless Mouse', productImage: { url: './mouse.png' } },
+      title: 'Wireless Mouse',
+      caption: '$19.99',
+      nativeFlow: [{ text: 'Buy Now', id: 'buy_mouse' }]
+    }
+  ]
+})
+```
+
+### Widgets (A2UI)
+
+Combine with buttons, or pass `nativeFlow: []` for none.
+
+```javascript
+await sock.sendMessage(jid, {
+  text: 'Widget demo',
+  footer: 'A2UI Showcase',
+  nativeFlow: [{ text: '🌐 Source', url: 'https://example.com' }],
+  widget: {
+    align: 'center',
+    fallback: 'Widget cannot be loaded on this device', // optional
+    items: [
+      { text: 'Welcome to the Widget Demo', variant: 'title' }, // title | body | caption
+      { text: 'This is a longer description.', variant: 'body' },
+
+      { icon: 'info' },
+      { icon: 'warning', style: 'symbol' },
+      { icon: 'favorite', native: true },
+
+      { image: 'https://example.com/banner.jpg', variant: 'header', fit: 'cover', description: 'Promo banner' },
+      { video: 'https://example.com/preview.mp4' },
+      { audio: 'https://example.com/audio.mp3', description: 'Listen to this audio' },
+
+      { divider: 'horizontal' }, // or 'vertical'
+      { button: 'Open Website', url: 'https://example.com', variant: 'primary' },
+
+      { input: 'name', label: 'Enter your name', value: '', variant: 'shortText' }, // or 'longText'
+      { input: 'email', label: 'Email', validationRegexp: '^[^@]+@[^@]+\\.[^@]+$' },
+      { checkbox: 'I agree to the terms & conditions', value: false },
+      { choice: ['Red', 'Green', 'Blue'], label: 'Favorite color', variant: 'mutuallyExclusive', displayStyle: 'chips', filterable: true },
+      { choice: [{ label: 'Option A', value: 'a' }, { label: 'Option B', value: 'b' }], label: 'Multi-select', variant: 'multipleSelection', value: ['a'] },
+      { slider: 100, min: 0, value: 50, label: 'Volume' }, // slider = max value
+      { datetime: true, label: 'Pick a date', enableDate: true, enableTime: false },
+
+      { row: [{ text: 'Left' }, { text: 'Center' }, { text: 'Right' }], justify: 'space-between', align: 'center' },
+      { column: [{ text: 'Row 1' }, { text: 'Row 2' }], justify: 'start', align: 'stretch' },
+      { list: [{ text: '• First item' }, { text: '• Second item' }], direction: 'vertical' }
+    ]
+  }
+})
+```
+
+### Legacy template buttons
+
+Old format. Prefer `nativeFlow`.
+
+```javascript
+await sock.sendMessage(jid, {
+  text: 'Choose one:',
+  footer: 'DanuZz',
+  templateButtons: [
+    { text: 'Reply', id: 'r1' },
+    { text: 'Visit', url: 'https://example.com' },
+    { text: 'Call', call: '+948123456789' }
+  ]
+})
+```
+
+### Simulated replies
+
+Send a reply as if a user tapped a button or list row.
+
+```javascript
+await sock.sendMessage(jid, { buttonReply: { id: 'yes_1', displayText: 'Yes' }, type: 'plain' })
+await sock.sendMessage(jid, { listReply: { id: 'row1', title: 'Row 1', description: 'desc' } })
+await sock.sendMessage(jid, { flowReply: { name: 'single_select', paramsJson: JSON.stringify({ id: 'row1' }) } })
+```
+
+<p align="center"><img src="./assets/divider.svg" width="100%" height="10" alt=""/></p>
+
+## 🤖 AI Rich Messages
+
+Build structured rich responses with a chainable builder.
+
+```javascript
+await sock.aiRich()
+  .setTitle('Ai Rich Message')
+  .addText('[HyperLink](https://example.com)\nCitation [](https://example.com)')
+  .addImage('https://example.com/image.png')
+  .addCode('javascript', `console.log('Hello World')`)
+  .addHtml(['<html>Hello world</html>', 'Tab 1'], ['<html>Hi twin</html>', 'Tab 2'])
+  .addTable([
+    ['Name', 'DanuZz'],
+    ['Bio', 'Im developer'],
+    ['Age', '67']
+  ])
+  .addSource([['https://example.com/favicon.ico', 'https://example.com', 'Source']])
+  .addTip('Tip Text')
+  .addSuggest(['Continue', 'Cancel'])
+  .send(jid, { quoted: m })
+```
+
+```javascript
+// Animated progress indicator
+await sock.aiRich().addProcess('Loading...').send(jid)
+
+// Shorthand without the builder
+await sock.sendMessage(jid, {
+  aiRich: { title: 'Assistant', text: 'Here is what I found:', table: [['Name', 'Score'], ['Alice', '90']] }
+})
+```
+
+> **Bypass download** is on by default for both `send()` and `sendMessage(jid, { aiRich })`. The message edits itself right after sending so the client renders it without downloading first. Pass `bypassDownload: false` to turn it off. If the edit fails, the thrown error has `error.relayedKey` set to the key of the message that was already sent.
+
+<details>
+<summary><b>Builder method reference</b></summary>
+
+| Method | Purpose |
+|---|---|
+| `setTitle(title)` | Disclaimer label shown on the message |
+| `setFooter(footer)` | Trailing metadata text block |
+| `setContextInfo(obj)` | Merge extra fields into `contextInfo` |
+| `addText(text, opts?)` | Markdown text. Extracts `[text](url)` links, `[](url)` citations, `[text\|w\|h](<url>)` LaTeX |
+| `addCode(language, code)` | Syntax-highlighted code block |
+| `addTable(rows, opts?)` | `[[header...], [row...], ...]` array of strings |
+| `addImage(image)` | `string \| Buffer \| array`, shown as a grid |
+| `addVideo(video)` | `string \| Buffer \| { url, mimeType?, duration? } \| array` |
+| `addSource(sources)` | `[icon, url, text][]` source cards |
+| `addProduct(data)` | Product card, or an array for a carousel |
+| `addPost(data)` | Social-post card, or an array for a carousel |
+| `addReels(data)` | Reel card, or an array |
+| `addTip(text)` | Small tip line |
+| `addSuggest(suggestion, opts?)` | Follow-up suggestion pill |
+| `addProcess(title)` | In-progress status indicator |
+| `addHtml(...)` | One inline HTML block, or `[html, title]` tab pairs |
+| `build(opts?)` | Build the raw content without sending |
+| `buildEdit(jid, key, message)` | Build the edit payload used by bypass download |
+| `send(jid, opts?)` | Send it. `opts.bypassDownload` (default `true`) sends the follow-up edit, other options go to `sendMessage` |
+
+</details>
+
+<p align="center"><img src="./assets/divider.svg" width="100%" height="10" alt=""/></p>
+
+## 🛍️ Commerce & Payments
+
+```javascript
+// Product message
+await sock.sendMessage(jid, {
+  businessOwnerJid: '1234567890@s.whatsapp.net',
+  image: { url: './mouse.png' },
+  product: {
+    title: 'Wireless Mouse',
+    description: 'Ergonomic, 2.4GHz',
+    currencyCode: 'USD',
+    priceAmount1000: 19990, // $19.99
+    retailerId: 'sku-001'
   }
 })
 
-// Update / remove cover photo
-sock.updateCoverPhoto({ url: './path/to/image.jpg' })
-sock.removeCoverPhoto(coverId)
+// Payments
+await sock.sendMessage(jid, { requestPaymentFrom: recipientJid, text: 'Payment for order #123' })
+await sock.sendMessage(jid, { paymentInviteServiceType: 1 })
+await sock.sendMessage(jid, { orderText: 'Your order summary', thumbnail: fs.readFileSync('./order-thumb.jpg') })
+await sock.sendMessage(jid, { document: { url: './invoice.pdf' }, mimetype: 'application/pdf', invoiceNote: 'Invoice #1024' })
+```
 
-// Quick replies
-sock.addOrEditQuickReply({
-  shortcut: 'hello',
-  message: 'Hello from business account',
+### Extras
+
+```javascript
+// Sponsored ad card on any message
+await sock.sendMessage(jid, {
+  text: 'Check this deal!',
+  externalAdReply: {
+    title: 'Big Sale',
+    body: '50% off',
+    thumbnail: fs.readFileSync('./thumb.jpg'),
+    mediaType: 1,
+    url: 'https://example.com'
+  }
 })
-sock.removeQuickReply(timestamp)
+
+// Phone number requests
+await sock.sendMessage(jid, { requestPhoneNumber: true })
+await sock.sendMessage(jid, { sharePhoneNumber: true })
+
+// Group invite card
+await sock.sendMessage(jid, {
+  groupInvite: { jid: groupJid, inviteCode: code, inviteExpiration: Date.now() + 3600_000, subject: 'My Group', text: 'Join us!' }
+})
+
+// Disable forwarding
+await sock.sendMessage(jid, { limitSharing: true })
 ```
 
----
+<p align="center"><img src="./assets/divider.svg" width="100%" height="10" alt=""/></p>
 
-## 🔐 Privacy Management
+## 📞 Calls
+
+Calls need `ffmpeg` and `ffprobe` in `PATH`. Create **one `Voip` per socket** after it opens. After a reconnect you get a new socket, so create a new `Voip`.
+
+### Start a call
 
 ```javascript
-// Last seen
-sock.updateLastSeenPrivacy('all')
-sock.updateLastSeenPrivacy('contacts')
-sock.updateLastSeenPrivacy('contact_blacklist')
-sock.updateLastSeenPrivacy('nobody')
+import Voip from '@dnuzi/baileys/voip'
 
-// Online status
-sock.updateOnlinePrivacy('all')
-sock.updateOnlinePrivacy('match_last_seen')
+const voip = new Voip(sock, {
+  ffprobePath: 'ffprobe',
+  voipLogLevel: 'warn',   // trace | debug | info | warn | error
+  tmpDir: './tmp',        // temp folder for downloads
+  maxConcurrentCalls: 1
+})
 
-// Profile picture
-sock.updateProfilePicturePrivacy('contacts')
+const call = await voip.call('948123456789', './song.mp3')
+await call.hangup() // or call.end()
 
-// Status
-sock.updateStatusPrivacy('contacts')
-
-// Read receipts
-sock.updateReadReceiptsPrivacy('all')
-sock.updateReadReceiptsPrivacy('none')
-
-// Groups
-sock.updateGroupsAddPrivacy('all')
-sock.updateGroupsAddPrivacy('contacts')
-
-// Messages
-sock.updateMessagesPrivacy('all')
-sock.updateMessagesPrivacy('contacts')
-sock.updateMessagesPrivacy('nobody')
-
-// Calls
-sock.updateCallPrivacy('everyone')
-
-// Default disappearing mode
-sock.updateDefaultDisappearingMode(86400)
-
-// Link previews
-sock.updateDisableLinkPreviewsPrivacy(true)
+await voip.call('948123456789') // ring only, no media
 ```
 
----
-
-## 📡 Events
+### Media, video & playlists
 
 ```javascript
-sock.ev.on('connection.update', (update) => {})
-sock.ev.on('creds.update', (update) => {})
-sock.ev.on('messaging-history.set', (update) => {})
-sock.ev.on('messaging-history.status', (update) => {})
-sock.ev.on('chats.upsert', (update) => {})
-sock.ev.on('chats.update', (update) => {})
-sock.ev.on('chats.delete', (update) => {})
-sock.ev.on('chats.lock', (update) => {})
-sock.ev.on('lid-mapping.update', (update) => {})
-sock.ev.on('presence.update', (update) => {})
-sock.ev.on('contacts.upsert', (update) => {})
-sock.ev.on('contacts.update', (update) => {})
-sock.ev.on('messages.delete', (update) => {})
-sock.ev.on('messages.update', (update) => {})
-sock.ev.on('messages.media-update', (update) => {})
-sock.ev.on('messages.upsert', (update) => {})
-sock.ev.on('messages.reaction', (update) => {})
-sock.ev.on('message-receipt.update', (update) => {})
-sock.ev.on('groups.upsert', (update) => {})
-sock.ev.on('groups.update', (update) => {})
-sock.ev.on('group-participants.update', (update) => {})
-sock.ev.on('group.join-request', (update) => {})
-sock.ev.on('group.member-tag.update', (update) => {})
-sock.ev.on('blocklist.set', (update) => {})
-sock.ev.on('blocklist.update', (update) => {})
-sock.ev.on('call', (update) => {})
-sock.ev.on('labels.edit', (update) => {})
-sock.ev.on('labels.association', (update) => {})
-sock.ev.on('newsletter.reaction', (update) => {})
-sock.ev.on('newsletter.view', (update) => {})
-sock.ev.on('newsletter-participants.update', (update) => {})
-sock.ev.on('newsletter-settings.update', (update) => {})
-sock.ev.on('settings.update', (update) => {})
+await voip.call(jid, './song.mp3')                    // local file
+await voip.call(jid, 'https://example.com/song.mp3')  // URL, downloaded first
+await voip.call(jid, { audio: './voice.ogg' })
+await voip.call(jid, './clip.mp4', '720p')            // video call
+
+await voip.call(
+  jid,
+  ['./intro.mp3', './clip.mp4', 'https://example.com/outro.mp3'],
+  '480p',
+  {
+    loop: false,          // repeat the playlist
+    autoEndCall: true,    // hang up when the playlist ends
+    autoDowngrade: true   // drop to audio when the peer turns every camera off
+  }
+)
 ```
 
----
+| Item | Supported |
+|---|---|
+| Audio formats | `mp3` `ogg` `opus` `wav` `m4a` `aac` `flac` `weba` |
+| Video formats | `mp4` `mov` `webm` `mkv` `avi` `m4v` `3gp` |
+| Download limits | Audio 20 MB, video 50 MB |
+| Resolution | `'240p'` `'360p'` `'480p'` `'720p'` `'1080p'` or `{ width, height, frameRate }` (default 480p, portrait is rotated automatically) |
+| `jid` | A number or a JID, non-digits are stripped |
 
-## 📦 Fork Base
+### In-call controls
 
-> [!NOTE]
-> This fork is based on [Baileys (GitHub)](https://github.com/WhiskeySockets/Baileys)
+```javascript
+await call.silent(true)       // silence audio (false = resume, no arg = toggle)
+console.log(call.isSilenced)
 
----
+call.mute(true)               // mic only
+call.raiseHand(true)
+call.react('👍')              // returns false if not connected yet
+await call.shareScreen(true)  // needs video, 1:1 only
+await call.shareScreen(false)
 
-## 📣 Credits
+const result = await call.upgradeToVideo()
+// 'accepted' | 'rejected' | 'rejected_by_timeout' | 'error' | 'timeout' | 'cancelled'
+```
 
-> [!IMPORTANT]
-> This fork uses Protocol Buffer definitions maintained by [WPP Connect](https://github.com/wppconnect-team) via [`wa-proto`](https://github.com/wppconnect-team/wa-proto)
->
-> Full credit goes to the original Baileys maintainers and contributors:
-> - [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys)
-> - [purpshell](https://github.com/purpshell)
-> - [jlucaso1](https://github.com/jlucaso1)
-> - [adiwajshing](https://github.com/adiwajshing)
->
-> Additional enhancements and modifications by [DanuZz](https://danuzz.movanest.xyz)
->
-> **Credits are mandatory and must remain unchanged in any form of redistribution or fork.**
+> `shareScreen` only tells the peer a screen is being shared. The picture is whatever you feed to `voip.coordinator.feedLiveVideo()`.
 
----
+### Call events
+
+```javascript
+call.on('ringing', () => {})
+call.on('connected', () => {})
+call.on('ended', reason => {})          // 'connection_closed' if the socket drops
+call.on('error', err => {})
+
+call.on('item', ({ index, kind, source }) => {})
+call.on('playlist_looped', () => {})
+call.on('playlist_ended', () => {})
+call.on('downgraded', () => {})         // video dropped to audio
+call.on('silent', state => {})
+
+call.on('peer_mute', muted => {})
+call.on('hand_raise', ({ jid, raised }) => {})
+call.on('reaction', reaction => {})
+call.on('screen_share', share => {})
+call.on('peer_video', change => {})
+call.on('inbound_audio', pcm => {})     // Float32Array, 16 kHz mono, 60 ms
+call.on('inbound_video', frame => {})   // decoded H.264 frame
+call.on('audio_finished', () => {})     // current audio item reached its end
+```
+
+### Incoming calls
+
+```javascript
+await voip.listen() // register call handlers, safe to call twice
+
+voip.on('call_incoming', async call => {
+  console.log('incoming from', call.peerJid, call.callId)
+  await voip.acceptCall(call.callId)
+})
+
+voip.on('call_inbound_audio', ({ call, pcm }) => {})
+voip.on('call_ended', call => console.log('ended', call.callId))
+
+await voip.rejectCall(callId)
+await voip.hangup(callId)
+```
+
+Available `voip` events: `call_incoming`, `call_state`, `call_ended`, `call_peer_mute`, `call_inbound_audio`, `call_inbound_video`, `call_hand_raise`, `call_reaction`, `call_screen_share`, `call_peer_video_state`, `call_outbound_audio_finished`, `call_error`.
+
+`voip.coordinator` is the raw engine (`feedLiveAudio`, `feedLiveVideo`, `setExternalAudioMode`, ...).
+
+### Multi-call
+
+```javascript
+const voip = new Voip(sock, { maxConcurrentCalls: 3 })
+
+const a = await voip.call('948111111111', './song.mp3')
+const b = await voip.call('948222222222', './song.mp3')
+
+// Many numbers at once
+const results = await voip.callMany(
+  ['948111111111', '948222222222', '948333333333'],
+  './song.mp3'
+)
+
+for (const { jid, call, error } of results) {
+  if (error) { console.log(jid, 'failed:', error.message); continue }
+  call.on('ended', reason => console.log(jid, 'ended:', reason))
+  call.on('error', err => console.error(jid, err))
+}
+
+voip.calls                  // active calls
+voip.calls[0].callId
+voip.calls[0].target        // dialed number
+await voip.hangup(callId)   // end one call
+await voip.end()            // end all calls
+await voip.end(true)        // only release the slots
+```
+
+- `maxConcurrentCalls` defaults to `1`. Each call gets its own relay, codec and audio.
+- Incoming calls count toward the limit.
+- Going over the limit throws `Maximum concurrent calls reached`. In `callMany()` it is returned as `error` for that number and the rest still go through.
+- `callMany()` accepts the same media and options as `call()` and dials duplicate numbers once.
+- A safety timeout emits `error` if a call never ends (starts at 105 s).
+
+<p align="center"><img src="./assets/divider.svg" width="100%" height="10" alt=""/></p>
+
+## 🙏 Credits
+
+This library is built on the original **[Baileys](https://github.com/WhiskeySockets/Baileys)** by **[@WhiskeySockets](https://github.com/WhiskeySockets)**.
+
+Thanks to the Baileys maintainers and contributors:
+[purpshell](https://github.com/purpshell) · [jlucaso1](https://github.com/jlucaso1) · [adiwajshing](https://github.com/adiwajshing)
+
+Protocol Buffer definitions come from [`wa-proto`](https://github.com/wppconnect-team/wa-proto) by [WPP Connect](https://github.com/wppconnect-team).
+
+Additional code and modifications by [DanuZz](https://danuzz.movanest.xyz).
+
+<p align="center"><img src="./assets/divider.svg" width="100%" height="10" alt=""/></p>
 
 ## 📄 License
 
-MIT © [DanuZz](https://danuzz.movanest.xyz) — See [LICENSE](LICENSE) for details.
+MIT © [DanuZz](https://danuzz.movanest.xyz). See [LICENSE](LICENSE).
 
----
+## 📞 Contact
 
-## 📞 Support & Contact
+[MovaNest](https://www.movanest.xyz) · [@DanuZz](https://danuzz.movanest.xyz)
 
-- **Main Site**: [MovaNest](https://www.movanest.xyz)
-- **Contact**: [@DanuZz](https://danuzz.movanest.xyz)
+<div align="center">
 
-**Built with ❤️ for the WhatsApp dev community. Let's automate the future! 🚀**
+<img src="./assets/banner.svg" alt="" width="60%" />
+
+<sub>Built with ❤️ for the WhatsApp dev community.</sub>
+
+</div>
