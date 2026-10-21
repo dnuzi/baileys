@@ -32,7 +32,7 @@
 | 📦 **Dependencies** | Zero runtime dependencies, no native or WebRTC builds |
 | 📞 **Calls** | Audio and video calls, playlists, multi-call |
 | 🧩 **Messages** | Buttons, carousels, widgets, polls, events, payments, AI rich |
-| 🗄️ **Sessions** | Multi-file, single-file or SQLite auth storage |
+| 🗄️ **Sessions** | Multi-file, single-file, SQLite or MongoDB auth storage |
 
 Made by [@DanuZz](https://danuzz.movanest.xyz) · Package: [npmjs.com/package/@dnuzi/baileys](https://npmjs.com/package/@dnuzi/baileys)
 
@@ -156,12 +156,91 @@ start()
 All helpers return `{ state, saveCreds }`, so you can swap them freely.
 
 ```javascript
-import { useMultiFileAuthState, useSingleFileAuthState, useSqliteAuthState } from '@dnuzi/baileys'
+import {
+  useMultiFileAuthState,
+  useSingleFileAuthState,
+  useSqliteAuthState,
+  useMongoDBAuthState
+} from '@dnuzi/baileys'
 
 const multi  = await useMultiFileAuthState('./session')              // one file per key
 const single = await useSingleFileAuthState('./session.json')        // one file, flushed in batches
-const sqlite = await useSqliteAuthState({ dbPath: './session.db' })  // best for many sessions
+const sqlite = await useSqliteAuthState({ dbPath: './session.db' })  // SQLite (file-based, zero setup)
+const mongo  = await useMongoDBAuthState({ url: 'mongodb://localhost:27017' }) // MongoDB (cloud & Docker)
 ```
+
+#### MongoDB Auth Storage
+
+Store session credentials and encryption keys directly in MongoDB (local or MongoDB Atlas). Ideal for cloud deployments (Railway, Render, Heroku, AWS, Docker) where local files are ephemeral, or for managing multiple accounts in a single database.
+
+> [!NOTE]
+> When connecting via MongoDB URI (`url` / `uri`), ensure the `mongodb` package is installed in your project:
+> ```bash
+> npm install mongodb
+> ```
+
+**1. Connect via MongoDB URI**
+
+```javascript
+import makeWASocket, { useMongoDBAuthState } from '@dnuzi/baileys'
+
+const { state, saveCreds } = await useMongoDBAuthState({
+  url: 'mongodb+srv://user:password@cluster.mongodb.net/?retryWrites=true&w=majority',
+  dbName: 'whatsapp_bot',     // optional (default: 'baileys')
+  collectionName: 'sessions', // optional (default: 'auth_state')
+  sessionId: 'bot-1'          // optional: isolate multiple accounts in one collection
+})
+
+const sock = makeWASocket({
+  auth: state,
+  printQRInTerminal: true
+})
+
+sock.ev.on('creds.update', saveCreds)
+```
+
+**2. Use an existing MongoDB collection or client**
+
+If your app already connects to MongoDB, pass the collection directly — no extra driver connection needed:
+
+```javascript
+import { MongoClient } from 'mongodb'
+import { useMongoDBAuthState } from '@dnuzi/baileys'
+
+const client = new MongoClient('mongodb://localhost:27017')
+await client.connect()
+
+const collection = client.db('whatsapp_bot').collection('sessions')
+
+// Pass collection directly (with optional sessionId as 2nd argument)
+const { state, saveCreds } = await useMongoDBAuthState(collection, 'main-session')
+```
+
+**3. Use with Mongoose**
+
+```javascript
+import mongoose from 'mongoose'
+import { useMongoDBAuthState } from '@dnuzi/baileys'
+
+await mongoose.connect('mongodb://localhost:27017/whatsapp_bot')
+
+const collection = mongoose.connection.collection('sessions')
+const { state, saveCreds } = await useMongoDBAuthState(collection)
+```
+
+**Options for `useMongoDBAuthState`**
+
+| Option | Type | Description |
+|---|---|---|
+| `url` / `uri` | `string` | MongoDB connection string (e.g. `mongodb://localhost:27017` or Atlas URI) |
+| `collection` | `Collection` | Existing MongoDB collection or Mongoose model |
+| `db` / `database` | `Db` | Existing MongoDB database instance (`client.db(...)`) |
+| `client` | `MongoClient` | Existing `MongoClient` instance |
+| `dbName` | `string` | Database name (default: `'baileys'` or DB from connection string) |
+| `collectionName` | `string` | Collection name (default: `'auth_state'`) |
+| `sessionId` | `string` | Session ID to namespace credentials and keys in a shared collection |
+| `mongoOptions` | `object` | Connection options passed directly to `MongoClient` |
+
 
 ### 🔌 Disconnect reasons
 
