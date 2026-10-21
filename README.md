@@ -169,6 +169,57 @@ const sqlite = await useSqliteAuthState({ dbPath: './session.db' })  // SQLite (
 const mongo  = await useMongoDBAuthState({ url: 'mongodb://localhost:27017' }) // MongoDB (cloud & Docker)
 ```
 
+#### SQLite Auth Storage
+
+Stores session credentials and Signal cryptographic keys in an SQLite database file. Built-in WAL (Write-Ahead Logging) mode ensures safe concurrent transactions with ultra-low memory overhead.
+
+> [!TIP]
+> **Zero extra dependencies required!** Baileys includes a built-in lightweight pure-JS SQLite engine, or you can plug in [`better-sqlite3`](https://www.npmjs.com/package/better-sqlite3) for native C++ performance.
+
+**1. Basic setup (Built-in engine)**
+
+```javascript
+import makeWASocket, { useSqliteAuthState } from '@dnuzi/baileys'
+
+const { state, saveCreds } = await useSqliteAuthState({
+  dbPath: './session.db'
+})
+
+const sock = makeWASocket({
+  auth: state,
+  printQRInTerminal: true
+})
+
+sock.ev.on('creds.update', saveCreds)
+```
+
+**2. Using with `better-sqlite3` (Optional native driver)**
+
+```javascript
+import Database from 'better-sqlite3'
+import makeWASocket, { useSqliteAuthState } from '@dnuzi/baileys'
+
+const db = new Database('./session.db')
+
+const { state, saveCreds } = await useSqliteAuthState({
+  database: db
+})
+
+const sock = makeWASocket({
+  auth: state
+})
+
+sock.ev.on('creds.update', saveCreds)
+```
+
+**Options for `useSqliteAuthState`**
+
+| Option | Type | Description |
+|---|---|---|
+| `dbPath` | `string` | File path to the SQLite database (e.g. `'./session.db'`). Uses the built-in pure-JS database engine |
+| `database` | `object` | An existing database instance (e.g. from `better-sqlite3` or `sqlite3`) |
+
+
 #### MongoDB Auth Storage
 
 Store session credentials and encryption keys directly in MongoDB (local or MongoDB Atlas). Ideal for cloud deployments (Railway, Render, Heroku, AWS, Docker) where local files are ephemeral, or for managing multiple accounts in a single database.
