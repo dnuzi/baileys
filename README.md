@@ -361,15 +361,55 @@ await sock.sendMessage(jid, {
 
 ### Stickers & sticker packs
 
+**Single sticker**
+
 ```javascript
-// Pack: needs sharp or @napi-rs/image, max 60 stickers, cover is required
+await sock.sendMessage(jid, { sticker: { url: './sticker.webp' } })
+```
+
+#### 📦 Sticker Pack
+
+> [!IMPORTANT]
+> If `sharp` or `@napi-rs/image` is not installed, the `cover` and `stickers` must already be in WebP format.
+
+```javascript
 await sock.sendMessage(jid, {
-  stickers: [{ data: { url: './s1.webp' } }, { data: { url: './s2.webp' } }],
-  cover: { url: './cover.webp' },
-  name: 'My Sticker Pack',
-  publisher: 'DanuZz'
+  cover: {
+    url: './path/to/image.webp'
+  },
+  stickers: [
+    {
+      data: {
+        url: './path/to/image.webp'
+      }
+    },
+    {
+      data: {
+        url: './path/to/image.webp'
+      }
+    },
+    {
+      data: {
+        url: './path/to/image.webp'
+      }
+    }
+  ],
+  name: '📦 My Sticker Pack',
+  publisher: 'DanuZz',
+  description: 'Optional pack description'
 })
 ```
+
+**Sticker pack options**
+
+| Property | Type | Description |
+|---|---|---|
+| `cover` | `{ url: string }` \| `Buffer` | **Required.** The pack tray icon / cover image |
+| `stickers` | `Array<{ data: { url } \| Buffer, emojis?: string[] }>` | **Required.** List of stickers (up to 60 stickers) |
+| `name` | `string` | Name of the sticker pack (e.g. `'📦 My Sticker Pack'`) |
+| `publisher` | `string` | Author / publisher name (e.g. `'DanuZz'`) |
+| `description` | `string` | Optional description of the pack |
+
 
 ### Location & events
 
