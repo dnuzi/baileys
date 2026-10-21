@@ -617,7 +617,6 @@ const prepareStickerPackMessage = async (message, options) => {
 	const hasSharp = 'sharp' in lib && !!lib.sharp?.default
 	const hasImage = 'image' in lib && !!lib.image?.Transformer
 	const hasJimp = 'jimp' in lib && !!lib.jimp?.Jimp
-	if (!hasSharp && !hasImage) throw new Boom('No image processing library (sharp or @napi-rs/image) available for converting sticker to WebP.')
 
 	const stickerPackIdValue = generateMessageIDV2()
 	const stickerData = {}
@@ -638,8 +637,10 @@ const prepareStickerPackMessage = async (message, options) => {
 						isAnimated = isAnimatedWebP(buffer)
 					} else if (hasSharp) {
 						webpBuffer = await lib.sharp.default(buffer).resize(512, 512, { fit: 'inside' }).webp({ quality: 80 }).toBuffer()
-					} else {
+					} else if (hasImage) {
 						webpBuffer = await new lib.image.Transformer(buffer).resize(512, 512).webp(80)
+					} else {
+						throw new Boom(`Sticker at index ${index} is not in WebP format, and no image processing library (sharp or @napi-rs/image) is available to convert it.`, { statusCode: 400 })
 					}
 					if (webpBuffer.length > 1024 * 1024) throw new Boom(`Sticker at index ${index} exceeds the 1MB size limit`, { statusCode: 400 })
 					const hash = sha256(webpBuffer).toString('base64').replace(/\//g, '-')
@@ -662,9 +663,15 @@ const prepareStickerPackMessage = async (message, options) => {
 	const { stream: coverStream } = await getStream(cover)
 	const coverBuffer = await toBuffer(coverStream)
 	let coverWebpBuffer
-	if (isWebPBuffer(coverBuffer)) coverWebpBuffer = coverBuffer
-	else if (hasSharp) coverWebpBuffer = await lib.sharp.default(coverBuffer).resize(512, 512, { fit: 'inside' }).webp({ quality: 80 }).toBuffer()
-	else coverWebpBuffer = await new lib.image.Transformer(coverBuffer).resize(512, 512).webp(80)
+	if (isWebPBuffer(coverBuffer)) {
+		coverWebpBuffer = coverBuffer
+	} else if (hasSharp) {
+		coverWebpBuffer = await lib.sharp.default(coverBuffer).resize(512, 512, { fit: 'inside' }).webp({ quality: 80 }).toBuffer()
+	} else if (hasImage) {
+		coverWebpBuffer = await new lib.image.Transformer(coverBuffer).resize(512, 512).webp(80)
+	} else {
+		throw new Boom('Cover image is not in WebP format, and no image processing library (sharp or @napi-rs/image) is available to convert it.', { statusCode: 400 })
+	}
 	stickerData[trayIconFileName] = [new Uint8Array(coverWebpBuffer), { level: 0 }]
 
 	const zipBuffer = await new Promise((resolve, reject) => {
@@ -707,7 +714,7 @@ const prepareStickerPackMessage = async (message, options) => {
 			const jimpImage = await lib.jimp.Jimp.read(coverBuffer)
 			thumbnailBuffer = await jimpImage.resize({ w: 252, h: 252 }).getBuffer('image/jpeg')
 		} else {
-			throw new Error('No image processing library available for thumbnail generation')
+			thumbnailBuffer = coverWebpBuffer
 		}
 		if (!thumbnailBuffer || thumbnailBuffer.length === 0) throw new Error('Failed to generate thumbnail buffer')
 
