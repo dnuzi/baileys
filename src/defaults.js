@@ -83,7 +83,14 @@ export const DEFAULT_CONNECTION_CONFIG = {
 	countryCode: 'US',
 	getMessage: async () => undefined,
 	cachedGroupMetadata: async () => undefined,
-	makeSignalRepository: makeLibSignalRepository
+	makeSignalRepository: makeLibSignalRepository,
+	/**
+	 * Performance mode preset.
+	 * - 'balanced'   (default) – safe, backward-compatible, moderate caching
+	 * - 'high'       – aggressive caching & coalescing, still RAM-bounded
+	 * - 'low-memory' – small caches, frequent eviction
+	 */
+	performanceMode: 'balanced'
 }
 
 export const HISTORY_SYNC_PAUSED_TIMEOUT_MS = 120000

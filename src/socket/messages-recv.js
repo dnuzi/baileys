@@ -3,6 +3,7 @@ import { proto } from '../../WAProto/index.js'
 import { Boom } from '../foundation/boom.js'
 import { Cache } from '../foundation/cache.js'
 import { makeMutex } from '../foundation/concurrency.js'
+import { MessageDeduplicator } from '../foundation/performance.js'
 import { DEFAULT_CACHE_TTLS, KEY_BUNDLE_TYPE, MIN_PREKEY_COUNT, PLACEHOLDER_MAX_AGE_SECONDS, STATUS_EXPIRY_SECONDS } from '../defaults.js'
 import { ReachoutTimelockEnforcementType, WAMessageStatus, WAMessageStubType } from '../constants.js'
 import {
@@ -91,6 +92,12 @@ export const makeMessagesRecvSocket = (config) => {
         });
 
     const identityAssertDebounce = new Cache({ stdTTL: 5, useClones: false });
+
+    const perfDefaults = config._perfDefaults || {};
+    const dedupTTL = config.dedupTTL ?? perfDefaults.dedupTTL ?? 30000;
+    const dedupMax = config.dedupMax ?? perfDefaults.dedupMax ?? 2000;
+    const messageDeduplicator = config.messageDeduplicator || new MessageDeduplicator({ ttlMs: dedupTTL, max: dedupMax });
+
     let sendActiveReceipts = false;
     const fetchMessageHistory = async (count, oldestMsgKey, oldestMsgTimestamp) => {
         if (!authState.creds.me?.id) {
@@ -1315,6 +1322,17 @@ export const makeMessagesRecvSocket = (config) => {
             await sendMessageAck(node, NACK_REASONS.MissingMessageSecret);
             return;
         }
+
+        const rawMsgId = node.attrs.id;
+        const rawRemoteJid = node.attrs.from;
+        const rawParticipant = node.attrs.participant;
+
+        if (rawMsgId && rawRemoteJid && messageDeduplicator.isDuplicate(rawMsgId, rawRemoteJid, rawParticipant)) {
+            logger.debug({ id: rawMsgId, from: rawRemoteJid }, 'Duplicate message detected, acknowledging without reprocessing');
+            await sendMessageAck(node);
+            return;
+        }
+
         let acked = false;
         try {
             const { fullMessage: msg, category, author, decrypt } = decryptMessageNode(node, authState.creds.me.id, authState.creds.me.lid || '', signalRepository, logger);
@@ -1341,6 +1359,9 @@ export const makeMessagesRecvSocket = (config) => {
                 }
 
                 if (msg.messageStubType === proto.WebMessageInfo.StubType.CIPHERTEXT && msg.category !== 'peer') {
+                    if (rawMsgId && rawRemoteJid) {
+                        messageDeduplicator.forget(rawMsgId, rawRemoteJid, rawParticipant);
+                    }
                     if (msg?.messageStubParameters?.[0] === MISSING_KEYS_ERROR_TEXT) {
                         acked = true;
                         return sendMessageAck(node, NACK_REASONS.ParsingError);
@@ -1472,6 +1493,9 @@ export const makeMessagesRecvSocket = (config) => {
             });
         }
         catch (error) {
+            if (rawMsgId && rawRemoteJid) {
+                messageDeduplicator.forget(rawMsgId, rawRemoteJid, rawParticipant);
+            }
             logger.error({ error, node: binaryNodeToString(node) }, 'error in handling message');
             if (!acked) {
                 await sendMessageAck(node, NACK_REASONS.UnhandledError).catch(ackErr => logger.error({ ackErr }, 'failed to ack message after error'));
@@ -1779,6 +1803,7 @@ export const makeMessagesRecvSocket = (config) => {
     }
     return {
         ...sock,
+        messageDeduplicator,
         sendMessageAck,
         sendRetryRequest,
         rejectCall,

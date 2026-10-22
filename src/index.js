@@ -1,6 +1,22 @@
-import chalk from 'chalk'
+let chalk
+try {
+	chalk = (await import('chalk')).default
+} catch {
+	const id = s => s
+	chalk = {
+		redBright: id,
+		yellowBright: id,
+		greenBright: Object.assign(s => s, { bold: s => s }),
+		cyanBright: id,
+		blueBright: id,
+		magentaBright: Object.assign(s => s, { bold: s => s }),
+		whiteBright: id,
+		gray: id
+	}
+}
 import { DEFAULT_CONNECTION_CONFIG } from './defaults.js'
 import { makeCommunitiesSocket } from './socket/business-communities.js'
+import { applyPerformanceMode } from './foundation/performance.js'
 
 const rainbow = (text) => {
 	const colors = [
@@ -47,6 +63,11 @@ const makeWASocket = config => {
 
 		logger: config?.logger ?? DEFAULT_CONNECTION_CONFIG.logger
 	}
+	// Automatically apply performance-mode defaults (additive — never overrides
+	// explicit user config). This is the "automatic optimization" requirement:
+	// a developer gets the benefits of the chosen performanceMode simply by
+	// calling makeWASocket() with no extra setup.
+	applyPerformanceMode(newConfig)
 	return makeCommunitiesSocket(newConfig)
 }
 
@@ -65,6 +86,7 @@ export * from './socket/usync.js'
 
 export * from './foundation/ai-rich.js'
 export * from './foundation/qrcode-terminal.js'
+export * from './foundation/performance.js'
 export * from './utils/wa-protocol-core.js'
 export * from './utils/auth-state-core.js'
 export * from './utils/auth-state-storage.js'

@@ -505,22 +505,26 @@ export const makeChatsSocket = config => {
 				ev.emit('creds.update', { accountSyncCounter })
 			}
 		}
-		await Promise.all([
-			(async () => {
-				if (shouldProcessHistoryMsg) await doAppStateSync()
-			})(),
-			processMessage(msg, {
-				signalRepository,
-				shouldProcessHistoryMsg,
-				placeholderResendCache,
-				ev,
-				creds: authState.creds,
-				keyStore: authState.keys,
-				logger,
-				options: config.options,
-				getMessage
-			})
-		])
+		try {
+			await Promise.all([
+				(async () => {
+					if (shouldProcessHistoryMsg) await doAppStateSync()
+				})(),
+				processMessage(msg, {
+					signalRepository,
+					shouldProcessHistoryMsg,
+					placeholderResendCache,
+					ev,
+					creds: authState.creds,
+					keyStore: authState.keys,
+					logger,
+					options: config.options,
+					getMessage
+				})
+			])
+		} catch (err) {
+			logger.error({ err, key: msg.key }, 'Error in message post-processing')
+		}
 		if (msg.message?.protocolMessage?.appStateSyncKeyShare && syncState === SyncState.Syncing) {
 			logger.info('App state sync key arrived, triggering app state sync')
 			await doAppStateSync()

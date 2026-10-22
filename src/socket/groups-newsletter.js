@@ -6,6 +6,8 @@ import { generateProfilePicture } from '../utils/media.js'
 import { getBinaryNodeChild, getBinaryNodeChildren, getBinaryNodeChildString, isLidUser, isPnUser, jidEncode, jidNormalizedUser, S_WHATSAPP_NET } from '../binary/wa-binary.js'
 import { executeWMexQuery as genericExecuteWMexQuery } from './socket-core.js'
 import { makeChatsSocket } from './chats.js'
+import { Cache } from '../foundation/cache.js'
+import { RequestCoalescer } from '../foundation/performance.js'
 
 export const extractGroupMetadata = result => {
 	const group = getBinaryNodeChild(result, 'group')
@@ -74,8 +76,38 @@ export const extractGroupMetadata = result => {
 export const makeGroupsSocket = config => {
 	const sock = makeChatsSocket(config)
 	const { authState, ev, query, upsertMessage } = sock
+
+	const perfDefaults = config._perfDefaults || {}
+	const groupCacheTTL = config.groupMetadataCacheTTL ?? perfDefaults.groupMetadataCacheTTL ?? (5 * 60 * 1000)
+	const groupCacheMax = config.groupMetadataCacheMax ?? perfDefaults.groupMetadataCacheMax ?? 500
+	const groupMetadataCache = config.groupMetadataCache || new Cache({ ttl: groupCacheTTL, max: groupCacheMax })
+	const groupCoalescer = new RequestCoalescer()
+
 	const groupQuery = async (jid, type, content) => query({ tag: 'iq', attrs: { type, xmlns: 'w:g2', to: jid }, content })
-	const groupMetadata = async jid => extractGroupMetadata(await groupQuery(jid, 'get', [{ tag: 'query', attrs: { request: 'interactive' } }]))
+
+	const groupMetadata = async (jid, useCache = true) => {
+		if (useCache) {
+			if (typeof config.cachedGroupMetadata === 'function') {
+				const userCached = await config.cachedGroupMetadata(jid)
+				if (userCached) return userCached
+			}
+			const cached = groupMetadataCache.get(jid)
+			if (cached) return cached
+		}
+
+		return groupCoalescer.get(jid, async () => {
+			if (useCache) {
+				const doubleCheck = groupMetadataCache.get(jid)
+				if (doubleCheck) return doubleCheck
+			}
+			const result = await groupQuery(jid, 'get', [{ tag: 'query', attrs: { request: 'interactive' } }])
+			const metadata = extractGroupMetadata(result)
+			if (metadata) {
+				groupMetadataCache.set(jid, metadata)
+			}
+			return metadata
+		})
+	}
 
 	const groupFetchAllParticipating = async () => {
 		const result = await query({
@@ -89,6 +121,7 @@ export const makeGroupsSocket = config => {
 			for (const groupNode of getBinaryNodeChildren(groupsChild, 'group')) {
 				const meta = extractGroupMetadata({ tag: 'result', attrs: {}, content: [groupNode] })
 				data[meta.id] = meta
+				groupMetadataCache.set(meta.id, meta)
 			}
 		}
 		sock.ev.emit('groups.update', Object.values(data))
@@ -102,8 +135,20 @@ export const makeGroupsSocket = config => {
 		await sock.cleanDirtyBits('groups')
 	})
 
+	ev.on('groups.update', updates => {
+		for (const update of updates) {
+			if (update.id && groupMetadataCache.has(update.id)) {
+				const existing = groupMetadataCache.get(update.id)
+				if (existing) {
+					groupMetadataCache.set(update.id, { ...existing, ...update })
+				}
+			}
+		}
+	})
+
 	return {
 		...sock,
+		groupMetadataCache,
 		groupQuery,
 		groupMetadata,
 		groupCreate: async (subject, participants) => {
@@ -111,13 +156,17 @@ export const makeGroupsSocket = config => {
 			const result = await groupQuery('@g.us', 'set', [
 				{ tag: 'create', attrs: { subject, key }, content: participants.map(jid => ({ tag: 'participant', attrs: { jid } })) }
 			])
-			return extractGroupMetadata(result)
+			const meta = extractGroupMetadata(result)
+			if (meta?.id) groupMetadataCache.set(meta.id, meta)
+			return meta
 		},
 		groupLeave: async id => {
 			await groupQuery('@g.us', 'set', [{ tag: 'leave', attrs: {}, content: [{ tag: 'group', attrs: { id } }] }])
+			groupMetadataCache.delete(id)
 		},
 		groupUpdateSubject: async (jid, subject) => {
 			await groupQuery(jid, 'set', [{ tag: 'subject', attrs: {}, content: Buffer.from(subject, 'utf-8') }])
+			groupMetadataCache.delete(jid)
 		},
 		groupRequestParticipantsList: async jid => {
 			const result = await groupQuery(jid, 'get', [{ tag: 'membership_approval_requests', attrs: {} }])
@@ -128,12 +177,14 @@ export const makeGroupsSocket = config => {
 			const result = await groupQuery(jid, 'set', [
 				{ tag: 'membership_requests_action', attrs: {}, content: [{ tag: action, attrs: {}, content: participants.map(jid => ({ tag: 'participant', attrs: { jid } })) }] }
 			])
+			groupMetadataCache.delete(jid)
 			const node = getBinaryNodeChild(result, 'membership_requests_action')
 			const nodeAction = getBinaryNodeChild(node, action)
 			return getBinaryNodeChildren(nodeAction, 'participant').map(p => ({ status: p.attrs.error || '200', jid: p.attrs.jid }))
 		},
 		groupParticipantsUpdate: async (jid, participants, action) => {
 			const result = await groupQuery(jid, 'set', [{ tag: action, attrs: {}, content: participants.map(jid => ({ tag: 'participant', attrs: { jid } })) }])
+			groupMetadataCache.delete(jid)
 			const node = getBinaryNodeChild(result, action)
 			return getBinaryNodeChildren(node, 'participant').map(p => ({ status: p.attrs.error || '200', jid: p.attrs.jid, content: p }))
 		},
@@ -147,6 +198,7 @@ export const makeGroupsSocket = config => {
 					content: description ? [{ tag: 'body', attrs: {}, content: Buffer.from(description, 'utf-8') }] : undefined
 				}
 			])
+			groupMetadataCache.delete(jid)
 		},
 		groupInviteCode: async jid => {
 			const result = await groupQuery(jid, 'get', [{ tag: 'invite', attrs: {} }])
@@ -191,15 +243,19 @@ export const makeGroupsSocket = config => {
 		groupToggleEphemeral: async (jid, ephemeralExpiration) => {
 			const content = ephemeralExpiration ? { tag: 'ephemeral', attrs: { expiration: ephemeralExpiration.toString() } } : { tag: 'not_ephemeral', attrs: {} }
 			await groupQuery(jid, 'set', [content])
+			groupMetadataCache.delete(jid)
 		},
 		groupSettingUpdate: async (jid, setting) => {
 			await groupQuery(jid, 'set', [{ tag: setting, attrs: {} }])
+			groupMetadataCache.delete(jid)
 		},
 		groupMemberAddMode: async (jid, mode) => {
 			await groupQuery(jid, 'set', [{ tag: 'member_add_mode', attrs: {}, content: mode }])
+			groupMetadataCache.delete(jid)
 		},
 		groupJoinApprovalMode: async (jid, mode) => {
 			await groupQuery(jid, 'set', [{ tag: 'membership_approval_mode', attrs: {}, content: [{ tag: 'group_join', attrs: { state: mode } }] }])
+			groupMetadataCache.delete(jid)
 		},
 		groupFetchAllParticipating
 	}

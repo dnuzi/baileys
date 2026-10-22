@@ -239,7 +239,10 @@ export class SenderKeyRecord {
 		return this.senderKeyStates.map(state => state.getStructure())
 	}
 	static deserialize(data) {
-		const str = Buffer.from(data).toString('utf-8')
+		if (typeof data === 'object' && !Buffer.isBuffer(data) && !Array.isArray(data) && data.senderKeyStates) {
+			return new SenderKeyRecord(data)
+		}
+		const str = typeof data === 'string' ? data : (Buffer.isBuffer(data) ? data.toString('utf-8') : Buffer.from(data).toString('utf-8'))
 		const parsed = JSON.parse(str, BufferJSON.reviver)
 		return new SenderKeyRecord(parsed)
 	}

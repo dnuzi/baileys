@@ -899,8 +899,31 @@ export const makeEventBuffer = logger => {
 	const MAX_HISTORY_CACHE_SIZE = 10000
 	const BUFFER_TIMEOUT_MS = 30000
 
+	// Isolated safe emitter: protects event pipeline from being broken
+	// by any user listener that throws an unhandled synchronous exception.
+	const rawEmit = ev.emit.bind(ev)
+	ev.emit = (event, ...args) => {
+		if (event === 'event') return rawEmit(event, ...args)
+		const listeners = ev.rawListeners(event).slice()
+		if (!listeners.length) return false
+		for (let i = 0; i < listeners.length; i++) {
+			try {
+				listeners[i](...args)
+			} catch (err) {
+				logger.error({ err, event }, 'Unhandled error in event listener')
+			}
+		}
+		return true
+	}
+
 	ev.on('event', map => {
-		for (const event in map) ev.emit(event, map[event])
+		for (const event in map) {
+			try {
+				ev.emit(event, map[event])
+			} catch (err) {
+				logger.error({ err, event }, 'Error dispatching event')
+			}
+		}
 	})
 
 	function buffer() {

@@ -37,7 +37,8 @@
     "engine-requirements.js"
   ],
   "scripts": {
-    "preinstall": "node ./engine-requirements.js"
+    "preinstall": "node ./engine-requirements.js",
+    "benchmark": "node scripts/benchmark.js"
   },
   "dependencies": {
     "chalk": "^4.1.2"

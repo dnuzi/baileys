@@ -531,6 +531,7 @@ const jidToSignalProtocolAddress = jid => {
 const jidToSignalSenderKeyName = (group, user) => new SenderKeyName(group, jidToSignalProtocolAddress(user))
 
 function signalStorage({ creds, keys }, lidMapping) {
+	const senderKeyCache = new Cache({ max: 1000, ttl: 5 * 60 * 1000 })
 
 	const resolveLIDSignalAddress = async id => {
 		if (id.includes('.')) {
@@ -603,13 +604,20 @@ function signalStorage({ creds, keys }, lidMapping) {
 
 		loadSenderKey: async senderKeyName => {
 			const keyId = senderKeyName.toString()
+			const cached = senderKeyCache.get(keyId)
+			if (cached) return cached
 			const { [keyId]: key } = await keys.get('sender-key', [keyId])
-			if (key) return SenderKeyRecord.deserialize(key)
+			if (key) {
+				const record = SenderKeyRecord.deserialize(key)
+				senderKeyCache.set(keyId, record)
+				return record
+			}
 			return new SenderKeyRecord()
 		},
 
 		storeSenderKey: async (senderKeyName, key) => {
 			const keyId = senderKeyName.toString()
+			senderKeyCache.set(keyId, key)
 			const serialized = JSON.stringify(key.serialize())
 			await keys.set({ 'sender-key': { [keyId]: Buffer.from(serialized, 'utf-8') } })
 		},
