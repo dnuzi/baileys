@@ -49,7 +49,7 @@ npm install @dnuzi/baileys
 ```json
 {
   "dependencies": {
-    "@dnuzi/baileys": "v0.1.0-turbo"
+    "@dnuzi/baileys": "v0.1.0"
   }
 }
 ```
