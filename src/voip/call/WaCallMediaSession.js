@@ -10,7 +10,7 @@ import { WaAppDataStream } from '../app-data/WaAppDataStream.js';
 import { buildScreenShareStanza, parseScreenShareNode, WA_SCREEN_SHARE_STATE } from '../signaling/screen-share.js';
 import { MLowCodec } from '../media/mlow-codec.js';
 import { RtpSession, RtpPacket, VideoRtpStream, VideoMediaFrameInfo, videoRtpDurationSamples } from '../media/rtp.js';
-import { auHasIDR, buildAccessUnitPayload, packageH264NALU, H264AccessUnitAssembler } from '../media/h264.js';
+import { auHasIDR, buildAccessUnitPayload, packageH264NALU, H264AccessUnitAssembler, splitAnnexB, DROP_NAL_TYPES } from '../media/h264.js';
 import { buildSenderReportWithSdes, generateWhatsappRtcpCname } from '../media/rtcp.js';
 import { WaAudioEngine } from '../media/WaAudioEngine.js';
 import { WaVideoEngine } from '../media/WaVideoEngine.js';
@@ -343,6 +343,12 @@ export class WaCallMediaSession {
                                 const sendKeying = derivePerJidSrtpKey(ourCallKey, this.ensureDeviceJid(ourDeviceJid));
                                 const recvKeying = derivePerJidSrtpKey(peerCallKey, this.ensureDeviceJid(peerJid));
                                 this.srtpSession = new SrtpSession(sendKeying, recvKeying, SRTP_SEND_AUTH_TAG_LEN, SRTP_RECV_AUTH_TAG_LEN);
+                                this.appDataSrtpSession = new SrtpSession(sendKeying, recvKeying, SRTP_SEND_AUTH_TAG_LEN, SRTP_RECV_AUTH_TAG_LEN);
+                                this.audioRtcpSession = new SrtcpSendContext(sendKeying);
+                                if (this.info.mediaType === CallMediaType.Video) {
+                                    this.videoSrtpSession = new SrtpSession(sendKeying, recvKeying, SRTP_SEND_AUTH_TAG_LEN, SRTP_RECV_AUTH_TAG_LEN);
+                                    this.videoRtcpSession = new SrtcpSendContext(sendKeying);
+                                }
                                 srtpFromPeerKey = true;
                                 this.logger.debug('srtp re-initialized with peer call_key', {
                                     callId: this.info.callId
@@ -1118,9 +1124,6 @@ export class WaCallMediaSession {
             return;
         }
         try {
-            const payload = buildAccessUnitPayload(au);
-            if (!payload)
-                return;
             const idr = auHasIDR(au);
             const flushesBefore = this.sctpRelay.getVideoFlushCount();
             if (flushesBefore !== this.videoFlushSeen) {
@@ -1131,12 +1134,31 @@ export class WaCallMediaSession {
                 return;
             const mediaFrameInfo = idr ? VideoMediaFrameInfo.IDR : VideoMediaFrameInfo.Delta;
             this.videoRtpStream.setTimestampStride(videoRtpDurationSamples(durationMs));
-            const chunks = packageH264NALU(payload);
-            for (let i = 0; i < chunks.length; i++) {
-                const header = this.videoRtpStream.nextPacket(i === chunks.length - 1, mediaFrameInfo);
-                const srtpData = this.videoSrtpSession.protect(new RtpPacket(header, chunks[i]));
+            // FIX: split the access unit into individual NALUs and package each one
+            // separately. The old code merged all NALUs into one buffer via
+            // buildAccessUnitPayload() and then passed that to packageH264NALU(),
+            // which treated the entire merged buffer as a single NALU (inheriting the
+            // first NALU's type byte, typically SPS=7). The receiver reassembled one
+            // giant malformed NALU of the wrong type, so the IDR frame was never
+            // decoded and video appeared blank.
+            const allNalus = splitAnnexB(au).filter(
+                (n) => n.length > 0 && !DROP_NAL_TYPES.has(n[0] & 0x1f)
+            );
+            if (allNalus.length === 0)
+                return;
+            // Build the full flat list of RTP chunks for this access unit
+            const allChunks = [];
+            for (const nalu of allNalus) {
+                for (const chunk of packageH264NALU(nalu)) {
+                    allChunks.push(chunk);
+                }
+            }
+            for (let i = 0; i < allChunks.length; i++) {
+                const isLast = i === allChunks.length - 1;
+                const header = this.videoRtpStream.nextPacket(isLast, mediaFrameInfo);
+                const srtpData = this.videoSrtpSession.protect(new RtpPacket(header, allChunks[i]));
                 this.sctpRelay.broadcast(toArrayBuffer(srtpData));
-                this.videoOctetsSent = (this.videoOctetsSent + chunks[i].length) >>> 0;
+                this.videoOctetsSent = (this.videoOctetsSent + allChunks[i].length) >>> 0;
             }
             const flushesAfter = this.sctpRelay.getVideoFlushCount();
             if (flushesAfter !== flushesBefore) {
@@ -1153,7 +1175,7 @@ export class WaCallMediaSession {
                 this.logger.media('video sent', {
                     callId: this.info.callId, sendCount: this.videoSendCount,
                     idrSentTotal: this.videoIdrSendCount,
-                    auBytes: au.length, packets: chunks.length, idr
+                    auBytes: au.length, naluCount: allNalus.length, packets: allChunks.length, idr
                 });
             }
         }
