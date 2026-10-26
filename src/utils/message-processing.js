@@ -519,8 +519,8 @@ export class MessageRetryManager {
 		})
 		this.messageKeyIndex = new Map()
 
-		this.sessionRecreateHistory = new Cache({ max: 4096, ttl: RECREATE_SESSION_TIMEOUT * 2 })
-		this.retryCounters = new Cache({ max: 4096, ttl: 15 * 60 * 1000, updateAgeOnGet: true })
+		this.sessionRecreateHistory = new Cache({ max: 2048, ttl: RECREATE_SESSION_TIMEOUT * 2 })
+		this.retryCounters = new Cache({ max: 2048, ttl: 15 * 60 * 1000, updateAgeOnGet: true })
 		this.baseKeys = new Cache({ max: 1024, ttl: 15 * 60 * 1000 })
 		this.pendingPhoneRequests = {}
 		this.maxMsgRetryCount = maxMsgRetryCount
@@ -633,6 +633,15 @@ export class MessageRetryManager {
 			delete this.pendingPhoneRequests[messageId]
 			this.logger.debug(`Cancelled pending phone request for message ${messageId}`)
 		}
+	}
+
+	close() {
+		this.clear()
+		this.recentMessagesMap?.close?.()
+		this.sessionRecreateHistory?.close?.()
+		this.retryCounters?.close?.()
+		this.baseKeys?.close?.()
+		this.invalidatedMessages?.close?.()
 	}
 
 	clear() {

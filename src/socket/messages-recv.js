@@ -91,7 +91,7 @@ export const makeMessagesRecvSocket = (config) => {
             useClones: false
         });
 
-    const identityAssertDebounce = new Cache({ stdTTL: 5, useClones: false });
+    const identityAssertDebounce = new Cache({ stdTTL: 5, max: 1000, useClones: false });
 
     const perfDefaults = config._perfDefaults || {};
     const dedupTTL = config.dedupTTL ?? perfDefaults.dedupTTL ?? 30000;
@@ -1739,6 +1739,7 @@ export const makeMessagesRecvSocket = (config) => {
             callOfferCache.close();
         }
         identityAssertDebounce.close();
+        messageDeduplicator?.clear?.();
         sendActiveReceipts = false;
     });
     async function pruneExpiredTcTokens() {

@@ -1105,7 +1105,11 @@ export const makeMessagesSocket = (config) => {
         }
         mediaConn = undefined;
         if (messageRetryManager) {
-            messageRetryManager.clear();
+            if (messageRetryManager.close) {
+                messageRetryManager.close();
+            } else {
+                messageRetryManager.clear();
+            }
         }
     });
     const fullSock = {

@@ -112,18 +112,27 @@ export function makeCacheableSignalKeyStore(store, logger, _cache) {
 
 	return {
 		async get(type, ids) {
+			const data = {}
+			const idsToFetch = []
+			for (const id of ids) {
+				const item = cache.get(getUniqueId(type, id))
+				if (typeof item !== 'undefined') data[id] = item
+				else idsToFetch.push(id)
+			}
+			if (!idsToFetch.length) {
+				return data
+			}
 			return cacheMutex.mutex(async () => {
-				const data = {}
-				const idsToFetch = []
-				for (const id of ids) {
+				const stillToFetch = []
+				for (const id of idsToFetch) {
 					const item = cache.get(getUniqueId(type, id))
 					if (typeof item !== 'undefined') data[id] = item
-					else idsToFetch.push(id)
+					else stillToFetch.push(id)
 				}
-				if (idsToFetch.length) {
-					logger?.trace({ items: idsToFetch.length }, 'loading from store')
-					const fetched = await store.get(type, idsToFetch)
-					for (const id of idsToFetch) {
+				if (stillToFetch.length) {
+					logger?.trace({ items: stillToFetch.length }, 'loading from store')
+					const fetched = await store.get(type, stillToFetch)
+					for (const id of stillToFetch) {
 						const item = fetched[id]
 						if (item) {
 							data[id] = item

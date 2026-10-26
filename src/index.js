@@ -1,19 +1,17 @@
-let chalk
-try {
-	chalk = (await import('chalk')).default
-} catch {
-	const id = s => s
-	chalk = {
-		redBright: id,
-		yellowBright: id,
-		greenBright: Object.assign(s => s, { bold: s => s }),
-		cyanBright: id,
-		blueBright: id,
-		magentaBright: Object.assign(s => s, { bold: s => s }),
-		whiteBright: id,
-		gray: id
-	}
+const c = code => s => '\x1b[' + code + 'm' + s + '\x1b[0m'
+const bold = code => s => '\x1b[1;' + code + 'm' + s + '\x1b[0m'
+
+const chalk = {
+	redBright: c(91),
+	yellowBright: c(93),
+	greenBright: Object.assign(c(92), { bold: bold(92) }),
+	cyanBright: c(96),
+	blueBright: c(94),
+	magentaBright: Object.assign(c(95), { bold: bold(95) }),
+	whiteBright: c(97),
+	gray: c(90)
 }
+
 import { DEFAULT_CONNECTION_CONFIG } from './defaults.js'
 import { makeCommunitiesSocket } from './socket/business-communities.js'
 import { applyPerformanceMode } from './foundation/performance.js'
@@ -46,7 +44,7 @@ console.log(rainbow('      Hi, thank you for using my modified Baileys ^-^      
 console.log(chalk.cyanBright('👨‍💻 Developer: ') + chalk.greenBright.bold('@DanuZz'))
 console.log(chalk.gray('═'.repeat(54)))
 
-const latestUpdate = new Date('2026-10-22')
+const latestUpdate = new Date('2026-10-24')
 console.log(
 	chalk.yellowBright('🆕 Latest update: ') +
 	chalk.whiteBright(latestUpdate.toLocaleDateString())
@@ -63,27 +61,19 @@ const makeWASocket = config => {
 
 		logger: config?.logger ?? DEFAULT_CONNECTION_CONFIG.logger
 	}
-	// Automatically apply performance-mode defaults (additive — never overrides
-	// explicit user config). This is the "automatic optimization" requirement:
-	// a developer gets the benefits of the chosen performanceMode simply by
-	// calling makeWASocket() with no extra setup.
 	applyPerformanceMode(newConfig)
 	return makeCommunitiesSocket(newConfig)
 }
 
+makeWASocket.default = makeWASocket
+
 export * from '../WAProto/index.js'
-
 export * from './constants.js'
-
 export * from './defaults.js'
-
 export * from './binary/wa-binary.js'
-
 export * from './wam/wam.js'
 export * from './wam/wam-constants.js'
-
 export * from './socket/usync.js'
-
 export * from './foundation/ai-rich.js'
 export * from './foundation/qrcode-terminal.js'
 export * from './foundation/performance.js'

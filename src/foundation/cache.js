@@ -7,7 +7,20 @@ export class Cache {
 		this._store = new Map()
 
 		if (this.ttl > 0) {
-			this._sweeper = setInterval(() => this._sweep(), Math.min(this.ttl, 60_000))
+			// Adaptive sweep interval:
+			// - Short TTL (<= 60s): sweep every 30-60s
+			// - Medium TTL (<= 30m): sweep every 1-7.5m (ttl / 4)
+			// - Long TTL (> 30m): sweep every 10m
+			// Prevents high CPU usage from unnecessary frequent sweeps.
+			let sweepInterval
+			if (this.ttl <= 60_000) {
+				sweepInterval = Math.max(this.ttl, 30_000)
+			} else if (this.ttl <= 30 * 60_000) {
+				sweepInterval = Math.max(60_000, Math.floor(this.ttl / 4))
+			} else {
+				sweepInterval = 10 * 60_000
+			}
+			this._sweeper = setInterval(() => this._sweep(), sweepInterval)
 			this._sweeper.unref?.()
 		}
 	}
@@ -17,6 +30,7 @@ export class Cache {
 	}
 
 	_sweep() {
+		if (this._store.size === 0) return
 		const now = Date.now()
 		for (const [key, entry] of this._store) {
 			if (entry.expiresAt !== 0 && entry.expiresAt <= now) {
