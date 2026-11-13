@@ -45,7 +45,7 @@ console.log(rainbow('      Hi, thank you for using my modified Baileys ^-^      
 console.log(chalk.cyanBright('👨‍💻 Developer: ') + chalk.greenBright.bold('@DanuZz'))
 console.log(chalk.gray('═'.repeat(54)))
 
-const latestUpdate = new Date('2026-10-24')
+const latestUpdate = new Date('2026-11-14')
 console.log(
 	chalk.yellowBright('🆕 Latest update: ') +
 	chalk.whiteBright(latestUpdate.toLocaleDateString())
