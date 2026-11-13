@@ -2,6 +2,7 @@ import { getRandomValues, randomBytes, randomUUID } from 'node:crypto'
 import { promises as fs } from 'node:fs'
 import { proto } from '../../WAProto/index.js'
 import { AIRichBuilder, aiRichBuilderFromSpec } from '../foundation/ai-rich.js'
+import { prepareModernMessageContent } from './modern-messages.js'
 import { Boom } from '../foundation/boom.js'
 import { zip } from '../foundation/zip.js'
 import {
@@ -590,7 +591,7 @@ const prepareProductMessage = async (message, options) => {
 	return content
 }
 
-const prepareStickerPackMessage = async (message, options) => {
+export const prepareStickerPackMessage = async (message, options) => {
 	const { cover, stickers = [], name = '📦 Sticker Pack', publisher = '', description = '' } = message
 	if (stickers.length > 60) throw new Boom('Sticker pack exceeds the maximum limit of 60 stickers', { statusCode: 400 })
 	if (stickers.length === 0) throw new Boom('Sticker pack must contain at least one sticker', { statusCode: 400 })
@@ -985,6 +986,7 @@ const getContextInfoHolder = m => {
 }
 
 export const generateWAMessageContent = async (message, options) => {
+	message = prepareModernMessageContent(message)
 	let m = {}
 	if (hasNonNullishProperty(message, 'raw')) {
 		delete message.raw
@@ -1458,6 +1460,10 @@ export const generateWAMessageContent = async (message, options) => {
 	}
 	if (hasOptionalProperty(message, 'edit')) {
 		m = { protocolMessage: { key: message.edit, editedMessage: m, timestampMs: Date.now(), type: WAProto.Message.ProtocolMessage.Type.MESSAGE_EDIT } }
+	}
+	if (message.messageAssociation) {
+		m.messageContextInfo = m.messageContextInfo || {}
+		m.messageContextInfo.messageAssociation = message.messageAssociation
 	}
 	if (shouldIncludeReportingToken(m)) {
 		m.messageContextInfo = m.messageContextInfo || {}

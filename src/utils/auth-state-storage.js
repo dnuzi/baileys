@@ -590,3 +590,5 @@ export async function useMongoDBAuthState(opts, secondArg) {
 export const useMongoAuthState = useMongoDBAuthState
 export const useMongoDbAuthState = useMongoDBAuthState
 
+
+export { useKeyvAuthState, hasKeyvAuth, clearAdapterCache } from './use-keyv-auth-state.js'

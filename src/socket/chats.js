@@ -32,6 +32,13 @@ import {
 } from '../binary/wa-binary.js'
 import { USyncQuery, USyncUser } from './usync.js'
 import { makeSocket } from './socket-core.js'
+import { checkStatusWA } from '../utils/check-status.js'
+import {
+	buildSpamReportIq,
+	buildSimpleReportNode,
+	parseSpamReportResponse,
+	resolveReportContext
+} from '../utils/spam-report-utils.js'
 
 export const buildProfilePictureQueryContent = (type, tcTokenContent) => {
 	const picture = { tag: 'picture', attrs: { type, query: 'url' } }
@@ -622,6 +629,22 @@ export const makeChatsSocket = config => {
 		privacySettings = undefined
 	})
 
+	const reportSpam = async (jid, options = {}) => {
+		const { reportJid, spamFlow } = await resolveReportContext(jid, sock.signalRepository?.lidMapping)
+		if (options.messages?.length) {
+			const iq = buildSpamReportIq(reportJid, options.messages, options.spamFlow || spamFlow, logger)
+			const res = await query(iq)
+			return parseSpamReportResponse(res)
+		}
+		const node = buildSimpleReportNode(reportJid, options.messageKeys || [])
+		const res = await query({
+			tag: 'iq',
+			attrs: { type: 'set', xmlns: 'spam', to: S_WHATSAPP_NET },
+			content: [node]
+		})
+		return parseSpamReportResponse(res)
+	}
+
 	return {
 		...sock,
 		findUserId,
@@ -656,6 +679,8 @@ export const makeChatsSocket = config => {
 		updateReadReceiptsPrivacy,
 		updateGroupsAddPrivacy,
 		updateDefaultDisappearingMode,
+		reportSpam,
+		checkStatusWA,
 		getBusinessProfile,
 		resyncAppState,
 		chatModify,
@@ -673,3 +698,5 @@ export const makeChatsSocket = config => {
 		removeQuickReply
 	}
 }
+
+export { checkStatusWA }

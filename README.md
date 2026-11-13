@@ -10,7 +10,7 @@
 **A fast, lightweight WhatsApp Web API for Node.js.**
 
 [![npm](https://img.shields.io/npm/v/@dnuzi/baileys?style=flat-square&color=black&label=npm)](https://npmjs.com/package/@dnuzi/baileys)
-[![version](https://img.shields.io/badge/version-v0.1.2-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
+[![version](https://img.shields.io/badge/version-v0.2.0-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
 [![downloads](https://img.shields.io/npm/dm/@dnuzi/baileys?style=flat-square&color=black)](https://npmjs.com/package/@dnuzi/baileys)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-black?style=flat-square&logo=node.js)](https://nodejs.org)
 [![license](https://img.shields.io/badge/license-MIT-black?style=flat-square)](https://opensource.org/licenses/MIT)
@@ -363,6 +363,25 @@ const { state, saveCreds } = await useMongoDBAuthState(collection)
 | `sessionId` | `string` | Session ID to namespace credentials and keys in a shared collection |
 | `mongoOptions` | `object` | Connection options passed directly to `MongoClient` |
 
+#### Per-Type Routing (Keyv Auth Storage)
+
+Route different authentication key types to separate backends (e.g. `creds` to Postgres, `pre-key` to Redis, `session` to memory):
+
+```javascript
+import makeWASocket, { useKeyvAuthState } from '@dnuzi/baileys'
+
+// Multi-backend per-type routing
+const { state, saveCreds } = await useKeyvAuthState('my-session', {
+  creds: 'postgresql://user:pass@localhost:5432/whatsapp',
+  'pre-key': 'redis://localhost:6379/1',
+  session: 'redis://localhost:6379/2',
+  default: 'redis://localhost:6379/0'
+})
+
+const sock = makeWASocket({ auth: state })
+sock.ev.on('creds.update', saveCreds)
+```
+
 
 ### 🔌 Disconnect reasons
 
@@ -501,39 +520,78 @@ await sock.sendMessage(jid, {
 ### Polls
 
 ```javascript
-await sock.sendMessage(jid, {
-  poll: { name: 'Favorite language?', values: ['JavaScript', 'Python', 'Rust'], selectableCount: 1 }
-})
+// Fluent Poll builder
+await sock.poll()
+  .name('Favorite language?')
+  .options(['JavaScript', 'Python', 'Rust'])
+  .multiSelect(1)
+  .send(jid)
 
-// Quiz polls: newsletters only, require correctAnswer
+// Quiz polls: newsletters or channels, require correctAnswer
 await sock.sendMessage(newsletterJid, {
   poll: { name: 'Capital of Japan?', values: ['Tokyo', 'Osaka'], pollType: 1, correctAnswer: 'Tokyo' }
 })
 
-// Final tally of a poll you created
+// Add an option to an existing poll
 await sock.sendMessage(jid, {
-  pollResult: {
+  pollAddOption: {
+    pollMessageKey: pollKey,
+    optionName: 'Go'
+  }
+})
+
+// Poll result snapshot
+await sock.sendMessage(jid, {
+  pollResultMessage: {
     name: 'Favorite language?',
-    votes: [{ name: 'JavaScript', voteCount: 12 }, { name: 'Python', voteCount: 9 }]
+    pollVotes: [{ optionName: 'JavaScript', optionVoteCount: 12 }, { optionName: 'Python', optionVoteCount: 9 }]
   }
 })
 ```
 
-### Edit, delete, pin, keep
+### Comments
 
-| Action | Code |
-|---|---|
-| Edit | `sock.sendMessage(jid, { text: 'Updated text', edit: m.key })` |
-| Delete | `sock.sendMessage(jid, { delete: m.key })` |
-| Pin / unpin | `sock.sendMessage(jid, { pin: m.key, type: 1, time: 86400 })` (`type: 0` unpins) |
-| Keep / remove | `sock.sendMessage(jid, { keep: m.key, type: 1 })` (`type: 0` removes) |
-| Disappearing (group) | `sock.sendMessage(groupJid, { disappearingMessagesInChat: 86400 })` (`true` = 7 days, `false` = off) |
-
-### Status updates
+Target newsletter messages or status updates:
 
 ```javascript
-// jid can be an array to choose who sees the status
-await sock.sendMessage([contactJid1, contactJid2], { text: 'Status update text' })
+await sock.sendMessage(newsletterJid, {
+  comment: 'Great news!',
+  parentMessageKey: targetMessageKey
+})
+```
+
+### Fake Quoted Messages & Mimic
+
+Create realistic fake quoted previews or relay messages as another participant:
+
+```javascript
+import { createFakeQuoted } from '@dnuzi/baileys'
+
+// Create a fake quoted message structure
+const fakeQuoted = createFakeQuoted('Hey there, this was quoted!', {
+  participant: '1234567890@s.whatsapp.net',
+  pushName: 'Alice'
+})
+
+await sock.sendMessage(jid, { text: 'Reply to quote' }, { quoted: fakeQuoted })
+
+// sendAsMimic (admin mode)
+await sock.sendAsMimic(jid, { text: 'Simulated admin announcement' }, '1234567890@s.whatsapp.net', { admin: true })
+```
+
+### Status & Stories
+
+```javascript
+// Send status update with specific audience
+await sock.sendStatus({ text: 'Hello Status!' }, {
+  statusJidList: [contactJid1, contactJid2]
+})
+
+// Send status mention to a user in a chat
+await sock.sendStatusMentions(chatJid, {
+  image: { url: 'https://example.com/story.jpg' },
+  mentions: targetUserJid
+})
 ```
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
@@ -779,6 +837,126 @@ await sock.sendMessage(jid, {
 
 // Disable forwarding
 await sock.sendMessage(jid, { limitSharing: true })
+```
+
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
+
+## 🔍 Check Number Status
+
+Check whether a phone number is registered on WhatsApp, if it is banned, requires the official WhatsApp client, or get ban appeal status:
+
+```javascript
+import { checkStatusWA } from '@dnuzi/baileys'
+
+// Standalone check (no socket connection required)
+const result = await checkStatusWA('+1234567890')
+console.log(result)
+// {
+//   number: '+1234567890',
+//   status: 'banned',
+//   isBanned: true,
+//   isNeedOfficialWa: false,
+//   banInfo: {
+//     banType: 'PERMANENT',
+//     violationType: 'SPAM',
+//     canAppeal: true,
+//     appealToken: '...'
+//   }
+// }
+
+// Or call directly from the socket instance
+const info = await sock.checkStatusWA('+1234567890')
+```
+
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
+
+## 🔒 Privacy Controls & Spam Reporting
+
+Comprehensive privacy settings management and native spam reporting:
+
+```javascript
+// Privacy settings
+await sock.updateLastSeenPrivacy('all') // 'all' | 'contacts' | 'contact_blacklist' | 'none'
+await sock.updateOnlinePrivacy('all') // 'all' | 'match_last_seen'
+await sock.updateProfilePicturePrivacy('all')
+await sock.updateStatusPrivacy('all')
+await sock.updateReadReceiptsPrivacy('all') // 'all' | 'none'
+await sock.updateGroupsAddPrivacy('all') // 'all' | 'contacts' | 'contact_blacklist'
+await sock.updateDefaultDisappearingMode(86400) // 24h (or 604800 for 7d, 7776000 for 90d, 0 for off)
+
+// Spam reporting with optional block & delete
+await sock.reportSpam(spammerJid, {
+  reason: 'spam', // 'spam' | 'inappropriate' | 'offensive'
+  block: true,
+  deleteChat: true
+})
+```
+
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
+
+## 📢 Newsletter / Channels
+
+Full CRUD, admin management, status publishing, discovery, and reactions:
+
+```javascript
+// Create a channel
+const channel = await sock.newsletterCreate('My Channel', 'Official Channel description')
+
+// Channel metadata & settings
+const meta = await sock.newsletterMetadata('jid', channel.id)
+await sock.newsletterUpdateName(channel.id, 'New Channel Name')
+await sock.newsletterUpdateDescription(channel.id, 'Updated description')
+await sock.newsletterUpdateReactions(channel.id, 'ALL') // 'ALL' | 'BASIC' | 'NONE'
+
+// Admin invites & roles
+await sock.newsletterCreateAdminInvite(channel.id, userJid)
+await sock.newsletterAdminPromote(channel.id, userJid)
+await sock.newsletterDemote(channel.id, userJid)
+
+// Reactions & poll votes
+await sock.newsletterReactMessage(channel.id, serverId, '🔥')
+await sock.newsletterBulkReactions(channel.id, serverId, ['❤️', '🔥', '👏'], 10)
+await sock.newsletterSendPollVote(channel.id, serverId, 'Option A')
+
+// Publish channel status & stories
+await sock.newsletterSendStatus(channel.id, { text: 'Channel announcement!' })
+
+// Directory search & discovery
+const list = await sock.newsletterDirectoryList({ limit: 20 })
+const search = await sock.newsletterDirectorySearch('tech', { limit: 10 })
+```
+
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
+
+## 🏗️ Fluent Message Builders
+
+Build complex WhatsApp message payloads cleanly with fluent builders:
+
+```javascript
+import { Button, Interactive, Carousel, Album, Poll, Event, A2UI } from '@dnuzi/baileys'
+
+// Button builder
+new Button(sock)
+  .setBody('Choose an option')
+  .reply('Option 1', 'opt_1')
+  .url('Visit Website', 'https://example.com')
+  .call('Call Us', '+1234567890')
+  .send(jid)
+
+// Album builder (multi-media grouping)
+await sock.album()
+  .image('https://example.com/img1.jpg', 'Photo 1')
+  .image('https://example.com/img2.jpg', 'Photo 2')
+  .video('https://example.com/video.mp4', 'Clip')
+  .send(jid)
+
+// Event builder
+await sock.event()
+  .setName('Community Meetup')
+  .setDescription('Annual developer meetup')
+  .setStartTime(new Date(Date.now() + 86400000))
+  .setLocation({ name: 'Tech Hub', degreesLatitude: 40.7128, degreesLongitude: -74.0060 })
+  .send(jid)
 ```
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>

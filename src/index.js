@@ -14,6 +14,7 @@ const chalk = {
 
 import { DEFAULT_CONNECTION_CONFIG } from './defaults.js'
 import { makeCommunitiesSocket } from './socket/business-communities.js'
+import { makeMessageBuilderSocket } from './socket/socket-builder.js'
 import { applyPerformanceMode } from './foundation/performance.js'
 
 const rainbow = (text) => {
@@ -62,7 +63,7 @@ const makeWASocket = config => {
 		logger: config?.logger ?? DEFAULT_CONNECTION_CONFIG.logger
 	}
 	applyPerformanceMode(newConfig)
-	return makeCommunitiesSocket(newConfig)
+	return makeMessageBuilderSocket(newConfig)
 }
 
 makeWASocket.default = makeWASocket
@@ -74,12 +75,19 @@ export * from './binary/wa-binary.js'
 export * from './wam/wam.js'
 export * from './wam/wam-constants.js'
 export * from './socket/usync.js'
+export * from './socket/socket-builder.js'
 export * from './foundation/ai-rich.js'
+export * from './foundation/builders.js'
 export * from './foundation/qrcode-terminal.js'
 export * from './foundation/performance.js'
 export * from './utils/wa-protocol-core.js'
 export * from './utils/auth-state-core.js'
 export * from './utils/auth-state-storage.js'
+export * from './utils/use-keyv-auth-state.js'
+export * from './utils/modern-messages.js'
+export * from './utils/check-status.js'
+export * from './utils/cstoken.js'
+export * from './utils/spam-report-utils.js'
 export * from './utils/media.js'
 export * from './utils/message-compose.js'
 export * from './utils/chat-sync.js'

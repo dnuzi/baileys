@@ -532,3 +532,123 @@ export const aiRichBuilderFromSpec = spec => {
 	if (spec.html) addHtmlFromSpec(b, spec.html, spec.htmlOptions)
 	return b
 }
+
+// ─── AIRich alias ─────────────────────────────────────────────────────────────
+// Expose upstream-compatible `AIRich` alias for socket-builder.js
+export { AIRichBuilder as AIRich }
+
+// ─── aiRichFromObject ─────────────────────────────────────────────────────────
+export function aiRichFromObject(client, jid, data, opts = {}) {
+	const { _r, ...sendOpts } = opts
+	const r = _r ?? new AIRichBuilder(client, { botJid: data.botJid })
+	const isChild = !!_r
+	if (!isChild && (data.title ?? data.disclaimerText)) r.setTitle(data.title ?? data.disclaimerText)
+	if (data.parts) {
+		for (const p of data.parts) {
+			const code = Array.isArray(p.code) ? p.code.map(c => c.codeContent ?? c.content ?? '').join('\n') : p.code
+			const table = Array.isArray(p.table) ? p.table.map(row => Array.isArray(row) ? row : (row.items ?? row.cells ?? [])) : p.table
+			aiRichFromObject(client, jid, { ...p, ...(code ? { code } : {}), ...(table ? { table } : {}) }, { ...sendOpts, _r: r })
+		}
+		return isChild ? r : r.send(jid, sendOpts)
+	}
+	if (data.texts) data.texts.forEach(t => r.addText(t))
+	else if (data.text) r.addText(data.text)
+	if (data.codes) data.codes.forEach(c => r.addCode(c.language ?? data.language ?? '', c.code ?? c.content))
+	else if (data.code) {
+		const c = typeof data.code === 'string' ? data.code : (data.code.code ?? data.code.content)
+		const lang = typeof data.code === 'string' ? (data.language ?? '') : (data.code.language ?? data.language ?? '')
+		r.addCode(lang, c)
+	}
+	if (data.table) r.addTable(data.table, data.tableTitle)
+	else if (data.headers && data.rows) r.addTable([data.headers, ...data.rows], data.tableTitle)
+	if (data.images) data.images.forEach(img => r.addImage(img.url ?? img))
+	if (data.image) r.addImage(data.image.url ?? data.image)
+	if (data.reels) r.addReels(data.reels)
+	if (data.sources) r.addSource(data.sources)
+	if (data.suggest) r.addSuggest(data.suggest)
+	if (data.tip) r.addTip(data.tip)
+	if (data.footer) r.setFooter(data.footer)
+	return isChild ? r : r.send(jid, sendOpts)
+}
+
+// ─── attachAIRich ─────────────────────────────────────────────────────────────
+// Attaches all AIRich, sendRich*, aiPrompt, and sendAsMimic methods to result.
+// Returns a Proxy that provides helpful suggestions for misspelled method names.
+export function attachAIRich(result, config = {}) {
+	const sock = result
+	const STATUS_JID = 'status@broadcast'
+
+	result.airich = opts => new AIRichBuilder(result, opts)
+
+	result.captureAiRich = msg => {
+		const rich = msg?.botForwardedMessage?.message?.richResponseMessage ?? msg?.richResponseMessage
+		if (!rich?.unifiedResponse?.data) return null
+		return {
+			submessages: rich.submessages ?? [],
+			sections: JSON.parse(Buffer.isBuffer(rich.unifiedResponse.data) ? rich.unifiedResponse.data.toString() : Buffer.from(rich.unifiedResponse.data, 'base64').toString()),
+			contextInfo: rich.contextInfo ?? {},
+			messageType: rich.messageType ?? 1
+		}
+	}
+
+	result.relayAiRich = (jid, captured, opts = {}) => {
+		const r = new AIRichBuilder(result)
+		return r.send(jid, opts)
+	}
+
+	result.sendRichFromObject = (jid, data, opts = {}) => aiRichFromObject(result, jid, data, opts)
+	result.sendRichMessage = (jid, data, quoted, opts = {}) => result.sendMessage(jid, { aiRich: data }, { ...(quoted ? { quoted } : {}), ...opts })
+	result.sendCodeBlock = (jid, code, quoted, opts = {}) => result.sendMessage(jid, { aiRich: { code, language: opts.language ?? 'javascript', title: opts.title } }, quoted ? { quoted } : {})
+	result.sendTable = (jid, title, headers, rows, quoted, opts = {}) => result.sendMessage(jid, { aiRich: { title, table: [headers, ...rows] } }, quoted ? { quoted } : {})
+	result.sendList = (jid, title, items, quoted, opts = {}) => result.sendMessage(jid, { aiRich: { title, table: [['Key', 'Value'], ...items] } }, quoted ? { quoted } : {})
+	result.sendLink = (jid, text, links, quoted, opts = {}) => result.sendMessage(jid, { aiRich: { text, sources: links.map(url => ({ url, title: url })) } }, quoted ? { quoted } : {})
+	result.sendLatex = (jid, expressions, quoted, opts = {}) => result.sendMessage(jid, { aiRich: { text: opts.text, latex: expressions } }, quoted ? { quoted } : {})
+
+	result.sendRichMap = (jid, mapOpts, options = {}) => { const r = new AIRichBuilder(result); return r.send(jid, options) }
+	result.sendDynamic = (jid, dynOpts, options = {}) => { const r = new AIRichBuilder(result); return r.send(jid, options) }
+	result.sendBotPromptSuggestions = (jid, content = {}, options = {}) => {
+		const { text, suggestions = [] } = content
+		const r = new AIRichBuilder(result)
+		if (text) r.addText(text)
+		if (r.addSuggest) r.addSuggest(suggestions)
+		return r.send(jid, options)
+	}
+	result.sendBotSources = (jid, content = {}, options = {}) => {
+		const { text, sources = [] } = content
+		const r = new AIRichBuilder(result)
+		if (text) r.addText(text)
+		r.addSource(sources)
+		return r.send(jid, options)
+	}
+	result.sendInstagramProfile = (jid, data, options = {}) => { const r = new AIRichBuilder(result); return r.send(jid, options) }
+	result.sendUnifiedResponse = (jid, sections, submessages = [], options = {}) => { const r = new AIRichBuilder(result); return r.send(jid, options) }
+	result.sendRichButtonGrid = async (jid, grid, options = {}) => {
+		const { text, footer, cards = [] } = grid || {}
+		if (!Array.isArray(cards) || cards.length === 0) throw new Error('sendRichButtonGrid expects at least one card')
+		return result.sendMessage(jid, { ...(text ? { text } : {}), ...(footer ? { footer } : {}), cards }, options)
+	}
+
+	result.sendStatus = async (content, options = {}) => {
+		const provided = options.statusJidList || content?.statusJidList || sock.statusJidList || []
+		if (!provided.length) throw new Error('sendStatus requires statusJidList')
+		return result.sendMessage(STATUS_JID, { ...content, status: true }, { ...options, broadcast: true, statusJidList: provided })
+	}
+
+	// Fuzzy proxy for misspelled method names
+	const normalize = s => s.toLowerCase().replace(/[^a-z]/g, '')
+	const knownKeys = Object.keys(result).filter(k => typeof result[k] === 'function')
+	const normalizedMap = new Map(knownKeys.map(k => [normalize(k), k]))
+
+	return new Proxy(result, {
+		get(target, prop, receiver) {
+			if (prop in target) return Reflect.get(target, prop, receiver)
+			if (typeof prop !== 'string') return undefined
+			const match = normalizedMap.get(normalize(prop))
+			if (match) {
+				target.logger?.warn?.(`[DanuZz] Unknown method "${prop}" — did you mean "${match}"? Calling it.`)
+				return target[match]
+			}
+			return undefined
+		}
+	})
+}

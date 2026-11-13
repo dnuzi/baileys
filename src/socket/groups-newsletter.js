@@ -394,6 +394,131 @@ export const makeNewsletterSocket = config => {
 		},
 		newsletterDelete: async jid => {
 			await executeWMexQuery({ newsletter_id: jid }, QueryIds.DELETE, XWAPaths.xwa2_newsletter_delete_v2)
-		}
+		},
+
+		// ── Newsletter admin promotions ───────────────────────────────────────
+		newsletterAdminPromote: (jid, userJid) => executeWMexQuery({ newsletter_id: jid, user_id: userJid }, QueryIds.PROMOTE, XWAPaths.xwa2_newsletter_promote ?? 'xwa2_newsletter_promote'),
+		newsletterCreateAdminInvite: (jid, userJid) => executeWMexQuery({ newsletter_id: jid, user_id: userJid }, QueryIds.CREATE_ADMIN_INVITE, XWAPaths.xwa2_newsletter_admin_invite_create ?? 'xwa2_newsletter_admin_invite_create'),
+		newsletterRevokeAdminInvite: (jid, userJid) => executeWMexQuery({ newsletter_id: jid, user_id: userJid }, QueryIds.REVOKE_ADMIN_INVITE, XWAPaths.xwa2_newsletter_admin_invite_revoke ?? 'xwa2_newsletter_admin_invite_revoke'),
+		newsletterAcceptAdminInvite: (jid) => executeWMexQuery({ newsletter_id: jid }, QueryIds.ACCEPT_ADMIN_INVITE, XWAPaths.xwa2_newsletter_admin_invite_accept ?? 'xwa2_newsletter_admin_invite_accept'),
+
+		// ── Reactions ─────────────────────────────────────────────────────────
+		newsletterUpdateReactions: async (jid, setting) => {
+			const VALID = new Set(['ALL', 'BASIC', 'NONE'])
+			const value = String(setting ?? '').toUpperCase()
+			if (!VALID.has(value)) throw new Boom(`reaction setting must be one of ${[...VALID].join(', ')}`, { statusCode: 400 })
+			return newsletterUpdate(jid, { settings: { reaction_codes: { value } } })
+		},
+		newsletterBulkReactions: async (jid, serverId, emojis, count = 1, options = {}) => {
+			const { delayMs = 100 } = options
+			const emojiList = Array.isArray(emojis) ? emojis : [emojis]
+			const max = Math.min(count, 100)
+			let sent = 0
+			for (let i = 0; i < max; i++) {
+				try {
+					const emoji = emojiList[i % emojiList.length]
+					await query({ tag: 'message', attrs: { to: jid, type: 'reaction', server_id: serverId, id: generateMessageTag() }, content: [{ tag: 'reaction', attrs: { code: emoji } }] })
+					sent++
+					if (delayMs > 0) await new Promise(r => setTimeout(r, delayMs))
+				} catch (_) { }
+			}
+			return { sent, jid }
+		},
+		newsletterReactionSenders: (jid, serverId) => executeWMexQuery({ input: { id: jid, server_id: String(serverId) } }, QueryIds.REACTION_SENDER_LIST ?? 'REACTION_SENDER_LIST', XWAPaths.xwa2_newsletters_reaction_sender_list ?? 'xwa2_newsletters_reaction_sender_list'),
+
+		// ── Message search & fetch ─────────────────────────────────────────────
+		newsletterMessageSearch: async (jid, text, opts = {}) => {
+			const attrs = { count: String(opts.count ?? 20) }
+			if (text) attrs.search = text
+			const result = await query({ tag: 'iq', attrs: { id: generateMessageTag(), type: 'get', xmlns: 'newsletter', to: jid }, content: [{ tag: 'message_updates', attrs, content: undefined }] })
+			const wrapper = getBinaryNodeChild(result, 'message_updates') ?? getBinaryNodeChild(result, 'messages')
+			if (!wrapper) return []
+			const msgsNode = getBinaryNodeChild(wrapper, 'messages') ?? wrapper
+			return getBinaryNodeChildren(msgsNode, 'message').map(node => ({ serverId: node.attrs?.server_id, t: node.attrs?.t }))
+		},
+		newsletterFetchUpdates: async (jid, count = 20, after = '100', since = '0') => {
+			const result = await query({ tag: 'iq', attrs: { id: generateMessageTag(), type: 'get', xmlns: 'newsletter', to: jid }, content: [{ tag: 'message_updates', attrs: { count: String(count), after: String(after), since: String(since) } }] })
+			return { jid, result }
+		},
+		newsletterPinMessages: (jid, serverIds) => executeWMexQuery({ newsletter_id: jid, input: { message_ids: (Array.isArray(serverIds) ? serverIds : [serverIds]).map(String) } }, QueryIds.PIN_MESSAGES ?? 'PIN_MESSAGES', XWAPaths.xwa2_newsletter_pin_messages ?? 'xwa2_newsletter_pin_messages'),
+		newsletterUnpinMessages: (jid, serverIds) => executeWMexQuery({ newsletter_id: jid, input: { message_ids: (Array.isArray(serverIds) ? serverIds : [serverIds]).map(String) } }, QueryIds.UNPIN_MESSAGES ?? 'UNPIN_MESSAGES', XWAPaths.xwa2_newsletter_unpin_messages ?? 'xwa2_newsletter_unpin_messages'),
+		newsletterSendPollVote: async (jid, parentServerId, options) => {
+			const { createHash } = await import('node:crypto')
+			const names = Array.isArray(options) ? options : [options]
+			const votes = names.map(name => ({ tag: 'vote', attrs: {}, content: createHash('sha256').update(String(name), 'utf-8').digest() }))
+			const messageId = generateMessageTag()
+			await query({ tag: 'message', attrs: { to: jid, id: messageId, type: 'poll', server_id: String(parentServerId) }, content: [{ tag: 'meta', attrs: { polltype: 'vote' } }, { tag: 'votes', attrs: {}, content: votes }] })
+			return { id: messageId }
+		},
+
+		// ── Directory & discovery ─────────────────────────────────────────────
+		newsletterDirectoryList: (opts = {}) => executeWMexQuery({ fetch_status_metadata: opts.fetchStatusMetadata ?? false, input: { view: opts.view ?? 'RECOMMENDED', filters: { country_codes: opts.countryCodes ?? [], categories: opts.categories ?? [] }, limit: opts.limit ?? 20, start_cursor: opts.cursorToken } }, QueryIds.DIRECTORY_LIST, XWAPaths.xwa2_newsletters_directory_list ?? 'xwa2_newsletters_directory_list'),
+		newsletterDirectorySearch: (text, opts = {}) => executeWMexQuery({ fetch_status_metadata: opts.fetchStatusMetadata ?? false, input: { search_text: text, categories: opts.categories ?? [], limit: opts.limit ?? 20, start_cursor: opts.cursorToken } }, QueryIds.DIRECTORY_SEARCH, XWAPaths.xwa2_newsletters_directory_search ?? 'xwa2_newsletters_directory_search'),
+		newsletterDirectoryCategories: (opts = {}) => executeWMexQuery({ fetch_status_metadata: opts.fetchStatusMetadata ?? false, input: { categories: opts.categories ?? [], country_code: opts.countryCode || undefined, per_category_limit: opts.perCategoryLimit ?? 10 } }, QueryIds.DIRECTORY_CATEGORIES, XWAPaths.xwa2_newsletters_directory_category_preview ?? 'xwa2_newsletters_directory_category_preview'),
+		newsletterRecommended: (opts = {}) => executeWMexQuery({ fetch_status_metadata: opts.fetchStatusMetadata ?? false, input: { limit: opts.limit ?? 20, country_codes: opts.countryCodes ?? [] } }, QueryIds.RECOMMENDED, XWAPaths.xwa2_newsletters_recommended ?? 'xwa2_newsletters_recommended'),
+		newsletterSimilar: (jid, opts = {}) => executeWMexQuery({ fetch_status_metadata: opts.fetchStatusMetadata ?? false, input: { newsletter_id: jid, limit: opts.limit ?? 20, country_codes: opts.countryCodes ?? [] } }, QueryIds.SIMILAR, XWAPaths.xwa2_newsletters_similar ?? 'xwa2_newsletters_similar'),
+
+		// ── Reports ───────────────────────────────────────────────────────────
+		newsletterReports: (locale = 'en_US') => executeWMexQuery({ locale }, QueryIds.CHANNEL_REPORTS, XWAPaths.xwa2_channels_reports ?? 'xwa2_channels_reports'),
+		newsletterAppealReport: (reportId, reason) => executeWMexQuery({ report_id: String(reportId), reason }, QueryIds.CREATE_REPORT_APPEAL, XWAPaths.xwa2_create_channel_report_appeal_v2 ?? 'xwa2_create_channel_report_appeal_v2'),
+
+		// ── Status publishing ─────────────────────────────────────────────────
+		newsletterSendStatus: async (jid, content, options = {}) => {
+			const { generateWAMessage } = await import('../utils/message-compose.js')
+			const userJid = sock.authState?.creds?.me?.id
+			if (!userJid) throw new TypeError('Not authenticated')
+			const messageId = options.messageId || (await import('../utils/wa-protocol-core.js')).generateMessageIDV2(userJid)
+			const fullMsg = await generateWAMessage(jid, content, {
+				logger, userJid, upload: sock.waUploadToServer,
+				messageId
+			})
+			await query({ tag: 'message', attrs: { to: jid, id: fullMsg.key.id, type: 'status' }, content: [{ tag: 'enc', attrs: {}, content: Buffer.from(JSON.stringify(fullMsg.message)) }] })
+			return fullMsg
+		},
+
+		newsletterReactStatus: async (jid, parentServerId, reaction, options = {}) => {
+			const userJid = sock.authState?.creds?.me?.id
+			if (!userJid) throw new TypeError('Not authenticated')
+			const messageId = generateMessageTag()
+			await query({ tag: 'message', attrs: { to: jid, type: 'status_reaction', server_id: String(parentServerId), id: messageId }, content: [{ tag: 'reaction', attrs: reaction ? { code: reaction } : {} }] })
+			return { key: { remoteJid: jid, fromMe: true, id: messageId } }
+		},
+
+		newsletterRevokeStatus: async (jid, statusId, options = {}) => {
+			await query({ tag: 'message', attrs: { to: jid, type: 'revoke', id: statusId, edit: '7' }, content: undefined })
+			return { key: { remoteJid: jid, fromMe: true, id: statusId } }
+		},
+
+		newsletterFetchStatus: async (jid, options = {}) => {
+			const { count = 20, before, after } = options
+			const attrs = { type: 'jid', jid, count: String(count) }
+			if (before != null) attrs.before = String(before)
+			else if (after != null) attrs.after = String(after)
+			const result = await query({ tag: 'iq', attrs: { to: S_WHATSAPP_NET, xmlns: 'newsletter', type: 'get' }, content: [{ tag: 'statuses', attrs, content: undefined }] })
+			return result
+		},
+
+		newsletterFetchStatusUpdates: async (jid, options = {}) => {
+			const { count = 20, since, before, after } = options
+			const attrs = { count: String(count) }
+			if (since != null) attrs.since = String(since)
+			if (before != null) attrs.before = String(before)
+			else if (after != null) attrs.after = String(after)
+			const result = await query({ tag: 'iq', attrs: { to: jid, xmlns: 'newsletter', type: 'get' }, content: [{ tag: 'status_updates', attrs, content: undefined }] })
+			return result
+		},
+
+		// ── Add-ons ───────────────────────────────────────────────────────────
+		newsletterMyAddOns: async (opts = {}) => {
+			const attrs = { limit: String(opts.limit ?? 100) }
+			if (opts.jid) attrs.jid = opts.jid
+			const result = await query({ tag: 'iq', attrs: { id: generateMessageTag(), type: 'get', xmlns: 'newsletter', to: S_WHATSAPP_NET }, content: [{ tag: 'my_addons', attrs, content: undefined }] })
+			const addOns = getBinaryNodeChild(result, 'my_addons')
+			if (!addOns) return []
+			return getBinaryNodeChildren(addOns, 'messages').map(group => ({ jid: group.attrs?.jid }))
+		},
+
+		// ── Insights ──────────────────────────────────────────────────────────
+		newsletterInsights: (jid, opts = {}) => executeWMexQuery({ input: { newsletter_id: jid, metrics: opts.metrics ?? ['NET_FOLLOWS', 'UNFOLLOWS'] } }, QueryIds.INSIGHTS, XWAPaths.xwa2_newsletter_admin_insights ?? 'xwa2_newsletter_admin_insights'),
 	}
 }
