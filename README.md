@@ -36,7 +36,7 @@
 
 Made by [@DanuZz](https://danuzz.movanest.xyz) · Package: [npmjs.com/package/@dnuzi/baileys](https://npmjs.com/package/@dnuzi/baileys)
 
-> v0.1.3 Update: Major feature release introducing multi-backend per-type auth routing (Keyv/Redis/Postgres/Mongo), advanced Polls & Quizzes, AI Rich Messages & fluent builders (Button, Carousel, Album, Event, A2UI), Status/Stories with audience targeting, Newsletter/Channel management with native status publishing, Comments, Fake Quoted previews & sendAsMimic, standalone & socket WhatsApp number ban status checker, full Privacy controls with Spam reporting, and 100% CommonJS require() compatibility with low CPU/RAM consumption.
+> v0.1.4 Update: New release introducing official WhatsApp Chat Theme Settings (preset themes & custom ARGB backgrounds with doodle toggles), precision stealth device targeting (participant for recipient-only delivery, isSecret for primary mobile device only, and protected to exclude companion web/desktop sessions), zero-overhead fanout controls, and full CommonJS & ESM compatibility.
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
