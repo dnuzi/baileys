@@ -1,137 +1,66 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/banner.svg" alt="@dnuzi/baileys banner" width="100%" />
+<img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/banner.svg" alt="@dnuzi/baileys" width="100%" />
 
-<br/><br/>
+<br/>
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=24&duration=3000&pause=1000&color=00F7FF&center=true&vCenter=true&width=750&lines=Next-Gen+WhatsApp+Web+API+Engine;Ultra-Fast+•+Zero-Dep+•+Full+CommonJS+%26+ESM;Chat+Themes+•+Stealth+Targeting+•+AI+Rich+Messages;Engineered+for+High-Throughput+WhatsApp+Bots" alt="Typing Animation" />
 
-<p>
-<b>Next-generation, ultra-fast and lightweight WhatsApp Web API for Node.js.</b><br/>
-Engineered with sub-millisecond request coalescing, multi-backend auth routing, chat themes, and enterprise-grade stealth delivery.
-</p>
+# @dnuzi/baileys
 
-<a href="https://npmjs.com/package/@dnuzi/baileys"><img src="https://img.shields.io/npm/v/@dnuzi/baileys?style=for-the-badge&color=00F7FF&labelColor=0d1117&label=NPM+VERSION" alt="NPM Version"/></a>
-<a href="https://npmjs.com/package/@dnuzi/baileys"><img src="https://img.shields.io/npm/dm/@dnuzi/baileys?style=for-the-badge&color=A78BFA&labelColor=0d1117&label=DOWNLOADS" alt="Downloads"/></a>
-<a href="https://nodejs.org"><img src="https://img.shields.io/badge/NODE-%E2%89%A518-FF4D9D?style=for-the-badge&logo=node.js&logoColor=white&labelColor=0d1117" alt="Node Version"/></a>
-<a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/LICENSE-MIT-30d158?style=for-the-badge&labelColor=0d1117" alt="License"/></a>
-<a href="https://github.com/dnuzi/baileys"><img src="https://img.shields.io/badge/STATUS-ACTIVE_RELEASE-00F7FF?style=for-the-badge&labelColor=0d1117" alt="Status"/></a>
+**A fast, lightweight WhatsApp Web API for Node.js.**
 
-<br/><br/>
+[![npm](https://img.shields.io/npm/v/@dnuzi/baileys?style=flat-square&color=black&label=npm)](https://npmjs.com/package/@dnuzi/baileys)
+[![version](https://img.shields.io/badge/version-v0.1.4-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
+[![downloads](https://img.shields.io/npm/dm/@dnuzi/baileys?style=flat-square&color=black)](https://npmjs.com/package/@dnuzi/baileys)
+[![node](https://img.shields.io/badge/node-%E2%89%A518-black?style=flat-square&logo=node.js)](https://nodejs.org)
+[![license](https://img.shields.io/badge/license-MIT-black?style=flat-square)](https://opensource.org/licenses/MIT)
 
-<a href="https://www.movanest.xyz/"><img alt="MovaNest" src="https://img.shields.io/badge/MovaNest-00F7FF?style=for-the-badge&logo=vercel&logoColor=black"></a>
-<a href="https://dnuz.top"><img alt="Portfolio" src="https://img.shields.io/badge/Developer-DanuZz-A78BFA?style=for-the-badge&logo=googlechrome&logoColor=black"></a>
-<a href="mailto:danuz.dev@gmail.com"><img alt="Email" src="https://img.shields.io/badge/Email-FF4D9D?style=for-the-badge&logo=gmail&logoColor=black"></a>
-
-<br/><br/>
-
-<img src="https://img.shields.io/badge/Chat_Themes-00F7FF?style=flat-square&labelColor=0d1117"/>
-<img src="https://img.shields.io/badge/Stealth_Targeting-A78BFA?style=flat-square&labelColor=0d1117"/>
-<img src="https://img.shields.io/badge/AI_Rich_Messages-FF4D9D?style=flat-square&labelColor=0d1117"/>
-<img src="https://img.shields.io/badge/Per--Type_Routing-00F7FF?style=flat-square&labelColor=0d1117"/>
-<img src="https://img.shields.io/badge/Zero_Dependencies-30d158?style=flat-square&labelColor=0d1117"/>
-<img src="https://img.shields.io/badge/VoIP_Voice_%26_Video-A78BFA?style=flat-square&labelColor=0d1117"/>
-
-<br/><br/>
-
-[📦 Installation](#-installation) • [⚡ Quick Start](#-quick-start) • [🎨 Chat Themes](#-chat-theme-settings) • [🎯 Stealth Delivery](#-device-targeting--stealth-delivery) • [🚀 Performance Engine](#-performance-optimization--latency-tuning) • [🤖 AI Rich](#-ai-rich-messages) • [🗄️ Auth Storage](#️-session-storage-matrix) • [📞 VoIP Calls](#-voice--video-calls) • [🤝 Connect](#-author--connect)
+[Install](#-install) · [Quick Start](#-quick-start) · [Performance](#-performance-optimization--latency-tuning) · [Messages](#-messages) · [Interactive](#-interactive-messages) · [AI Rich](#-ai-rich-messages) · [Calls](#-calls) · [Credits](#-credits)
 
 </div>
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
-## 📋 System Blueprint
-
-<table>
-<tr>
-<td width="55%" valign="top">
-
-```yaml
-package      : @dnuzi/baileys
-version      : v0.1.4
-engine       : Pure Node.js (≥18) · Zero Native Builds
-module_types : CommonJS (require) + ESM (import)
-throughput   : 160,000+ msgs/sec
-dedup_speed  : < 1ms / ~115,000 stanzas/sec
-coalescing   : 50 concurrent lookups -> 1 network query
-auth_matrix  : Multi-file • SQLite • MongoDB • Keyv Multi-Backend
-targeting    : Recipient-Only • Primary Device • Protected
-custom_ui    : Chat Themes • A2UI Widgets • Carousels • Native Flow
-maintainer   : H.K.B. Danupa Chithsara (@DanuZz)
-organization : MovaNest Tm
-```
-
-</td>
-<td width="45%" align="center" valign="middle">
-
-<br/>
-
-**Built for modern tech stacks**
-
-<br/>
-
-<img src="https://skillicons.dev/icons?i=nodejs,ts,js,mongodb,sqlite,redis,postgres,docker&theme=dark" alt="Supported Tech Stack" />
-
-<br/><br/>
-
-> *"High-performance WhatsApp automation without the bloat. Engineered to handle thousands of concurrent interactions seamlessly."*
-
-</td>
-</tr>
-</table>
-
-<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
-
-## ✨ Highlights & Architecture
+## ✨ Highlights
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/features.svg" width="100%" alt="Multi-session, LID / PN / Username, Voice and video calls, Zero dependencies"/></p>
 
-| Capability | Category | Architecture & Engineering |
-| :-- | :-- | :-- |
-| 🎨 **Chat Themes** | `UI/UX` | Native protocol chat theme settings: 9 official presets (`Emerald`, `Royal-Blue`, `Tyrian-Purple`, etc.) + custom ARGB backgrounds with doodle toggles. |
-| 🎯 **Stealth Targeting** | `Privacy` | Fine-grained recipient device routing (`participant` recipient-only, `isSecret` primary device, `protected` bypass linked companions). |
-| ⚡ **Performance Engine** | `Core` | Deduplication buffer (~116k msgs/s), request coalescing (98% query reduction), LRU-TTL group metadata cache, and event isolation. |
-| 🗄️ **Per-Type Routing** | `Storage` | Route individual key categories independently (e.g. `creds` in PostgreSQL, `pre-key` in Redis, `session` in-memory). |
-| 🤖 **AI Rich Messages** | `Interaction` | Chainable fluent builder for markdown citations, syntax-highlighted code blocks, HTML preview tabs, interactive tables, and auto-bypassed download edits. |
-| 🧩 **Rich Interactive UI** | `Messages` | Native Flow buttons, Carousels, A2UI Widgets (inputs, sliders, date pickers, chips), Polls & Quizzes, Comments, and Fake Quoted Mimics. |
-| 🔍 **Number Status Inspector** | `Safety` | Standalone and in-socket ban status, appeal token retrieval, and official client restriction checks. |
-| 📞 **VoIP Engine** | `Media` | 1-on-1 and concurrent multi-number voice/video calls, dynamic playlists, screen share indicators, and bidirectional PCM audio. |
+| | |
+|---|---|
+| 🆔 **Identity** | LID, phone number and username support |
+| ⚡ **Performance** | Built for many sessions at once, low CPU and memory use |
+| 📦 **Dependencies** | Zero runtime dependencies, no native or WebRTC builds |
+| 📞 **Calls** | Audio and video calls, playlists, multi-call |
+| 🧩 **Messages** | Buttons, carousels, widgets, polls, events, payments, AI rich |
+| 🗄️ **Sessions** | Multi-file, single-file, SQLite or MongoDB auth storage |
+
+Made by [@DanuZz](https://danuzz.movanest.xyz) · Package: [npmjs.com/package/@dnuzi/baileys](https://npmjs.com/package/@dnuzi/baileys)
+
+> v0.1.3 Update: Major feature release introducing multi-backend per-type auth routing (Keyv/Redis/Postgres/Mongo), advanced Polls & Quizzes, AI Rich Messages & fluent builders (Button, Carousel, Album, Event, A2UI), Status/Stories with audience targeting, Newsletter/Channel management with native status publishing, Comments, Fake Quoted previews & sendAsMimic, standalone & socket WhatsApp number ban status checker, full Privacy controls with Spam reporting, and 100% CommonJS require() compatibility with low CPU/RAM consumption.
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
-## 📦 Installation
+## 📥 Install
 
-Requirements: **Node.js ≥ 18.0.0** (LTS recommended). VoIP calls require **FFmpeg** & `ffprobe` in system `PATH`.
+Requires **Node.js 18+** and **FFmpeg**. Calls also need `ffprobe` available in `PATH`.
 
 ```bash
-# Using npm
 npm install @dnuzi/baileys
-
-# Using yarn
-yarn add @dnuzi/baileys
-
-# Using pnpm
-pnpm add @dnuzi/baileys
 ```
 
-### Module Compatibility (Dual ESM & CommonJS)
-
-Works out-of-the-box in both **ESM** (`import`) and **CommonJS** (`require`) without `ERR_REQUIRE_ASYNC_MODULE` errors:
-
-```javascript
-// CommonJS
-const makeWASocket = require('@dnuzi/baileys').default
-const { useMultiFileAuthState, DisconnectReason, CHAT_THEMES } = require('@dnuzi/baileys')
-
-// ESM / TypeScript
-import makeWASocket, { useMultiFileAuthState, DisconnectReason, CHAT_THEMES } from '@dnuzi/baileys'
+```json
+{
+  "dependencies": {
+    "@dnuzi/baileys": "v0.1.1"
+  }
+}
 ```
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
-## ⚡ Quick Start
+## 🚀 Quick Start
 
-A production-ready bot linking via pairing code or terminal QR:
+A complete bot that links by QR or pairing code and answers `!ping`.
 
 ```javascript
 import makeWASocket, {
@@ -140,15 +69,14 @@ import makeWASocket, {
   extractMessageContent
 } from '@dnuzi/baileys'
 
-const PHONE_NUMBER = '' // e.g. '948123456789' for pairing code link
-const PAIR_CODE = ''    // optional custom 8-character pairing code
+const PHONE_NUMBER = '' // e.g. '948123456789' to use a pairing code
+const PAIR_CODE = ''    // optional custom 8-character code
 
-const startBot = async () => {
+const start = async () => {
   const { state, saveCreds } = await useMultiFileAuthState('./session')
 
   const sock = makeWASocket({
     auth: state,
-    performanceMode: 'high', // 'balanced' | 'high' | 'low-memory'
     printQRInTerminal: !PHONE_NUMBER,
     syncFullHistory: false
   })
@@ -160,29 +88,24 @@ const startBot = async () => {
     if (qr && PHONE_NUMBER && !pairingRequested) {
       pairingRequested = true
       try {
-        const code = await sock.requestPairingCode(PHONE_NUMBER, PAIR_CODE || undefined)
-        console.log(`🔗 Pairing Code: ${code}`)
+        console.log('Pairing code:', await sock.requestPairingCode(PHONE_NUMBER, PAIR_CODE || undefined))
       } catch (err) {
-        console.error('Failed to request pairing code:', err.message)
+        console.error('Could not request a pairing code:', err.message)
       }
     }
 
-    if (connection === 'open') {
-      console.log('✅ Connected successfully as:', sock.user?.id)
-    }
+    if (connection === 'open') console.log('Connected as', sock.user?.id)
 
     if (connection === 'close') {
-      const statusCode = lastDisconnect?.error?.output?.statusCode
-      if (statusCode === DisconnectReason.loggedOut) {
-        console.log('❌ Session logged out. Clear ./session and re-scan.')
-        return
+      const code = lastDisconnect?.error?.output?.statusCode
+      if (code === DisconnectReason.loggedOut) {
+        return console.log('Logged out. Delete ./session and run again to link a new device.')
       }
-      if (statusCode === DisconnectReason.connectionReplaced) {
-        console.log('⚠️ Session connected from another device. Reconnection halted.')
-        return
+      if (code === DisconnectReason.connectionReplaced) {
+        return console.log('This session was opened somewhere else. Not reconnecting.')
       }
-      console.log(`🔄 Connection interrupted (${statusCode}). Reconnecting in 2s...`)
-      setTimeout(startBot, 2000)
+      console.log(`Connection closed (${code}), reconnecting...`)
+      setTimeout(start, 1000)
     }
   })
 
@@ -192,489 +115,1085 @@ const startBot = async () => {
       if (m.key.fromMe || !m.message) continue
       const content = extractMessageContent(m.message)
       const text = content?.conversation || content?.extendedTextMessage?.text
-
       if (text === '!ping') {
-        await sock.sendMessage(m.key.remoteJid, { text: '🏓 Pong! Latency: optimal' }, { quoted: m })
+        await sock.sendMessage(m.key.remoteJid, { text: 'pong' }, { quoted: m }).catch(console.error)
       }
     }
   })
 }
 
-startBot()
+start()
 ```
 
-<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
+**How to link**
 
-## 🎨 Chat Theme Settings
+| Method | Steps |
+|---|---|
+| QR code | Leave `PHONE_NUMBER` empty, then scan from *Linked devices → Link a device* |
+| Pairing code | Set `PHONE_NUMBER`, choose *Link with phone number instead*, enter the code |
+| Custom code | Set `PAIR_CODE` to any 8 characters (empty = random) |
 
-> *Feature founded & implemented by **[@DanuZz](https://github.com/dnuzi)** (MovaNest Tm)*
+> Your login is stored in `./session`. Keep it private and out of git.
 
-Set official WhatsApp preset chat themes or custom ARGB solid colors with doodle background toggles across 1-on-1 chats and group conversations:
+### ⚙️ Socket options
 
-```javascript
-import { CHAT_THEMES } from '@dnuzi/baileys'
-
-// 1. Set a preset theme using the built-in socket helper
-await sock.setChatTheme(jid, 'Emerald@Minimal')
-
-// Or via sendMessage content shortcut
-await sock.sendMessage(jid, { chatTheme: 'Royal-Blue@Minimal' })
-```
-
-### Available Official Presets
-
-| Theme ID | Style | Appearance |
-| :-- | :-- | :-- |
-| `Default-Blue@Minimal` | Minimalist | Clean Modern Cyan/Blue |
-| `Default-Blue@Tonal@Minimal` | Minimalist Tonal | Rich Deep Blue |
-| `Emerald@Minimal` | Minimalist | Vibrant Emerald Green |
-| `Emerald@Tonal@Minimal` | Minimalist Tonal | Forest & Emerald Mix |
-| `Pink@Minimal` | Minimalist | Soft Aesthetic Pink |
-| `Red@Minimal` | Minimalist | Crimson Red |
-| `Royal-Blue@Minimal` | Minimalist | Majestic Royal Blue |
-| `Tyrian-Purple@Minimal` | Minimalist | Deep Cyberpunk Purple |
-| `WhatsApp-Green@Minimal` | Minimalist | Classic WhatsApp Signature Green |
-
-### Custom ARGB Background & Doodle
-
-```javascript
-// Set custom background color (ARGB hex format) and toggle wallpaper doodle
-await sock.setChatThemeColor(jid, {
-  backgroundLightArgb: 0xFFFF0000, // Light mode color
-  backgroundDarkArgb: 0xFF880000,  // Dark mode color
-  isDoodleEnabled: false           // Toggle doodle pattern overlay
-})
-
-// Or relay directly via raw protocolMessage:
-await sock.relayMessage(jid, {
-  protocolMessage: {
-    type: 34,
-    chatThemeSetting: {
-      settingTimestampMs: Date.now(),
-      colorSchemeId: 'Tyrian-Purple@Minimal'
-    }
-  }
-}, {
-  additionalAttributes: { type: 'media' }
-})
-```
-
-<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
-
-## 🎯 Device Targeting & Stealth Delivery
-
-Granular control over device routing and fanout behavior. Suppress unwanted client alerts, bypass secondary companion devices, or prevent phantom syncs:
-
-```javascript
-const message = { conversation: 'Encrypted payload' }
-
-// 1. participant — Recipient-Only Delivery
-// Sends strictly to the target's devices, skipping your own linked devices
-// Prevents "waiting for this message" status and phantom self-chats
-await sock.relayMessage(jid, message, { participant: { jid } })
-
-// 2. isSecret — Target Primary Mobile Device Only
-// Delivers exclusively to the recipient's primary smartphone
-// Bypasses all WhatsApp Web, Desktop, and companion tablets
-await sock.relayMessage(jid, message, { isSecret: true })
-
-// 3. protected — Exclude Linked Companion Sessions
-// Delivers to the primary device while omitting secondary web sessions
-await sock.relayMessage(jid, message, { protected: true })
-```
+| Option | Default | What it does |
+|---|---|---|
+| `auth` | – | **Required.** The `state` from an auth helper |
+| `performanceMode` | `'balanced'` | Performance preset: `'balanced'` (safe defaults), `'high'` (aggressive caching & lowest latency), or `'low-memory'` (RAM-constrained environments) |
+| `dedupTTL` | `30000` (ms) | Deduplication window for incoming message stanzas |
+| `dedupMax` | `2000` | Maximum messages tracked in deduplication buffer |
+| `groupMetadataCacheTTL` | `300000` (ms) | In-memory group metadata cache TTL |
+| `browser` | `Browsers.macOS('Chrome')` | Device name in *Linked devices* (also `.ubuntu()`, `.windows()`, `.appropriate()`) |
+| `printQRInTerminal` | `false` | Print each QR in the terminal (`qr` is always emitted on `connection.update`) |
+| `qrTimeout` | `60000`, then `20000` | How long each QR stays valid |
+| `syncFullHistory` | `true` | Set `false` for lighter bots |
+| `markOnlineOnConnect` | `true` | Set `false` to keep notifications on your phone |
+| `connectTimeoutMs` | `20000` | Opening handshake timeout |
+| `keepAliveIntervalMs` | `30000` | Ping interval |
+| `defaultQueryTimeoutMs` | `60000` | Server request timeout |
+| `getMessage` | `undefined` | Return a stored message by key so retries and poll votes can be decrypted |
+| `disableStickyRouting` | `false` | `true` stops sending `ED` in the URL and the `sticky_routing` cookie |
+| `waWebSocketUrl` | `wss://web.whatsapp.com/ws/chat` | Custom endpoint only |
+| `logger` | built-in | Any pino-style logger |
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
 ## ⚡ Performance Optimization & Latency Tuning
 
-Built with a high-throughput internal pipeline designed to eliminate redundant network roundtrips and withstand massive traffic spikes:
+`@dnuzi/baileys` includes an internal performance engine engineered to minimize bot response latency and eliminate redundant network operations without breaking any existing Baileys APIs.
 
-### Performance Presets
+### 🚀 Performance Modes
+
+You can select a performance mode when initializing your socket:
 
 ```javascript
 const sock = makeWASocket({
   auth: state,
-  performanceMode: 'high' // 'balanced' (default) | 'high' | 'low-memory'
+  performanceMode: 'high' // 'balanced' | 'high' | 'low-memory'
 })
 ```
 
-| Mode | Target | Characteristics |
-| :-- | :-- | :-- |
-| `'high'` | High-traffic bots | Maximum caching (15 min group cache, 60s dedup), aggressive request coalescing, expanded crypto cache. |
-| `'balanced'` | General bots | Safe defaults. 5 min group metadata cache, 30s dedup window, fault-isolated event emitter. |
-| `'low-memory'` | Micro VPS (≤512MB) | Compact limits (100 groups, 500 messages, 2 min TTL) with active garbage sweep. |
+| Mode | Target | Description |
+|---|---|---|
+| `'balanced'` *(default)* | General Bots | Safe, backward-compatible defaults. In-memory group metadata caching (5 min), message deduplication (30s window), request coalescing, and safe event isolation. |
+| `'high'` | Ultra-fast Response Bots | Maximum throughput and lowest latency. Extended caching (15 min group cache, 60s dedup), aggressive request coalescing, enlarged signal cache, and zero-overhead lazy logging. |
+| `'low-memory'` | VPS / Embedded (≤512MB RAM) | Compact cache bounds (100 groups, 500 messages, 2 min TTL) with aggressive garbage collection. |
 
-### Architectural Benchmarks
+### 🛠️ Core Optimization Architecture
+
+1. **Fast Message Pipeline & Deduplication**
+   - Incoming message stanzas are checked against a high-speed, bounded circular cache (`MessageDeduplicator`) before expensive cryptographic decryption.
+   - Duplicate message delivery stanzas are acknowledged and dropped instantly (~116,000+ msgs/sec throughput).
+   - If decryption fails (e.g. key missing/resend needed), the entry is automatically forgotten so retries can proceed seamlessly.
+
+2. **Intelligent Request Coalescing**
+   - Prevents duplicate concurrent lookups (e.g. 50 incoming messages requesting group metadata at the same millisecond).
+   - Reuses the in-flight Promise so **50 concurrent requests trigger exactly 1 network query**, reducing server round-trips by up to 98%.
+
+3. **In-Memory Group Metadata & LID Caching**
+   - `sock.groupMetadata(jid)` caches results with automatic invalidation on group changes (subject, description, participants, settings).
+   - Pre-populates the cache during initial sync (`groupFetchAllParticipating`) so your bot answers commands without cold-start delay.
+   - Access the cache directly via `sock.groupMetadataCache`.
+
+4. **Event Emitter Fault Isolation**
+   - Broken or crashing listener functions registered on `sock.ev.on('messages.upsert', ...)` are safely isolated.
+   - One plugin/handler error will **never crash other listeners or break the WhatsApp connection pipeline**.
+
+5. **Optimized Serialization & Sender Keys**
+   - In-memory sender key record caching avoids constant JSON serialization and file/database re-reading during rapid group chat traffic.
+
+6. **Zero-Overhead Lazy Logging**
+   - Uses `logger.isLevelEnabled(level)` and lazy argument evaluation so debug information is never formatted when running in production.
+
+### 📊 Real-World Benchmarks
+
+Run the benchmark suite on your own machine:
 
 ```bash
 npm run benchmark
 ```
 
-```yaml
-Message Deduplicator : 159,000+ msgs/sec throughput
-Request Coalescer    : 50 concurrent lookups -> 1 network request (23.7ms)
-Isolated Dispatch    : 19,000+ events/sec with 100% crash isolation
-LRU-TTL Cache Engine : 157,000+ ops/sec
-```
+Results on standard hardware (Node.js 20+):
+- **Message Deduplicator:** 115,000+ msgs/sec throughput
+- **Request Coalescer:** 50 concurrent callers → 1 network operation (100% deduplicated in 27ms)
+- **Isolated Event Dispatch:** 19,000+ events/sec with 100% fault-isolation
+- **LRU-TTL Cache:** 165,000+ operations/sec
 
-<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
+### 🗄️ Session storage
 
-## 🗄️ Session Storage Matrix
-
-All storage drivers share a uniform `{ state, saveCreds }` signature:
-
-<details open>
-<summary><b>1. Multi-File & Single-File Auth</b></summary>
+All helpers return `{ state, saveCreds }`, so you can swap them freely.
 
 ```javascript
-import { useMultiFileAuthState, useSingleFileAuthState } from '@dnuzi/baileys'
+import {
+  useMultiFileAuthState,
+  useSingleFileAuthState,
+  useSqliteAuthState,
+  useMongoDBAuthState
+} from '@dnuzi/baileys'
 
-// Multi-file (one JSON per Signal key - recommended for local dev)
-const multi = await useMultiFileAuthState('./session')
-
-// Single-file (flushed in optimized batches)
-const single = await useSingleFileAuthState('./session.json')
+const multi  = await useMultiFileAuthState('./session')              // one file per key
+const single = await useSingleFileAuthState('./session.json')        // one file, flushed in batches
+const sqlite = await useSqliteAuthState({ dbPath: './session.db' })  // SQLite (file-based, zero setup)
+const mongo  = await useMongoDBAuthState({ url: 'mongodb://localhost:27017' }) // MongoDB (cloud & Docker)
 ```
 
-</details>
+#### SQLite Auth Storage
 
-<details>
-<summary><b>2. SQLite Auth (Zero Setup or Native Driver)</b></summary>
+Stores session credentials and Signal cryptographic keys in an SQLite database file. Built-in WAL (Write-Ahead Logging) mode ensures safe concurrent transactions with ultra-low memory overhead.
+
+> [!TIP]
+> **Zero extra dependencies required!** Baileys includes a built-in lightweight pure-JS SQLite engine, or you can plug in [`better-sqlite3`](https://www.npmjs.com/package/better-sqlite3) for native C++ performance.
+
+**1. Basic setup (Built-in engine)**
 
 ```javascript
-import { useSqliteAuthState } from '@dnuzi/baileys'
+import makeWASocket, { useSqliteAuthState } from '@dnuzi/baileys'
 
-// Built-in pure-JS engine (zero external dependencies required)
-const { state, saveCreds } = await useSqliteAuthState({ dbPath: './session.db' })
+const { state, saveCreds } = await useSqliteAuthState({
+  dbPath: './session.db'
+})
 
-// Or use with native better-sqlite3 for extreme read/write speeds
+const sock = makeWASocket({
+  auth: state,
+  printQRInTerminal: true
+})
+
+sock.ev.on('creds.update', saveCreds)
+```
+
+**2. Using with `better-sqlite3` (Optional native driver)**
+
+```javascript
 import Database from 'better-sqlite3'
+import makeWASocket, { useSqliteAuthState } from '@dnuzi/baileys'
+
 const db = new Database('./session.db')
-const { state, saveCreds } = await useSqliteAuthState({ database: db })
+
+const { state, saveCreds } = await useSqliteAuthState({
+  database: db
+})
+
+const sock = makeWASocket({
+  auth: state
+})
+
+sock.ev.on('creds.update', saveCreds)
 ```
 
-</details>
+**Options for `useSqliteAuthState`**
 
-<details>
-<summary><b>3. MongoDB & Atlas Auth</b></summary>
+| Option | Type | Description |
+|---|---|---|
+| `dbPath` | `string` | File path to the SQLite database (e.g. `'./session.db'`). Uses the built-in pure-JS database engine |
+| `database` | `object` | An existing database instance (e.g. from `better-sqlite3` or `sqlite3`) |
+
+
+#### MongoDB Auth Storage
+
+Store session credentials and encryption keys directly in MongoDB (local or MongoDB Atlas). Ideal for cloud deployments (Railway, Render, Heroku, AWS, Docker) where local files are ephemeral, or for managing multiple accounts in a single database.
+
+> [!NOTE]
+> When connecting via MongoDB URI (`url` / `uri`), ensure the `mongodb` package is installed in your project:
+> ```bash
+> npm install mongodb
+> ```
+
+**1. Connect via MongoDB URI**
 
 ```javascript
+import makeWASocket, { useMongoDBAuthState } from '@dnuzi/baileys'
+
+const { state, saveCreds } = await useMongoDBAuthState({
+  url: 'mongodb+srv://user:password@cluster.mongodb.net/?retryWrites=true&w=majority',
+  dbName: 'whatsapp_bot',     // optional (default: 'baileys')
+  collectionName: 'sessions', // optional (default: 'auth_state')
+  sessionId: 'bot-1'          // optional: isolate multiple accounts in one collection
+})
+
+const sock = makeWASocket({
+  auth: state,
+  printQRInTerminal: true
+})
+
+sock.ev.on('creds.update', saveCreds)
+```
+
+**2. Use an existing MongoDB collection or client**
+
+If your app already connects to MongoDB, pass the collection directly — no extra driver connection needed:
+
+```javascript
+import { MongoClient } from 'mongodb'
 import { useMongoDBAuthState } from '@dnuzi/baileys'
 
-// Connect directly via connection URI
-const { state, saveCreds } = await useMongoDBAuthState({
-  url: 'mongodb+srv://cluster.mongodb.net/?retryWrites=true&w=majority',
-  dbName: 'baileys_cluster',
-  collectionName: 'sessions',
-  sessionId: 'production-bot-1'
-})
+const client = new MongoClient('mongodb://localhost:27017')
+await client.connect()
+
+const collection = client.db('whatsapp_bot').collection('sessions')
+
+// Pass collection directly (with optional sessionId as 2nd argument)
+const { state, saveCreds } = await useMongoDBAuthState(collection, 'main-session')
 ```
 
-</details>
-
-<details>
-<summary><b>4. Keyv Per-Type Multi-Backend Routing</b></summary>
-
-Route distinct key categories to specialized database backends:
+**3. Use with Mongoose**
 
 ```javascript
-import { useKeyvAuthState } from '@dnuzi/baileys'
+import mongoose from 'mongoose'
+import { useMongoDBAuthState } from '@dnuzi/baileys'
 
-const { state, saveCreds } = await useKeyvAuthState('enterprise-session', {
-  creds: 'postgresql://user:pass@localhost:5432/whatsapp', // Credentials in Postgres
-  'pre-key': 'redis://localhost:6379/1',                   // Pre-keys in fast Redis
-  session: 'redis://localhost:6379/2',                     // Active sessions in Redis
-  default: 'redis://localhost:6379/0'                      // Fallback storage
-})
+await mongoose.connect('mongodb://localhost:27017/whatsapp_bot')
+
+const collection = mongoose.connection.collection('sessions')
+const { state, saveCreds } = await useMongoDBAuthState(collection)
 ```
 
-</details>
+**Options for `useMongoDBAuthState`**
+
+| Option | Type | Description |
+|---|---|---|
+| `url` / `uri` | `string` | MongoDB connection string (e.g. `mongodb://localhost:27017` or Atlas URI) |
+| `collection` | `Collection` | Existing MongoDB collection or Mongoose model |
+| `db` / `database` | `Db` | Existing MongoDB database instance (`client.db(...)`) |
+| `client` | `MongoClient` | Existing `MongoClient` instance |
+| `dbName` | `string` | Database name (default: `'baileys'` or DB from connection string) |
+| `collectionName` | `string` | Collection name (default: `'auth_state'`) |
+| `sessionId` | `string` | Session ID to namespace credentials and keys in a shared collection |
+| `mongoOptions` | `object` | Connection options passed directly to `MongoClient` |
+
+#### Per-Type Routing (Keyv Auth Storage)
+
+Route different authentication key types to separate backends (e.g. `creds` to Postgres, `pre-key` to Redis, `session` to memory):
+
+```javascript
+import makeWASocket, { useKeyvAuthState } from '@dnuzi/baileys'
+
+// Multi-backend per-type routing
+const { state, saveCreds } = await useKeyvAuthState('my-session', {
+  creds: 'postgresql://user:pass@localhost:5432/whatsapp',
+  'pre-key': 'redis://localhost:6379/1',
+  session: 'redis://localhost:6379/2',
+  default: 'redis://localhost:6379/0'
+})
+
+const sock = makeWASocket({ auth: state })
+sock.ev.on('creds.update', saveCreds)
+```
+
+
+### 🔌 Disconnect reasons
+
+`lastDisconnect.error.output.statusCode` maps to `DisconnectReason`:
+
+| Code | Reason | Do this |
+|---|---|---|
+| `401` | `loggedOut` | Delete the session and link again |
+| `440` | `connectionReplaced` | Do **not** reconnect |
+| `515` | `restartRequired` | Normal after pairing, reconnect |
+| `428` / `408` | `connectionClosed` / `connectionLost` / `timedOut` | Network drop, reconnect |
+| `500` | `badSession` | Reconnect |
+
+When the server closes the socket, `lastDisconnect.error.data` includes `wsCode` and `wsReason`.
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
-## 💬 Message Capabilities
+## 💬 Messages
 
-### Text, Mentions & Reactions
+### Text, mentions, reactions, contacts
 
 ```javascript
-// Basic message
-await sock.sendMessage(jid, { text: 'Hello from Baileys!' })
+await sock.sendMessage(jid, { text: 'Hello there!' })
 
-// Mentions & disappearing expiration
 await sock.sendMessage(jid, {
-  text: 'Hey @948123456789!',
+  text: 'Hi @948123456789',
   mentions: ['948123456789@s.whatsapp.net']
 }, { quoted: m, ephemeralExpiration: 86400 })
 
-// Reaction emoji
-await sock.sendMessage(jid, { react: { text: '⚡', key: m.key } })
-```
+await sock.sendMessage(jid, { react: { text: '👍', key: m.key } })
 
-### Media, Albums & Stickers
-
-```javascript
-// Image & video with captions
-await sock.sendMessage(jid, { image: { url: './banner.jpg' }, caption: 'Stunning visual' })
-await sock.sendMessage(jid, { video: { url: './clip.mp4' }, caption: 'High FPS clip' })
-
-// Multi-media Album grouping
 await sock.sendMessage(jid, {
-  album: [
-    { image: { url: './img1.jpg' } },
-    { image: { url: './img2.jpg' } },
-    { video: { url: './clip.mp4' } }
-  ]
-})
-
-// Full Sticker Pack (up to 60 items)
-await sock.sendMessage(jid, {
-  cover: { url: './tray_icon.webp' },
-  stickers: [
-    { data: { url: './sticker1.webp' }, emojis: ['🔥'] },
-    { data: { url: './sticker2.webp' }, emojis: ['🎉'] }
-  ],
-  name: 'DanuZz Official Stickers',
-  publisher: 'DanuZz'
-})
-```
-
-### Advanced Polls & Quizzes
-
-```javascript
-// Fluent Poll Builder
-await sock.poll()
-  .name('Which backend do you prefer?')
-  .options(['PostgreSQL', 'MongoDB', 'Redis', 'SQLite'])
-  .multiSelect(1)
-  .send(jid)
-
-// Channel Quiz Poll with validated answer
-await sock.sendMessage(channelJid, {
-  poll: {
-    name: 'What year did WhatsApp launch?',
-    values: ['2007', '2009', '2011'],
-    pollType: 1,
-    correctAnswer: '2009'
+  contacts: {
+    contacts: [{
+      displayName: 'DanuZz',
+      vcard: 'BEGIN:VCARD\nVERSION:3.0\nFN:DanuZz\nTEL;type=CELL:+948123456789\nEND:VCARD'
+    }]
   }
 })
 ```
 
-### Fake Quoted Previews & Admin Mimic
+### Media
+
+```javascript
+await sock.sendMessage(jid, { image: { url: './photo.jpg' }, caption: 'Nice view' })
+await sock.sendMessage(jid, { video: { url: './clip.mp4' }, caption: 'Clip', gifPlayback: false })
+await sock.sendMessage(jid, { audio: { url: './voice.ogg' }, ptt: true })
+await sock.sendMessage(jid, { document: { url: './file.pdf' }, mimetype: 'application/pdf', fileName: 'file.pdf' })
+await sock.sendMessage(jid, { sticker: { url: './sticker.webp' } })
+```
+
+**Wrappers and albums**
+
+```javascript
+await sock.sendMessage(jid, { image: { url: './photo.jpg' }, viewOnce: true })                       // view once
+await sock.sendMessage(jid, { video: { url: './clip.mp4' }, ptv: true })                             // video note
+await sock.sendMessage(jid, { image: { url: './surprise.jpg' }, caption: 'Peekaboo', spoiler: true }) // spoiler
+
+await sock.sendMessage(jid, {
+  album: [
+    { image: { url: './1.jpg' } },
+    { image: { url: './2.jpg' } },
+    { video: { url: './clip.mp4' } }
+  ]
+})
+```
+
+### Stickers & sticker packs
+
+**Single sticker**
+
+```javascript
+await sock.sendMessage(jid, { sticker: { url: './sticker.webp' } })
+```
+
+#### 📦 Sticker Pack
+
+> [!IMPORTANT]
+> If `sharp` or `@napi-rs/image` is not installed, the `cover` and `stickers` must already be in WebP format.
+
+```javascript
+await sock.sendMessage(jid, {
+  cover: {
+    url: './path/to/image.webp'
+  },
+  stickers: [
+    {
+      data: {
+        url: './path/to/image.webp'
+      }
+    },
+    {
+      data: {
+        url: './path/to/image.webp'
+      }
+    },
+    {
+      data: {
+        url: './path/to/image.webp'
+      }
+    }
+  ],
+  name: '📦 My Sticker Pack',
+  publisher: 'DanuZz',
+  description: 'Optional pack description'
+})
+```
+
+**Sticker pack options**
+
+| Property | Type | Description |
+|---|---|---|
+| `cover` | `{ url: string }` \| `Buffer` | **Required.** The pack tray icon / cover image |
+| `stickers` | `Array<{ data: { url } \| Buffer, emojis?: string[] }>` | **Required.** List of stickers (up to 60 stickers) |
+| `name` | `string` | Name of the sticker pack (e.g. `'📦 My Sticker Pack'`) |
+| `publisher` | `string` | Author / publisher name (e.g. `'DanuZz'`) |
+| `description` | `string` | Optional description of the pack |
+
+
+### Location & events
+
+```javascript
+await sock.sendMessage(jid, {
+  location: { degreesLatitude: -6.2088, degreesLongitude: 106.8456, name: 'Monas' }
+})
+
+await sock.sendMessage(jid, {
+  event: {
+    name: 'Team Sync',
+    description: 'Discuss the Q1 roadmap',
+    startDate: new Date(Date.now() + 3600_000)
+  }
+})
+```
+
+### Polls
+
+```javascript
+// Fluent Poll builder
+await sock.poll()
+  .name('Favorite language?')
+  .options(['JavaScript', 'Python', 'Rust'])
+  .multiSelect(1)
+  .send(jid)
+
+// Quiz polls: newsletters or channels, require correctAnswer
+await sock.sendMessage(newsletterJid, {
+  poll: { name: 'Capital of Japan?', values: ['Tokyo', 'Osaka'], pollType: 1, correctAnswer: 'Tokyo' }
+})
+
+// Add an option to an existing poll
+await sock.sendMessage(jid, {
+  pollAddOption: {
+    pollMessageKey: pollKey,
+    optionName: 'Go'
+  }
+})
+
+// Poll result snapshot
+await sock.sendMessage(jid, {
+  pollResultMessage: {
+    name: 'Favorite language?',
+    pollVotes: [{ optionName: 'JavaScript', optionVoteCount: 12 }, { optionName: 'Python', optionVoteCount: 9 }]
+  }
+})
+```
+
+### Comments
+
+Target newsletter messages or status updates:
+
+```javascript
+await sock.sendMessage(newsletterJid, {
+  comment: 'Great news!',
+  parentMessageKey: targetMessageKey
+})
+```
+
+### Fake Quoted Messages & Mimic
+
+Create realistic fake quoted previews or relay messages as another participant:
 
 ```javascript
 import { createFakeQuoted } from '@dnuzi/baileys'
 
-// Realistic quoted preview injection
-const fakeQuoted = createFakeQuoted('Important notice verified.', {
+// Create a fake quoted message structure
+const fakeQuoted = createFakeQuoted('Hey there, this was quoted!', {
   participant: '1234567890@s.whatsapp.net',
-  pushName: 'Administrator'
+  pushName: 'Alice'
 })
 
-await sock.sendMessage(jid, { text: 'Acknowledged.' }, { quoted: fakeQuoted })
+await sock.sendMessage(jid, { text: 'Reply to quote' }, { quoted: fakeQuoted })
 
-// Mimic participant relay (admin simulation)
-await sock.sendAsMimic(jid, { text: 'Broadcast message' }, '1234567890@s.whatsapp.net', { admin: true })
+// sendAsMimic (admin mode)
+await sock.sendAsMimic(jid, { text: 'Simulated admin announcement' }, '1234567890@s.whatsapp.net', { admin: true })
+```
+
+### Status & Stories
+
+```javascript
+// Send status update with specific audience
+await sock.sendStatus({ text: 'Hello Status!' }, {
+  statusJidList: [contactJid1, contactJid2]
+})
+
+// Send status mention to a user in a chat
+await sock.sendStatusMentions(chatJid, {
+  image: { url: 'https://example.com/story.jpg' },
+  mentions: targetUserJid
+})
+```
+
+### Chat Theme Setting
+
+Set preset chat themes or custom solid background/bubble colors for chats and groups:
+
+```javascript
+import { CHAT_THEMES } from '@dnuzi/baileys'
+
+// Set a preset theme using the helper
+await sock.setChatTheme(jid, 'Default-Blue@Minimal')
+
+// Available preset theme IDs:
+// 'Default-Blue@Minimal'
+// 'Default-Blue@Tonal@Minimal'
+// 'Emerald@Minimal'
+// 'Emerald@Tonal@Minimal'
+// 'Pink@Minimal'
+// 'Red@Minimal'
+// 'Royal-Blue@Minimal'
+// 'Tyrian-Purple@Minimal'
+// 'WhatsApp-Green@Minimal'
+
+// Or set custom solid color background & doodle for groups/chats
+await sock.setChatThemeColor(jid, {
+  backgroundLightArgb: 0xFFFF0000,
+  backgroundDarkArgb: 0xFFFF0000,
+  isDoodleEnabled: false
+})
+
+// Or relay directly via protocolMessage:
+await sock.relayMessage(jid, {
+  protocolMessage: {
+    type: 34,
+    chatThemeSetting: {
+      settingTimestampMs: Date.now(),
+      colorSchemeId: 'Default-Blue@Minimal'
+    }
+  }
+}, {
+  additionalAttributes: {
+    type: 'media'
+  }
+})
+```
+
+### Device Targeting & Stealth Delivery
+
+Control exact device fanout and recipient delivery:
+
+```javascript
+const message = { conversation: 'hey' }
+
+// 1. participant — Send ONLY to the target's devices, skipping your own (recipient-only, no "waiting" on your side):
+await sock.relayMessage(jid, message, { participant: { jid } })
+
+// 2. isSecret — Send ONLY to the target's primary (main) phone device:
+await sock.relayMessage(jid, message, { isSecret: true })
+
+// 3. protected — Send to everything EXCEPT the target's linked (secondary/web) devices:
+await sock.relayMessage(jid, message, { protected: true })
+```
+
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
+
+## 🎛️ Interactive Messages
+
+### Native flow buttons
+
+```javascript
+await sock.sendMessage(jid, {
+  text: 'Choose one:',
+  footer: 'DanuZz',
+  nativeFlow: [
+    { text: '👋🏻 Yes', id: 'yes_1' },
+    { text: '📞 Call', call: '948123456789' },
+    { text: '📋 Copy', copy: 'PROMO123' },
+    { text: '🌐 Source', url: 'https://example.com' },
+    {
+      text: '📋 Select',
+      sections: [{ title: '✨ Section 1', rows: [{ title: '🏷️ Coupon', id: 'coupon_code' }] }]
+    }
+  ]
+})
+```
+
+With a media header, use `caption` instead of `text` (works with image, video, document, location, product):
+
+```javascript
+await sock.sendMessage(jid, {
+  image: { url: './promo.jpg' },
+  title: 'Flash Sale',
+  caption: 'Up to 50% off today only',
+  footer: 'DanuZz',
+  nativeFlow: [
+    { text: 'Shop Now', url: 'https://shop.example.com' },
+    { text: 'Copy Code', copy: 'SALE50' }
+  ]
+})
+```
+
+### Carousel
+
+Card headers can be an image, a video or a product.
+
+```javascript
+await sock.sendMessage(jid, {
+  text: 'Check out our new arrivals:',
+  footer: 'DanuZz',
+  cards: [
+    { image: { url: './item-a.jpg' }, title: 'Item A', caption: 'New in stock', nativeFlow: [{ text: 'View', id: 'view_a' }] },
+    { video: { url: './item-b.mp4' }, title: 'Item B', caption: 'Limited edition', nativeFlow: [{ text: 'View', id: 'view_b' }] },
+    {
+      businessOwnerJid: '1234567890@s.whatsapp.net',
+      product: { title: 'Wireless Mouse', productImage: { url: './mouse.png' } },
+      title: 'Wireless Mouse',
+      caption: '$19.99',
+      nativeFlow: [{ text: 'Buy Now', id: 'buy_mouse' }]
+    }
+  ]
+})
+```
+
+### Widgets (A2UI)
+
+Combine with buttons, or pass `nativeFlow: []` for none.
+
+```javascript
+await sock.sendMessage(jid, {
+  text: 'Widget demo',
+  footer: 'A2UI Showcase',
+  nativeFlow: [{ text: '🌐 Source', url: 'https://example.com' }],
+  widget: {
+    align: 'center',
+    fallback: 'Widget cannot be loaded on this device', // optional
+    items: [
+      { text: 'Welcome to the Widget Demo', variant: 'title' }, // title | body | caption
+      { text: 'This is a longer description.', variant: 'body' },
+
+      { icon: 'info' },
+      { icon: 'warning', style: 'symbol' },
+      { icon: 'favorite', native: true },
+
+      { image: 'https://example.com/banner.jpg', variant: 'header', fit: 'cover', description: 'Promo banner' },
+      { video: 'https://example.com/preview.mp4' },
+      { audio: 'https://example.com/audio.mp3', description: 'Listen to this audio' },
+
+      { divider: 'horizontal' }, // or 'vertical'
+      { button: 'Open Website', url: 'https://example.com', variant: 'primary' },
+
+      { input: 'name', label: 'Enter your name', value: '', variant: 'shortText' }, // or 'longText'
+      { input: 'email', label: 'Email', validationRegexp: '^[^@]+@[^@]+\\.[^@]+$' },
+      { checkbox: 'I agree to the terms & conditions', value: false },
+      { choice: ['Red', 'Green', 'Blue'], label: 'Favorite color', variant: 'mutuallyExclusive', displayStyle: 'chips', filterable: true },
+      { choice: [{ label: 'Option A', value: 'a' }, { label: 'Option B', value: 'b' }], label: 'Multi-select', variant: 'multipleSelection', value: ['a'] },
+      { slider: 100, min: 0, value: 50, label: 'Volume' }, // slider = max value
+      { datetime: true, label: 'Pick a date', enableDate: true, enableTime: false },
+
+      { row: [{ text: 'Left' }, { text: 'Center' }, { text: 'Right' }], justify: 'space-between', align: 'center' },
+      { column: [{ text: 'Row 1' }, { text: 'Row 2' }], justify: 'start', align: 'stretch' },
+      { list: [{ text: '• First item' }, { text: '• Second item' }], direction: 'vertical' }
+    ]
+  }
+})
+```
+
+### Legacy template buttons
+
+Old format. Prefer `nativeFlow`.
+
+```javascript
+await sock.sendMessage(jid, {
+  text: 'Choose one:',
+  footer: 'DanuZz',
+  templateButtons: [
+    { text: 'Reply', id: 'r1' },
+    { text: 'Visit', url: 'https://example.com' },
+    { text: 'Call', call: '+948123456789' }
+  ]
+})
+```
+
+### Simulated replies
+
+Send a reply as if a user tapped a button or list row.
+
+```javascript
+await sock.sendMessage(jid, { buttonReply: { id: 'yes_1', displayText: 'Yes' }, type: 'plain' })
+await sock.sendMessage(jid, { listReply: { id: 'row1', title: 'Row 1', description: 'desc' } })
+await sock.sendMessage(jid, { flowReply: { name: 'single_select', paramsJson: JSON.stringify({ id: 'row1' }) } })
 ```
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
 ## 🤖 AI Rich Messages
 
-Build structured responses with dynamic markdown, syntax highlighting, and interactive previews:
+Build structured rich responses with a chainable builder.
 
 ```javascript
 await sock.aiRich()
-  .setTitle('⚡ DanuZz AI Assistant')
-  .addText('Analyzing system metrics...\nDocumentation: [Click Here](https://dnuz.top)')
-  .addImage('https://example.com/graph.png')
-  .addCode('javascript', `console.log('Baileys v0.1.4 active');`)
+  .setTitle('Ai Rich Message')
+  .addText('[HyperLink](https://example.com)\nCitation [](https://example.com)')
+  .addImage('https://example.com/image.png')
+  .addCode('javascript', `console.log('Hello World')`)
+  .addHtml(['<html>Hello world</html>', 'Tab 1'], ['<html>Hi twin</html>', 'Tab 2'])
   .addTable([
-    ['Metric', 'Score'],
-    ['Throughput', '160k msgs/s'],
-    ['Status', 'Operational']
+    ['Name', 'DanuZz'],
+    ['Bio', 'Im developer'],
+    ['Age', '67']
   ])
-  .addHtml(['<div>Realtime UI View</div>', 'Monitor'])
-  .addSuggest(['Re-check', 'Export PDF'])
+  .addSource([['https://example.com/favicon.ico', 'https://example.com', 'Source']])
+  .addTip('Tip Text')
+  .addSuggest(['Continue', 'Cancel'])
   .send(jid, { quoted: m })
 ```
 
-> **Bypass Download:** AI rich messages automatically send with download bypass enabled, ensuring clients render rich media cards without requiring manual tap-to-download.
+```javascript
+// Animated progress indicator
+await sock.aiRich().addProcess('Loading...').send(jid)
+
+// Shorthand without the builder
+await sock.sendMessage(jid, {
+  aiRich: { title: 'Assistant', text: 'Here is what I found:', table: [['Name', 'Score'], ['Alice', '90']] }
+})
+```
+
+> **Bypass download** is on by default for both `send()` and `sendMessage(jid, { aiRich })`. The message edits itself right after sending so the client renders it without downloading first. Pass `bypassDownload: false` to turn it off. If the edit fails, the thrown error has `error.relayedKey` set to the key of the message that was already sent.
+
+<details>
+<summary><b>Builder method reference</b></summary>
+
+| Method | Purpose |
+|---|---|
+| `setTitle(title)` | Disclaimer label shown on the message |
+| `setFooter(footer)` | Trailing metadata text block |
+| `setContextInfo(obj)` | Merge extra fields into `contextInfo` |
+| `addText(text, opts?)` | Markdown text. Extracts `[text](url)` links, `[](url)` citations, `[text\|w\|h](<url>)` LaTeX |
+| `addCode(language, code)` | Syntax-highlighted code block |
+| `addTable(rows, opts?)` | `[[header...], [row...], ...]` array of strings |
+| `addImage(image)` | `string \| Buffer \| array`, shown as a grid |
+| `addVideo(video)` | `string \| Buffer \| { url, mimeType?, duration? } \| array` |
+| `addSource(sources)` | `[icon, url, text][]` source cards |
+| `addProduct(data)` | Product card, or an array for a carousel |
+| `addPost(data)` | Social-post card, or an array for a carousel |
+| `addReels(data)` | Reel card, or an array |
+| `addTip(text)` | Small tip line |
+| `addSuggest(suggestion, opts?)` | Follow-up suggestion pill |
+| `addProcess(title)` | In-progress status indicator |
+| `addHtml(...)` | One inline HTML block, or `[html, title]` tab pairs |
+| `build(opts?)` | Build the raw content without sending |
+| `buildEdit(jid, key, message)` | Build the edit payload used by bypass download |
+| `send(jid, opts?)` | Send it. `opts.bypassDownload` (default `true`) sends the follow-up edit, other options go to `sendMessage` |
+
+</details>
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
-## 🎛️ Interactive Messages & A2UI
-
-<details open>
-<summary><b>1. Native Flow Buttons</b></summary>
+## 🛍️ Commerce & Payments
 
 ```javascript
+// Product message
 await sock.sendMessage(jid, {
-  text: 'Select your preferred action:',
-  footer: 'Powered by @dnuzi/baileys',
-  nativeFlow: [
-    { text: '👋 Join Community', id: 'join_btn' },
-    { text: '📞 Support Call', call: '+948123456789' },
-    { text: '📋 Copy Access Token', copy: 'TOKEN_XYZ987' },
-    { text: '🌐 Open Portal', url: 'https://dnuz.top' }
-  ]
-})
-```
-
-</details>
-
-<details>
-<summary><b>2. Interactive Carousels</b></summary>
-
-```javascript
-await sock.sendMessage(jid, {
-  text: 'Explore our latest releases:',
-  cards: [
-    {
-      image: { url: './card1.jpg' },
-      title: 'Theme Engine',
-      caption: '9 Custom Presets',
-      nativeFlow: [{ text: 'Explore', id: 'theme_view' }]
-    },
-    {
-      image: { url: './card2.jpg' },
-      title: 'Stealth Targeting',
-      caption: 'Device-level routing',
-      nativeFlow: [{ text: 'Read Docs', id: 'stealth_view' }]
-    }
-  ]
-})
-```
-
-</details>
-
-<details>
-<summary><b>3. A2UI Interactive Widgets</b></summary>
-
-```javascript
-await sock.sendMessage(jid, {
-  text: 'System Settings Panel',
-  widget: {
-    align: 'center',
-    items: [
-      { text: 'Server Configuration', variant: 'title' },
-      { divider: 'horizontal' },
-      { input: 'name', label: 'Bot Display Name', value: 'NexusBot', variant: 'shortText' },
-      { choice: ['High', 'Balanced', 'Eco'], label: 'Performance Profile', displayStyle: 'chips' },
-      { checkbox: 'Enable Stealth Delivery', value: true },
-      { slider: 100, min: 0, value: 80, label: 'Cache Capacity (%)' },
-      { button: 'Save Configuration', url: 'https://dnuz.top', variant: 'primary' }
-    ]
+  businessOwnerJid: '1234567890@s.whatsapp.net',
+  image: { url: './mouse.png' },
+  product: {
+    title: 'Wireless Mouse',
+    description: 'Ergonomic, 2.4GHz',
+    currencyCode: 'USD',
+    priceAmount1000: 19990, // $19.99
+    retailerId: 'sku-001'
   }
 })
+
+// Payments
+await sock.sendMessage(jid, { requestPaymentFrom: recipientJid, text: 'Payment for order #123' })
+await sock.sendMessage(jid, { paymentInviteServiceType: 1 })
+await sock.sendMessage(jid, { orderText: 'Your order summary', thumbnail: fs.readFileSync('./order-thumb.jpg') })
+await sock.sendMessage(jid, { document: { url: './invoice.pdf' }, mimetype: 'application/pdf', invoiceNote: 'Invoice #1024' })
 ```
 
-</details>
+### Extras
+
+```javascript
+// Sponsored ad card on any message
+await sock.sendMessage(jid, {
+  text: 'Check this deal!',
+  externalAdReply: {
+    title: 'Big Sale',
+    body: '50% off',
+    thumbnail: fs.readFileSync('./thumb.jpg'),
+    mediaType: 1,
+    url: 'https://example.com'
+  }
+})
+
+// Phone number requests
+await sock.sendMessage(jid, { requestPhoneNumber: true })
+await sock.sendMessage(jid, { sharePhoneNumber: true })
+
+// Group invite card
+await sock.sendMessage(jid, {
+  groupInvite: { jid: groupJid, inviteCode: code, inviteExpiration: Date.now() + 3600_000, subject: 'My Group', text: 'Join us!' }
+})
+
+// Disable forwarding
+await sock.sendMessage(jid, { limitSharing: true })
+```
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
-## 🔍 Number Status & Privacy Controls
+## 🔍 Check Number Status
 
-Inspect registration status, bans, and appeal capabilities before sending:
+Check whether a phone number is registered on WhatsApp, if it is banned, requires the official WhatsApp client, or get ban appeal status:
 
 ```javascript
 import { checkStatusWA } from '@dnuzi/baileys'
 
-// Standalone check (no active WhatsApp socket required)
-const status = await checkStatusWA('+948123456789')
-console.log(status)
+// Standalone check (no socket connection required)
+const result = await checkStatusWA('+1234567890')
+console.log(result)
 // {
-//   number: '+948123456789',
-//   status: 'registered',
-//   isBanned: false,
-//   isNeedOfficialWa: false
+//   number: '+1234567890',
+//   status: 'banned',
+//   isBanned: true,
+//   isNeedOfficialWa: false,
+//   banInfo: {
+//     banType: 'PERMANENT',
+//     violationType: 'SPAM',
+//     canAppeal: true,
+//     appealToken: '...'
+//   }
 // }
 
-// Privacy management
-await sock.updateLastSeenPrivacy('all')       // 'all' | 'contacts' | 'contact_blacklist' | 'none'
-await sock.updateOnlinePrivacy('match_last_seen')
-await sock.updateReadReceiptsPrivacy('all')
-
-// Spam report and purge
-await sock.reportSpam(spammerJid, { reason: 'spam', block: true, deleteChat: true })
+// Or call directly from the socket instance
+const info = await sock.checkStatusWA('+1234567890')
 ```
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
-## 📢 Newsletters & Channels
+## 🔒 Privacy Controls & Spam Reporting
 
-Complete management suite for WhatsApp Channels:
+Comprehensive privacy settings management and native spam reporting:
 
 ```javascript
-// Create channel
-const channel = await sock.newsletterCreate('DanuZz Announcements', 'Official updates channel')
+// Privacy settings
+await sock.updateLastSeenPrivacy('all') // 'all' | 'contacts' | 'contact_blacklist' | 'none'
+await sock.updateOnlinePrivacy('all') // 'all' | 'match_last_seen'
+await sock.updateProfilePicturePrivacy('all')
+await sock.updateStatusPrivacy('all')
+await sock.updateReadReceiptsPrivacy('all') // 'all' | 'none'
+await sock.updateGroupsAddPrivacy('all') // 'all' | 'contacts' | 'contact_blacklist'
+await sock.updateDefaultDisappearingMode(86400) // 24h (or 604800 for 7d, 7776000 for 90d, 0 for off)
 
-// Modify details & permissions
-await sock.newsletterUpdateName(channel.id, 'DanuZz Tech Hub')
-await sock.newsletterUpdateReactions(channel.id, 'ALL') // 'ALL' | 'BASIC' | 'NONE'
-
-// Broadcast stories & statuses to channel subscribers
-await sock.newsletterSendStatus(channel.id, { text: '⚡ New update released!' })
-
-// Global directory search
-const results = await sock.newsletterDirectorySearch('tech', { limit: 10 })
+// Spam reporting with optional block & delete
+await sock.reportSpam(spammerJid, {
+  reason: 'spam', // 'spam' | 'inappropriate' | 'offensive'
+  block: true,
+  deleteChat: true
+})
 ```
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
-## 📞 Voice & Video Calls
+## 📢 Newsletter / Channels
 
-Full duplex VoIP support with media playback, playlists, and multi-call dialing:
+Full CRUD, admin management, status publishing, discovery, and reactions:
+
+```javascript
+// Create a channel
+const channel = await sock.newsletterCreate('My Channel', 'Official Channel description')
+
+// Channel metadata & settings
+const meta = await sock.newsletterMetadata('jid', channel.id)
+await sock.newsletterUpdateName(channel.id, 'New Channel Name')
+await sock.newsletterUpdateDescription(channel.id, 'Updated description')
+await sock.newsletterUpdateReactions(channel.id, 'ALL') // 'ALL' | 'BASIC' | 'NONE'
+
+// Admin invites & roles
+await sock.newsletterCreateAdminInvite(channel.id, userJid)
+await sock.newsletterAdminPromote(channel.id, userJid)
+await sock.newsletterDemote(channel.id, userJid)
+
+// Reactions & poll votes
+await sock.newsletterReactMessage(channel.id, serverId, '🔥')
+await sock.newsletterBulkReactions(channel.id, serverId, ['❤️', '🔥', '👏'], 10)
+await sock.newsletterSendPollVote(channel.id, serverId, 'Option A')
+
+// Publish channel status & stories
+await sock.newsletterSendStatus(channel.id, { text: 'Channel announcement!' })
+
+// Directory search & discovery
+const list = await sock.newsletterDirectoryList({ limit: 20 })
+const search = await sock.newsletterDirectorySearch('tech', { limit: 10 })
+```
+
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
+
+## 🏗️ Fluent Message Builders
+
+Build complex WhatsApp message payloads cleanly with fluent builders:
+
+```javascript
+import { Button, Interactive, Carousel, Album, Poll, Event, A2UI } from '@dnuzi/baileys'
+
+// Button builder
+new Button(sock)
+  .setBody('Choose an option')
+  .reply('Option 1', 'opt_1')
+  .url('Visit Website', 'https://example.com')
+  .call('Call Us', '+1234567890')
+  .send(jid)
+
+// Album builder (multi-media grouping)
+await sock.album()
+  .image('https://example.com/img1.jpg', 'Photo 1')
+  .image('https://example.com/img2.jpg', 'Photo 2')
+  .video('https://example.com/video.mp4', 'Clip')
+  .send(jid)
+
+// Event builder
+await sock.event()
+  .setName('Community Meetup')
+  .setDescription('Annual developer meetup')
+  .setStartTime(new Date(Date.now() + 86400000))
+  .setLocation({ name: 'Tech Hub', degreesLatitude: 40.7128, degreesLongitude: -74.0060 })
+  .send(jid)
+```
+
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
+
+## 📞 Calls
+
+Calls need `ffmpeg` and `ffprobe` in `PATH`. Create **one `Voip` per socket** after it opens. After a reconnect you get a new socket, so create a new `Voip`.
+
+### Start a call
 
 ```javascript
 import Voip from '@dnuzi/baileys/voip'
 
 const voip = new Voip(sock, {
-  tmpDir: './tmp',
-  maxConcurrentCalls: 3
+  ffprobePath: 'ffprobe',
+  voipLogLevel: 'warn',   // trace | debug | info | warn | error
+  tmpDir: './tmp',        // temp folder for downloads
+  maxConcurrentCalls: 1
 })
 
-// Outbound audio call with song playback
-const call = await voip.call('948123456789', './audio.mp3')
+const call = await voip.call('948123456789', './song.mp3')
+await call.hangup() // or call.end()
 
-// Video call with 720p resolution
-await voip.call('948123456789', './video.mp4', '720p')
-
-// Multi-dial (dial several recipients at once)
-const results = await voip.callMany(['948111111111', '948222222222'], './announcement.mp3')
-
-// In-call actions
-await call.mute(true)
-await call.react('🔥')
-await call.hangup()
+await voip.call('948123456789') // ring only, no media
 ```
+
+### Media, video & playlists
+
+```javascript
+await voip.call(jid, './song.mp3')                    // local file
+await voip.call(jid, 'https://example.com/song.mp3')  // URL, downloaded first
+await voip.call(jid, { audio: './voice.ogg' })
+await voip.call(jid, './clip.mp4', '720p')            // video call
+
+await voip.call(
+  jid,
+  ['./intro.mp3', './clip.mp4', 'https://example.com/outro.mp3'],
+  '480p',
+  {
+    loop: false,          // repeat the playlist
+    autoEndCall: true,    // hang up when the playlist ends
+    autoDowngrade: true   // drop to audio when the peer turns every camera off
+  }
+)
+```
+
+| Item | Supported |
+|---|---|
+| Audio formats | `mp3` `ogg` `opus` `wav` `m4a` `aac` `flac` `weba` |
+| Video formats | `mp4` `mov` `webm` `mkv` `avi` `m4v` `3gp` |
+| Download limits | Audio 20 MB, video 50 MB |
+| Resolution | `'240p'` `'360p'` `'480p'` `'720p'` `'1080p'` or `{ width, height, frameRate }` (default 480p, portrait is rotated automatically) |
+| `jid` | A number or a JID, non-digits are stripped |
+
+### In-call controls
+
+```javascript
+await call.silent(true)       // silence audio (false = resume, no arg = toggle)
+console.log(call.isSilenced)
+
+call.mute(true)               // mic only
+call.raiseHand(true)
+call.react('👍')              // returns false if not connected yet
+await call.shareScreen(true)  // needs video, 1:1 only
+await call.shareScreen(false)
+
+const result = await call.upgradeToVideo()
+// 'accepted' | 'rejected' | 'rejected_by_timeout' | 'error' | 'timeout' | 'cancelled'
+```
+
+> `shareScreen` only tells the peer a screen is being shared. The picture is whatever you feed to `voip.coordinator.feedLiveVideo()`.
+
+### Call events
+
+```javascript
+call.on('ringing', () => {})
+call.on('connected', () => {})
+call.on('ended', reason => {})          // 'connection_closed' if the socket drops
+call.on('error', err => {})
+
+call.on('item', ({ index, kind, source }) => {})
+call.on('playlist_looped', () => {})
+call.on('playlist_ended', () => {})
+call.on('downgraded', () => {})         // video dropped to audio
+call.on('silent', state => {})
+
+call.on('peer_mute', muted => {})
+call.on('hand_raise', ({ jid, raised }) => {})
+call.on('reaction', reaction => {})
+call.on('screen_share', share => {})
+call.on('peer_video', change => {})
+call.on('inbound_audio', pcm => {})     // Float32Array, 16 kHz mono, 60 ms
+call.on('inbound_video', frame => {})   // decoded H.264 frame
+call.on('audio_finished', () => {})     // current audio item reached its end
+```
+
+### Incoming calls
+
+```javascript
+await voip.listen() // register call handlers, safe to call twice
+
+voip.on('call_incoming', async call => {
+  console.log('incoming from', call.peerJid, call.callId)
+  await voip.acceptCall(call.callId)
+})
+
+voip.on('call_inbound_audio', ({ call, pcm }) => {})
+voip.on('call_ended', call => console.log('ended', call.callId))
+
+await voip.rejectCall(callId)
+await voip.hangup(callId)
+```
+
+Available `voip` events: `call_incoming`, `call_state`, `call_ended`, `call_peer_mute`, `call_inbound_audio`, `call_inbound_video`, `call_hand_raise`, `call_reaction`, `call_screen_share`, `call_peer_video_state`, `call_outbound_audio_finished`, `call_error`.
+
+`voip.coordinator` is the raw engine (`feedLiveAudio`, `feedLiveVideo`, `setExternalAudioMode`, ...).
+
+### Multi-call
+
+```javascript
+const voip = new Voip(sock, { maxConcurrentCalls: 3 })
+
+const a = await voip.call('948111111111', './song.mp3')
+const b = await voip.call('948222222222', './song.mp3')
+
+// Many numbers at once
+const results = await voip.callMany(
+  ['948111111111', '948222222222', '948333333333'],
+  './song.mp3'
+)
+
+for (const { jid, call, error } of results) {
+  if (error) { console.log(jid, 'failed:', error.message); continue }
+  call.on('ended', reason => console.log(jid, 'ended:', reason))
+  call.on('error', err => console.error(jid, err))
+}
+
+voip.calls                  // active calls
+voip.calls[0].callId
+voip.calls[0].target        // dialed number
+await voip.hangup(callId)   // end one call
+await voip.end()            // end all calls
+await voip.end(true)        // only release the slots
+```
+
+- `maxConcurrentCalls` defaults to `1`. Each call gets its own relay, codec and audio.
+- Incoming calls count toward the limit.
+- Going over the limit throws `Maximum concurrent calls reached`. In `callMany()` it is returned as `error` for that number and the rest still go through.
+- `callMany()` accepts the same media and options as `call()` and dials duplicate numbers once.
+- A safety timeout emits `error` if a call never ends (starts at 105 s).
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
-## 🤝 Author & Connect
+## 🙏 Credits
+
+This library is built on the original **[Baileys](https://github.com/WhiskeySockets/Baileys)** by **[@WhiskeySockets](https://github.com/WhiskeySockets)**.
+
+Thanks to the Baileys maintainers and contributors:
+[purpshell](https://github.com/purpshell) · [jlucaso1](https://github.com/jlucaso1) · [adiwajshing](https://github.com/adiwajshing)
+
+Protocol Buffer definitions come from [`wa-proto`](https://github.com/wppconnect-team/wa-proto) by [WPP Connect](https://github.com/wppconnect-team).
+
+Additional code and modifications by [DanuZz](https://danuzz.movanest.xyz).
+
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
+
+## 📄 License
+
+MIT © [DanuZz](https://danuzz.movanest.xyz). See [LICENSE](https://opensource.org/licenses/MIT).
+
+## 📞 Contact
+
+[MovaNest](https://www.movanest.xyz) · [@DanuZz](https://danuzz.movanest.xyz)
 
 <div align="center">
 
-<img src="https://img.shields.io/badge/Developed_By-DanuZz-00F7FF?style=for-the-badge&logo=github&logoColor=black"/>
-<img src="https://img.shields.io/badge/Organization-MovaNest_Tm-A78BFA?style=for-the-badge&logo=vercel&logoColor=black"/>
-<img src="https://img.shields.io/badge/Country-Sri_Lanka-FF4D9D?style=for-the-badge&labelColor=0d1117"/>
+<img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/banner.svg" alt="" width="60%" />
 
-<br/><br/>
-
-<a href="https://github.com/dnuzi"><img src="https://img.shields.io/badge/GitHub-dnuzi-ffffff?style=for-the-badge&logo=github&logoColor=black" alt="GitHub"/></a>
-<a href="https://dnuz.top"><img src="https://img.shields.io/badge/Portfolio-dnuz.top-A78BFA?style=for-the-badge&logo=googlechrome&logoColor=black" alt="Portfolio"/></a>
-<a href="https://www.movanest.xyz/"><img src="https://img.shields.io/badge/MovaNest-movanest.xyz-00F7FF?style=for-the-badge&logo=vercel&logoColor=black" alt="MovaNest"/></a>
-<a href="mailto:danuz.dev@gmail.com"><img src="https://img.shields.io/badge/Gmail-danuz.dev@gmail.com-FF4D9D?style=for-the-badge&logo=gmail&logoColor=black" alt="Email"/></a>
-
-<br/><br/>
-
-### 🙏 Credits
-
-Built upon the core foundation of **[Baileys](https://github.com/WhiskeySockets/Baileys)** by **[@WhiskeySockets](https://github.com/WhiskeySockets)**.  
-Protocol Buffer definitions from [`wa-proto`](https://github.com/wppconnect-team/wa-proto) by [WPP Connect](https://github.com/wppconnect-team).  
-Continuous enhancements, chat theme architecture, stealth targeting, and performance tuning by **[DanuZz](https://dnuz.top)** (MovaNest).
-
-<br/>
-
-<sub>Released under the [MIT License](https://opensource.org/licenses/MIT). Built with ❤️ for the global WhatsApp developer ecosystem.</sub>
+<sub>Built with ❤️ for the WhatsApp dev community.</sub>
 
 </div>
