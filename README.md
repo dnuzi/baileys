@@ -10,7 +10,7 @@
 **A fast, lightweight WhatsApp Web API for Node.js.**
 
 [![npm](https://img.shields.io/npm/v/@dnuzi/baileys?style=flat-square&color=black&label=npm)](https://npmjs.com/package/@dnuzi/baileys)
-[![version](https://img.shields.io/badge/version-v0.1.3-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
+[![version](https://img.shields.io/badge/version-v0.1.4-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
 [![downloads](https://img.shields.io/npm/dm/@dnuzi/baileys?style=flat-square&color=black)](https://npmjs.com/package/@dnuzi/baileys)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-black?style=flat-square&logo=node.js)](https://nodejs.org)
 [![license](https://img.shields.io/badge/license-MIT-black?style=flat-square)](https://opensource.org/licenses/MIT)
@@ -590,6 +590,67 @@ await sock.sendStatusMentions(chatJid, {
   image: { url: 'https://example.com/story.jpg' },
   mentions: targetUserJid
 })
+```
+
+### Chat Theme Setting
+
+Set preset chat themes or custom solid background/bubble colors for chats and groups:
+
+```javascript
+import { CHAT_THEMES } from '@dnuzi/baileys'
+
+// Set a preset theme using the helper
+await sock.setChatTheme(jid, 'Default-Blue@Minimal')
+
+// Available preset theme IDs:
+// 'Default-Blue@Minimal'
+// 'Default-Blue@Tonal@Minimal'
+// 'Emerald@Minimal'
+// 'Emerald@Tonal@Minimal'
+// 'Pink@Minimal'
+// 'Red@Minimal'
+// 'Royal-Blue@Minimal'
+// 'Tyrian-Purple@Minimal'
+// 'WhatsApp-Green@Minimal'
+
+// Or set custom solid color background & doodle for groups/chats
+await sock.setChatThemeColor(jid, {
+  backgroundLightArgb: 0xFFFF0000,
+  backgroundDarkArgb: 0xFFFF0000,
+  isDoodleEnabled: false
+})
+
+// Or relay directly via protocolMessage:
+await sock.relayMessage(jid, {
+  protocolMessage: {
+    type: 34,
+    chatThemeSetting: {
+      settingTimestampMs: Date.now(),
+      colorSchemeId: 'Default-Blue@Minimal'
+    }
+  }
+}, {
+  additionalAttributes: {
+    type: 'media'
+  }
+})
+```
+
+### Device Targeting & Stealth Delivery
+
+Control exact device fanout and recipient delivery:
+
+```javascript
+const message = { conversation: 'hey' }
+
+// 1. participant — Send ONLY to the target's devices, skipping your own (recipient-only, no "waiting" on your side):
+await sock.relayMessage(jid, message, { participant: { jid } })
+
+// 2. isSecret — Send ONLY to the target's primary (main) phone device:
+await sock.relayMessage(jid, message, { isSecret: true })
+
+// 3. protected — Send to everything EXCEPT the target's linked (secondary/web) devices:
+await sock.relayMessage(jid, message, { protected: true })
 ```
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>

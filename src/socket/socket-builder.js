@@ -71,6 +71,11 @@ export const makeMessageBuilderSocket = (config) => {
             }, options)
         }
 
+        // Chat theme shortcut
+        if (content.chatTheme) {
+            return result.setChatTheme(jid, content.chatTheme, options)
+        }
+
         // cards shorthand → carouselMessage
         if (content.cards && !content.carouselMessage) {
             return result.sendMessage(jid, {

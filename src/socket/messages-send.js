@@ -463,10 +463,12 @@ export const makeMessagesSocket = (config) => {
         }
         return { nodes, shouldIncludeDeviceIdentity };
     };
-    const relayMessage = async (jid, message, { messageId: msgId, participant, additionalAttributes, additionalNodes, useUserDevicesCache, useCachedGroupMetadata, addBizAttributes, statusJidList }) => {
+    const relayMessage = async (jid, message, { messageId: msgId, participant, participants: retryParticipants, isSecret, protected: protectedSend, me: meOnly, additionalAttributes, additionalNodes, useUserDevicesCache, useCachedGroupMetadata, addBizAttributes, statusJidList }) => {
         const meId = assertMeId(authState.creds);
         const meLid = authState.creds.me?.lid;
-        const isRetryResend = Boolean(participant?.jid);
+        const isRetryResend = Boolean((retryParticipants?.jid && retryParticipants?.count != null) || (participant?.jid && participant?.count != null));
+        const retryTarget = retryParticipants || (participant?.count != null ? participant : null);
+        const isRecipientOnly = Boolean(participant?.jid && participant?.count == null);
         let shouldIncludeDeviceIdentity = isRetryResend;
         const statusJid = 'status@broadcast';
         const { user, server } = jidDecode(jid);
@@ -492,20 +494,26 @@ export const makeMessagesSocket = (config) => {
             messageContextInfo: message.messageContextInfo
         };
         const extraAttrs = {};
-        if (participant) {
+        if (isRetryResend) {
             if (!isGroup && !isStatus) {
                 additionalAttributes = { ...additionalAttributes, device_fanout: 'false' };
             }
-            const { user, device } = jidDecode(participant.jid);
+            const { user, device } = jidDecode(retryTarget.jid);
             devices.push({
                 user,
                 device,
-                jid: participant.jid
+                jid: retryTarget.jid
             });
+        }
+        if ((isRecipientOnly || isSecret || protectedSend || meOnly) && !isGroup && !isStatus) {
+            additionalAttributes = { ...additionalAttributes, device_fanout: 'false' };
         }
         await authState.keys.transaction(async () => {
             const innerMessage = normalizeMessageContent(message);
-            const mediaType = getMediaType(innerMessage);
+            const originalMediaType = additionalAttributes?.['mediatype'];
+            // code founded by - @DanuZz
+            const isChatTheme = message.protocolMessage?.type === proto.Message.ProtocolMessage.Type.CHAT_THEME_SETTING || innerMessage?.protocolMessage?.type === proto.Message.ProtocolMessage.Type.CHAT_THEME_SETTING;
+            const mediaType = originalMediaType || (isChatTheme ? 'chat_theme' : getMediaType(innerMessage || message));
             if (mediaType) {
                 extraAttrs['mediatype'] = mediaType;
             }
@@ -759,6 +767,12 @@ export const makeMessagesSocket = (config) => {
                     }
 
                     const isMe = user === mePnUser || user === meLidUser;
+                    const hasDevice = jid.includes(':');
+                    if (isRecipientOnly && isMe) continue;
+                    if (isSecret && !(!isMe && !hasDevice)) continue;
+                    if (protectedSend && !isMe && hasDevice) continue;
+                    if (meOnly && !isMe) continue;
+
                     if (isMe) {
                         meRecipients.push(jid);
                     }
@@ -781,8 +795,8 @@ export const makeMessagesSocket = (config) => {
                 shouldIncludeDeviceIdentity = shouldIncludeDeviceIdentity || s1 || s2;
             }
             if (isRetryResend) {
-                const isParticipantLid = isLidUser(participant.jid);
-                const isMe = areJidsSameUser(participant.jid, isParticipantLid ? meLid : meId);
+                const isParticipantLid = isLidUser(retryTarget.jid);
+                const isMe = areJidsSameUser(retryTarget.jid, isParticipantLid ? meLid : meId);
                 let messageToSend = message;
                 if (isGroupOrStatus) {
                     let groupSenderIdentity;
@@ -821,14 +835,14 @@ export const makeMessagesSocket = (config) => {
                     : encodeWAMessage(messageToSend);
                 const { type, ciphertext: encryptedContent } = await signalRepository.encryptMessage({
                     data: encodedMessageToSend,
-                    jid: participant.jid
+                    jid: retryTarget.jid
                 });
                 binaryNodeContent.push({
                     tag: 'enc',
                     attrs: {
                         v: '2',
                         type,
-                        count: participant.count.toString()
+                        count: retryTarget.count.toString()
                     },
                     content: encryptedContent
                 });
@@ -859,17 +873,17 @@ export const makeMessagesSocket = (config) => {
                 content: binaryNodeContent
             };
 
-            if (participant) {
+            if (isRetryResend) {
                 if (isJidGroup(destinationJid)) {
                     stanza.attrs.to = destinationJid;
-                    stanza.attrs.participant = participant.jid;
+                    stanza.attrs.participant = retryTarget.jid;
                 }
-                else if (areJidsSameUser(participant.jid, meId)) {
-                    stanza.attrs.to = participant.jid;
+                else if (areJidsSameUser(retryTarget.jid, meId)) {
+                    stanza.attrs.to = retryTarget.jid;
                     stanza.attrs.recipient = destinationJid;
                 }
                 else {
-                    stanza.attrs.to = participant.jid;
+                    stanza.attrs.to = retryTarget.jid;
                 }
             }
             else {
@@ -1453,7 +1467,60 @@ export const makeMessagesSocket = (config) => {
     };
 
     fullSock.aiRich = () => new AIRichBuilder(fullSock);
+    fullSock.setChatTheme = async (jid, theme, options = {}) => {
+        const themeSetting = typeof theme === 'string'
+            ? { colorSchemeId: theme }
+            : (theme?.colorSchemeId || theme?.solidColor ? theme : { colorSchemeId: theme?.theme || theme?.id || 'Default-Blue@Minimal' });
+        return fullSock.relayMessage(jid, {
+            protocolMessage: {
+                type: proto.Message.ProtocolMessage.Type.CHAT_THEME_SETTING || 34,
+                chatThemeSetting: {
+                    settingTimestampMs: Date.now(),
+                    ...themeSetting
+                }
+            }
+        }, {
+            ...options,
+            additionalAttributes: {
+                type: 'media',
+                ...(options?.additionalAttributes || {})
+            }
+        });
+    };
+    fullSock.setChatThemeColor = async (jid, colorOptions = {}, options = {}) => {
+        return fullSock.relayMessage(jid, {
+            protocolMessage: {
+                type: proto.Message.ProtocolMessage.Type.CHAT_THEME_SETTING || 34,
+                chatThemeSetting: {
+                    settingTimestampMs: Date.now(),
+                    solidColor: {
+                        backgroundLightArgb: colorOptions.backgroundLightArgb ?? 0xFFFF0000,
+                        backgroundDarkArgb: colorOptions.backgroundDarkArgb ?? 0xFFFF0000,
+                        isDoodleEnabled: colorOptions.isDoodleEnabled ?? false
+                    }
+                }
+            }
+        }, {
+            ...options,
+            additionalAttributes: {
+                type: 'media',
+                ...(options?.additionalAttributes || {})
+            }
+        });
+    };
     return fullSock;
 };
+
+export const CHAT_THEMES = [
+    'Default-Blue@Minimal',
+    'Default-Blue@Tonal@Minimal',
+    'Emerald@Minimal',
+    'Emerald@Tonal@Minimal',
+    'Pink@Minimal',
+    'Red@Minimal',
+    'Royal-Blue@Minimal',
+    'Tyrian-Purple@Minimal',
+    'WhatsApp-Green@Minimal'
+];
 
 export { AssociationType, BIZ_BOT_SUPPORT_PAYLOAD, isJidBot, isJidMetaAI, PSA_WID, shouldSendNewTcToken, resolveIssuanceJid, resolveTcTokenJid, isTcTokenExpired, buildMergedTcTokenIndexWrite, assertMeId, delay, isHostedLidUser, isHostedPnUser, isLidUser, isPnUser, generateParticipantHashV2, hasValidAlbumMedia, encodeNewsletterMessage, DEF_MEDIA_HOST, makeMutex }
