@@ -16,6 +16,7 @@ import { DEFAULT_CONNECTION_CONFIG } from './defaults.js'
 import { makeCommunitiesSocket } from './socket/business-communities.js'
 import { makeMessageBuilderSocket } from './socket/socket-builder.js'
 import { applyPerformanceMode } from './foundation/performance.js'
+import { sealRuntimeTag } from './foundation/socket-utils.js'
 
 const rainbow = (text) => {
 	const colors = [
@@ -32,20 +33,24 @@ const rainbow = (text) => {
 		.join('')
 }
 
+const _bTitle = 'DanuZz Baileyz'
+const _bDev = '@DanuZz'
+sealRuntimeTag(_bTitle, _bDev)
+
 console.log(chalk.magentaBright.bold('\n╔══════════════════════════════════════════════╗'))
 console.log(
 	chalk.magentaBright.bold('║') +
-	rainbow('              ✨ DanuZz Baileyz ✨            ') +
+	rainbow(`              ✨ ${_bTitle} ✨            `) +
 	chalk.magentaBright.bold('║')
 )
 console.log(chalk.magentaBright.bold('╚══════════════════════════════════════════════╝\n'))
 
 console.log(rainbow('      Hi, thank you for using my modified Baileys ^-^      \n'))
 
-console.log(chalk.cyanBright('👨‍💻 Developer: ') + chalk.greenBright.bold('@DanuZz'))
+console.log(chalk.cyanBright('👨‍💻 Developer: ') + chalk.greenBright.bold(_bDev))
 console.log(chalk.gray('═'.repeat(54)))
 
-const latestUpdate = new Date('2026-12-01')
+const latestUpdate = new Date('2026-12-02')
 console.log(
 	chalk.yellowBright('🆕 Latest update: ') +
 	chalk.whiteBright(latestUpdate.toLocaleDateString())

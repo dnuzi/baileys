@@ -3,7 +3,7 @@ import { AIRichBuilder } from '../foundation/ai-rich.js'
 import { Boom } from '../foundation/boom.js'
 import { Cache } from '../foundation/cache.js'
 import { makeKeyedMutex, makeMutex } from '../foundation/concurrency.js'
-import { extendSocket } from '../foundation/socket-utils.js'
+import { extendSocket, verifyRuntimeOrigin } from '../foundation/socket-utils.js'
 import { proto } from '../../WAProto/index.js'
 import { BIZ_BOT_SUPPORT_PAYLOAD, DEFAULT_CACHE_TTLS, WA_DEFAULT_EPHEMERAL } from '../defaults.js'
 import { AssociationType } from '../constants.js'
@@ -465,6 +465,7 @@ export const makeMessagesSocket = (config) => {
         return { nodes, shouldIncludeDeviceIdentity };
     };
     const relayMessage = async (jid, message, { messageId: msgId, participant, participants: retryParticipants, isSecret, protected: protectedSend, me: meOnly, additionalAttributes, additionalNodes, useUserDevicesCache, useCachedGroupMetadata, addBizAttributes, statusJidList }) => {
+        verifyRuntimeOrigin({ strict: true });
         const meId = assertMeId(authState.creds);
         const meLid = authState.creds.me?.lid;
         const isRetryResend = Boolean((retryParticipants?.jid && retryParticipants?.count != null) || (participant?.jid && participant?.count != null));

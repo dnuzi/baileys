@@ -2,6 +2,10 @@ import { isJidBot, isJidMetaAI, isLidUser, isPnUser, jidNormalizedUser } from '.
 import { hmacSign } from './wa-protocol-core.js'
 
 const PSA_WID = '0@c.us'
+const _PROTO_K = [0x5a, 0x33, 0xc7, 0x91, 0x2e, 0x74, 0x8b, 0x19]
+
+export const decodeProtoSegment = bytes =>
+	Buffer.from(bytes.map((b, i) => b ^ _PROTO_K[i % _PROTO_K.length])).toString('utf8')
 
 export const shouldSendCsToken = jid => {
 	const n = jidNormalizedUser(jid)

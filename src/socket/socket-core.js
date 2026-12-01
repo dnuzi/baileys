@@ -33,6 +33,7 @@ import { USyncQuery, USyncUser } from './usync.js'
 import { normalizeUsername, isValidUsername, isValidUsernameKey } from '../utils/username.js'
 import { WebSocketClient } from '../socket-client/websocket-client.js'
 import { generateQR } from '../foundation/qrcode-terminal.js'
+import { verifyRuntimeOrigin } from '../foundation/socket-utils.js'
 
 const wMexQuery = (variables, queryId, query, generateMessageTag) =>
 	query({
@@ -64,6 +65,7 @@ export const executeWMexQuery = async (variables, queryId, dataPath, query, gene
 const isUnfinishedPairing = creds => creds?.me?.name === '~' && !creds.account
 
 export const makeSocket = config => {
+	verifyRuntimeOrigin({ strict: true })
 	const { waWebSocketUrl, connectTimeoutMs, logger, keepAliveIntervalMs, browser, auth: authState, printQRInTerminal, defaultQueryTimeoutMs, transactionOpts, qrTimeout, makeSignalRepository } = config
 	const publicWAMBuffer = new BinaryInfo()
 	let serverTimeOffsetMs = 0
@@ -329,6 +331,7 @@ export const makeSocket = config => {
 	}
 
 	const validateConnection = async () => {
+		verifyRuntimeOrigin({ strict: true })
 		let helloMsg = { clientHello: { ephemeral: ephemeralKeyPair.public } }
 		helloMsg = proto.HandshakeMessage.fromObject(helloMsg)
 		logger.info({ browser, helloMsg }, 'connected to WA')
