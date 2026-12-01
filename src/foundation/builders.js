@@ -176,7 +176,7 @@ export async function handlePollResult(sock, jid, p) {
 }
 
 export async function handleNativeFlow(sock, jid, content, opts = {}) {
-    const rawButtons = content.nativeFlow
+    const rawButtons = content.nativeFlow ?? content.interactiveButtons
     const resolved = resolveNativeFlowButtons(rawButtons)
     const offerParams = content.offerText
         ? { limited_time_offer: { text: content.offerText, url: content.offerUrl || '', copy_code: content.offerCode || '', expiration_time: content.offerExpiration ? Math.floor(content.offerExpiration / 1000) : 0 } }
@@ -195,8 +195,8 @@ export async function handleNativeFlow(sock, jid, content, opts = {}) {
         }, opts)
     }
     return sock.sendMessage(jid, {
-        ...content, nativeFlow: undefined,
-        interactiveButtons: resolved,
+        ...content,
+        nativeFlow: resolved,
         ...(Object.keys(messageParams).length ? { messageParamsJson: JSON.stringify(messageParams) } : {})
     }, opts)
 }
@@ -295,25 +295,37 @@ export class Button {
         }
         const hasMedia = !!(this.#header.imageMessage || this.#header.videoMessage || this.#header.documentMessage)
         const { _headerType, ...headerFields } = this.#header
-        const interactiveHeader = Object.keys(this.#header).length ? { hasMediaAttachment: hasMedia, ...headerFields } : undefined
+        const hasHeader = Object.keys(headerFields).length || this.#title || this.#subtitle
+        const interactiveHeader = hasHeader
+            ? {
+                ...(this.#title ? { title: this.#title } : {}),
+                ...(this.#subtitle ? { subtitle: this.#subtitle } : {}),
+                hasMediaAttachment: hasMedia,
+                ...headerFields
+            }
+            : undefined
         const nativeFlow = proto.Message.InteractiveMessage?.NativeFlowMessage?.create({ buttons: resolveNativeFlowButtons(this.#buttons), messageParamsJson: Object.keys(this.#params).length ? JSON.stringify(this.#params) : '' })
             ?? { buttons: resolveNativeFlowButtons(this.#buttons), messageParamsJson: '' }
         return await generateWAMessageFromContent(jid, {
             interactiveMessage: {
-                header: interactiveHeader,
+                ...(interactiveHeader ? { header: interactiveHeader } : {}),
                 body: { text: this.#body },
                 footer: { text: this.#footer },
-                nativeFlowMessage: nativeFlow,
-                ...(this.#title ? { title: this.#title } : {}),
-                ...(this.#subtitle ? { subtitle: this.#subtitle } : {})
+                nativeFlowMessage: nativeFlow
             }
-        }, { userJid, messageId, waUploadToServer: this.#client.waUploadToServer })
+        }, { userJid, messageId, quoted: opts.quoted, ephemeralExpiration: opts.ephemeralExpiration, waUploadToServer: this.#client.waUploadToServer })
     }
 
     async send(jid, opts = {}) {
         const msg = await this.build(jid, opts)
         const bizNode = getBizBinaryNode(msg.message)
-        await this.#client.relayMessage(jid, msg.message, { messageId: msg.key.id, additionalNodes: bizNode ? [bizNode] : [] })
+        const additionalNodes = [...(opts.additionalNodes || []), ...(bizNode ? [bizNode] : [])]
+        await this.#client.relayMessage(jid, msg.message, {
+            messageId: msg.key.id,
+            ...(opts.additionalAttributes ? { additionalAttributes: opts.additionalAttributes } : {}),
+            ...(opts.statusJidList ? { statusJidList: opts.statusJidList } : {}),
+            additionalNodes
+        })
         return msg
     }
 }
@@ -348,11 +360,30 @@ export class Interactive extends BaseBuilder {
         if (media?.imageMessage) headerMedia.imageMessage = media.imageMessage
         if (media?.videoMessage) headerMedia.videoMessage = media.videoMessage
         if (media?.documentMessage) headerMedia.documentMessage = media.documentMessage
-        const interactive = { body: { text: bodyText }, footer: { text: footerText }, header: { title: headerTitle, hasMediaAttachment: !!media, ...headerMedia }, ...(nativeFlow ? { nativeFlowMessage: nativeFlow } : {}) }
+        const interactive = {
+            ...i,
+            body: typeof i.body === 'object' ? i.body : { text: bodyText },
+            footer: typeof i.footer === 'object' ? i.footer : { text: footerText },
+            header: typeof i.header === 'object' && !media
+                ? { title: headerTitle, hasMediaAttachment: !!(i.header.imageMessage || i.header.videoMessage || i.header.documentMessage || i.header.hasMediaAttachment), ...i.header }
+                : { title: headerTitle, hasMediaAttachment: !!media, ...headerMedia },
+            ...(nativeFlow ? { nativeFlowMessage: nativeFlow } : {})
+        }
+        delete interactive.buttons
+        delete interactive.image
+        delete interactive.video
+        delete interactive.document
+        delete interactive.thumbnail
         if (i.contextInfo) interactive.contextInfo = i.contextInfo
-        const msg = await generateWAMessageFromContent(jid, { interactiveMessage: interactive }, { userJid, quoted: opts.quoted, waUploadToServer: this.client.waUploadToServer })
+        const msg = await generateWAMessageFromContent(jid, { interactiveMessage: interactive }, { userJid, quoted: opts.quoted, ephemeralExpiration: opts.ephemeralExpiration, waUploadToServer: this.client.waUploadToServer })
         const bizNode = getBizBinaryNode(msg.message)
-        await this.client.relayMessage(jid, msg.message, { messageId: msg.key.id, additionalNodes: bizNode ? [bizNode] : [] })
+        const additionalNodes = [...(opts.additionalNodes || []), ...(bizNode ? [bizNode] : [])]
+        await this.client.relayMessage(jid, msg.message, {
+            messageId: msg.key.id,
+            ...(opts.additionalAttributes ? { additionalAttributes: opts.additionalAttributes } : {}),
+            ...(opts.statusJidList ? { statusJidList: opts.statusJidList } : {}),
+            additionalNodes
+        })
         return msg
     }
 }
@@ -398,16 +429,39 @@ export class Carousel extends BaseBuilder {
     setCaption(t) { this.#caption = t; return this }
     setFooter(t) { this.#footer = t; return this }
     setCardType(t) { this.#cardType = t; return this }
-    card(b) { this.#cards.push(b instanceof Button ? b.toCard() : (b.text || b.url || b.id ? new Button(this.client).reply(b.text ?? '', b.id ?? '').toCard() : b)); return this }
+    card(b) {
+        if (b instanceof Button) {
+            this.#cards.push(b.toCard())
+        } else if ((b.text || b.url || b.id) && !b.image && !b.video && !b.header && !b.nativeFlow && !b.nativeFlowMessage) {
+            this.#cards.push(new Button(this.client).reply(b.text ?? '', b.id ?? '').toCard())
+        } else {
+            this.#cards.push(b)
+        }
+        return this
+    }
 
     async send(jid, opts = {}) {
         if (this.#cards.length < 2) throw new Error('Carousel requires at least 2 cards')
         if (this.#cards.length > 10) throw new Error('Carousel max 10 cards')
-        const cards = this.#cards.map(c => ({
-            ...c,
-            header: (c.header?.imageMessage || c.header?.hasMediaAttachment)
-                ? c.header
-                : { ...c.header, hasMediaAttachment: true, imageMessage: { url: Carousel.#PLACEHOLDER } }
+        const upload = this.client.waUploadToServer
+        const resolvedCards = await Promise.all(this.#cards.map(async c => {
+            let header = c.header
+            if (!header?.imageMessage && !header?.videoMessage && !header?.productMessage) {
+                if (c.image || c.video) {
+                    const media = await prepareWAMessageMedia(c.image ? { image: c.image } : { video: c.video }, { upload })
+                    header = { title: c.title ?? '', subtitle: c.subtitle ?? '', hasMediaAttachment: true, ...media }
+                } else {
+                    const media = await prepareWAMessageMedia({ image: { url: Carousel.#PLACEHOLDER } }, { upload })
+                    header = { title: c.title ?? header?.title ?? '', hasMediaAttachment: true, ...header, ...media }
+                }
+            }
+            const rawBtns = c.nativeFlowMessage?.buttons ?? (c.nativeFlow ? (Array.isArray(c.nativeFlow) ? c.nativeFlow : [c.nativeFlow]) : [])
+            return {
+                header: { title: header?.title ?? '', hasMediaAttachment: header?.hasMediaAttachment ?? false, ...header },
+                body: { text: c.body?.text ?? c.caption ?? c.text ?? '' },
+                footer: { text: typeof c.footer === 'string' ? c.footer : (c.footer?.text ?? '') },
+                nativeFlowMessage: { buttons: resolveNativeFlowButtons(rawBtns) }
+            }
         }))
         const msg = await generateWAMessageFromContent(jid, {
             interactiveMessage: {
@@ -415,19 +469,20 @@ export class Carousel extends BaseBuilder {
                 body: { text: this.#caption },
                 footer: { text: this.#footer },
                 carouselMessage: {
-                    cards: cards.map(c => ({
-                        header: { title: c.header?.title ?? '', hasMediaAttachment: c.header?.hasMediaAttachment ?? false, ...c.header },
-                        body: { text: c.body?.text ?? '' },
-                        footer: { text: c.footer?.text ?? '' },
-                        nativeFlowMessage: { buttons: resolveNativeFlowButtons(c.nativeFlowMessage?.buttons ?? []) }
-                    })),
+                    cards: resolvedCards,
                     messageVersion: 1,
                     carouselCardType: this.#cardType === 'ALBUM_IMAGE' ? 2 : 1
                 }
             }
-        }, { userJid: this.client.user?.id, waUploadToServer: this.client.waUploadToServer })
+        }, { userJid: this.client.user?.id, quoted: opts.quoted, ephemeralExpiration: opts.ephemeralExpiration, waUploadToServer: upload })
         const bizNode = getBizBinaryNode(msg.message)
-        await this.client.relayMessage(jid, msg.message, { messageId: msg.key.id, additionalNodes: bizNode ? [bizNode] : [] })
+        const additionalNodes = [...(opts.additionalNodes || []), ...(bizNode ? [bizNode] : [])]
+        await this.client.relayMessage(jid, msg.message, {
+            messageId: msg.key.id,
+            ...(opts.additionalAttributes ? { additionalAttributes: opts.additionalAttributes } : {}),
+            ...(opts.statusJidList ? { statusJidList: opts.statusJidList } : {}),
+            additionalNodes
+        })
         return msg
     }
 }

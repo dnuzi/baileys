@@ -283,7 +283,7 @@ export function bindWaitForEvent(ev, event) {
 
 export const bindWaitForConnectionUpdate = ev => bindWaitForEvent(ev, 'connection.update')
 
-const baileysVersion = [2, 3000, 1047970367]
+const baileysVersion = [2, 3000, 1056491763]
 
 export const fetchLatestBaileysVersion = async (options = {}) => {
 	const URL = 'https://raw.githubusercontent.com/WhiskeySockets/Baileys/master/src/Defaults/index.ts'
@@ -910,7 +910,7 @@ const getUserAgent = config => ({
 
 const WEB_PLATFORM_MAP = {
 	'Mac OS': proto.ClientPayload.WebInfo.WebSubPlatform.DARWIN,
-	Windows: proto.ClientPayload.WebInfo.WebSubPlatform.WIN32
+	Windows: proto.ClientPayload.WebInfo.WebSubPlatform.WIN_HYBRID
 }
 
 const getWebInfo = config => {

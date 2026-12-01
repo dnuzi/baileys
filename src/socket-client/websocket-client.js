@@ -76,7 +76,17 @@ export class WebSocketClient extends AbstractSocketClient {
 			this.config.logger?.warn?.('`agent` is not supported by the WebSocket client; pass an undici `dispatcher` (e.g. ProxyAgent) on Node.js 22+ instead')
 		}
 
-		const socket = new WebSocketImpl(this.url, wsOptions)
+		let socket
+		if (usingNativeWebSocket) {
+			socket = new NativeWebSocket(this.url, wsOptions)
+		} else {
+			try {
+				socket = new WebSocketImpl(this.url, wsOptions)
+			} catch (err) {
+				this.config?.logger?.warn?.({ err }, 'global WebSocket failed with options, falling back to NativeWebSocket')
+				socket = new NativeWebSocket(this.url, wsOptions)
+			}
+		}
 		this.socket = socket
 		socket.binaryType = 'arraybuffer'
 

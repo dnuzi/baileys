@@ -2,6 +2,7 @@ import { proto } from '../../WAProto/index.js'
 import { Boom } from '../foundation/boom.js'
 import { Cache } from '../foundation/cache.js'
 import { makeMutex } from '../foundation/concurrency.js'
+import { extendSocket } from '../foundation/socket-utils.js'
 import { DEFAULT_CACHE_TTLS, HISTORY_SYNC_PAUSED_TIMEOUT_MS, PROCESSABLE_HISTORY_TYPES } from '../defaults.js'
 import { ALL_WA_PATCH_NAMES, SyncState } from '../constants.js'
 import {
@@ -645,8 +646,7 @@ export const makeChatsSocket = config => {
 		return parseSpamReportResponse(res)
 	}
 
-	return {
-		...sock,
+	return extendSocket(sock, {
 		findUserId,
 		serverProps,
 		createCallLink,
@@ -696,7 +696,7 @@ export const makeChatsSocket = config => {
 		star,
 		addOrEditQuickReply,
 		removeQuickReply
-	}
+	})
 }
 
 export { checkStatusWA }

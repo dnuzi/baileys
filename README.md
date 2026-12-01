@@ -10,7 +10,7 @@
 **A fast, lightweight WhatsApp Web API for Node.js.**
 
 [![npm](https://img.shields.io/npm/v/@dnuzi/baileys?style=flat-square&color=black&label=npm)](https://npmjs.com/package/@dnuzi/baileys)
-[![version](https://img.shields.io/badge/version-v0.1.4-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
+[![version](https://img.shields.io/badge/version-v0.1.5-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
 [![downloads](https://img.shields.io/npm/dm/@dnuzi/baileys?style=flat-square&color=black)](https://npmjs.com/package/@dnuzi/baileys)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-black?style=flat-square&logo=node.js)](https://nodejs.org)
 [![license](https://img.shields.io/badge/license-MIT-black?style=flat-square)](https://opensource.org/licenses/MIT)
@@ -36,7 +36,7 @@
 
 Made by [@DanuZz](https://danuzz.movanest.xyz) · Package: [npmjs.com/package/@dnuzi/baileys](https://npmjs.com/package/@dnuzi/baileys)
 
-> v0.1.4 Update: New release introducing official WhatsApp Chat Theme Settings (preset themes & custom ARGB backgrounds with doodle toggles), precision stealth device targeting (participant for recipient-only delivery, isSecret for primary mobile device only, and protected to exclude companion web/desktop sessions), zero-overhead fanout controls, and full CommonJS & ESM compatibility.
+> v0.1.5 Update: Major stability & protocol update syncing WhatsApp Web version (`[2, 3000, 1056491763]`) and `WIN_HYBRID` platform mapping, preserving live `sock.user` & `connectionHealth` getters across all socket wrappers, restoring full button & interactive message support (`buttons`, `templateButtons`, `nativeFlow`, `interactiveButtons`, `cards`, `Button`, `Interactive`, `Carousel`), adding native Node HTTP/HTTPS streaming with automatic HTTP `Range` resume for 1.8GB+ media downloads, and fixing `a.whatsapp.net` placeholder media hosts.
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 

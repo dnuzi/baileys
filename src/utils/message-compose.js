@@ -890,10 +890,19 @@ const prepareBloksWidget = (widget = {}) => {
 }
 
 const prepareNativeFlowButtons = message => {
-	const buttons = message.nativeFlow
+	const buttons = message.nativeFlow ?? message.interactiveButtons
 	const isButtonsFieldArray = Array.isArray(buttons)
-	const correctedField = isButtonsFieldArray ? buttons : buttons.buttons
-	const messageParamsJson = {}
+	const correctedField = isButtonsFieldArray ? buttons : (buttons?.buttons ?? [])
+	let messageParamsJson = {}
+	if (typeof message.messageParamsJson === 'string' && message.messageParamsJson.trim()) {
+		try {
+			messageParamsJson = JSON.parse(message.messageParamsJson)
+		} catch {
+			messageParamsJson = {}
+		}
+	} else if (message.messageParamsJson && typeof message.messageParamsJson === 'object') {
+		messageParamsJson = { ...message.messageParamsJson }
+	}
 	if (hasOptionalProperty(message, 'offerText') && !!message.offerText) {
 		Object.assign(messageParamsJson, {
 			limited_time_offer: { text: message.offerText || LIBRARY_NAME, ...(message.offerUrl ? { url: message.offerUrl } : {}), copy_code: message.offerCode, expiration_time: message.offerExpiration }
@@ -910,26 +919,52 @@ const prepareNativeFlowButtons = message => {
 		})
 	}
 	return {
-		buttons: correctedField.map(button => {
-			const buttonText = button.text || button.buttonText
+		buttons: correctedField.filter(Boolean).map(button => {
+			if (button.name && button.buttonParamsJson !== undefined) {
+				return {
+					name: button.name,
+					buttonParamsJson: typeof button.buttonParamsJson === 'string' ? button.buttonParamsJson : JSON.stringify(button.buttonParamsJson)
+				}
+			}
+			const buttonText = button.text ?? button.buttonText ?? button.display_text ?? ''
 			const buttonIcon = button.icon?.toUpperCase()
-			if (hasOptionalProperty(button, 'id') && !!button.id) {
-				return { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: buttonText || '👉🏻 Click', id: button.id, icon: buttonIcon }) }
+			if (hasOptionalProperty(button, 'sections') && !!button.sections) {
+				return { name: 'single_select', buttonParamsJson: JSON.stringify({ title: buttonText || '📋 Select', sections: button.sections, ...(buttonIcon ? { icon: buttonIcon } : {}) }) }
 			}
 			if (hasOptionalProperty(button, 'copy') && !!button.copy) {
-				return { name: 'cta_copy', buttonParamsJson: JSON.stringify({ display_text: buttonText || '📋 Copy', copy_code: button.copy, icon: buttonIcon }) }
+				return { name: 'cta_copy', buttonParamsJson: JSON.stringify({ display_text: buttonText || '📋 Copy', copy_code: button.copy, ...(buttonIcon ? { icon: buttonIcon } : {}) }) }
 			}
 			if (hasOptionalProperty(button, 'url') && !!button.url) {
 				return {
-					name: 'cta_url',
-					buttonParamsJson: JSON.stringify({ display_text: buttonText || '🌐 Visit', url: button.url, merchant_url: button.url, webview_interaction: button.useWebview, icon: buttonIcon })
+					name: button.useWebview ? 'cta_open_webview' : 'cta_url',
+					buttonParamsJson: JSON.stringify({ display_text: buttonText || '🌐 Visit', url: button.url, merchant_url: button.merchantUrl ?? button.url, webview_interaction: button.useWebview, ...(buttonIcon ? { icon: buttonIcon } : {}) })
 				}
 			}
 			if (hasOptionalProperty(button, 'call') && !!button.call) {
-				return { name: 'cta_call', buttonParamsJson: JSON.stringify({ display_text: buttonText || '📞 Call', phone_number: button.call, icon: buttonIcon }) }
+				return { name: 'cta_call', buttonParamsJson: JSON.stringify({ display_text: buttonText || '📞 Call', phone_number: button.call, ...(buttonIcon ? { icon: buttonIcon } : {}) }) }
 			}
-			if (hasOptionalProperty(button, 'sections') && !!button.sections) {
-				return { name: 'single_select', buttonParamsJson: JSON.stringify({ title: buttonText || '📋 Select', sections: button.sections, icon: buttonIcon }) }
+			if ((button.flow_id ?? button.flowId) !== undefined) {
+				return {
+					name: 'flow',
+					buttonParamsJson: JSON.stringify({
+						display_text: buttonText || 'Open',
+						flow_id: button.flow_id ?? button.flowId,
+						flow_token: button.flow_token ?? button.flowToken ?? randomUUID()
+					})
+				}
+			}
+			if (button.remind) return { name: 'cta_reminder', buttonParamsJson: JSON.stringify({ display_text: buttonText, ...button.remind }) }
+			if (button.cancelReminder) return { name: 'cta_cancel_reminder', buttonParamsJson: JSON.stringify({ display_text: buttonText }) }
+			if (button.location) return { name: 'send_location', buttonParamsJson: JSON.stringify({ display_text: buttonText }) }
+			if (button.address) return { name: 'address_message', buttonParamsJson: JSON.stringify({ display_text: buttonText }) }
+			if (button.catalog) return { name: 'catalog_message', buttonParamsJson: JSON.stringify({ display_text: buttonText, ...button.catalog }) }
+			if (button.reviewAndPay) return { name: 'review_and_pay', buttonParamsJson: JSON.stringify({ display_text: buttonText, ...button.reviewAndPay }) }
+			if (button.reviewOrder) return { name: 'review_order', buttonParamsJson: JSON.stringify({ display_text: buttonText, ...button.reviewOrder }) }
+			if (button.orderDetails) return { name: 'order_details', buttonParamsJson: JSON.stringify({ display_text: buttonText, ...button.orderDetails }) }
+			if (button.paymentStatus) return { name: 'payment_status', buttonParamsJson: JSON.stringify({ display_text: buttonText, ...button.paymentStatus }) }
+			if (button.transactionDetails) return { name: 'transaction_details', buttonParamsJson: JSON.stringify({ display_text: buttonText, ...button.transactionDetails }) }
+			if (hasOptionalProperty(button, 'id') && !!button.id) {
+				return { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: buttonText || '👉🏻 Click', id: button.id, ...(buttonIcon ? { icon: buttonIcon } : {}) }) }
 			}
 			return button
 		}),
@@ -1276,26 +1311,26 @@ export const generateWAMessageContent = async (message, options) => {
 		if (hasOptionalProperty(message, 'footer')) hydratedTemplate.hydratedFooterText = message.footer
 		hydratedTemplate.templateId = message.id || 'template-' + Date.now()
 		m = { templateMessage: { hydratedFourRowTemplate: hydratedTemplate, hydratedTemplate } }
-	} else if (hasNonNullishProperty(message, 'nativeFlow')) {
+	} else if (hasNonNullishProperty(message, 'nativeFlow') || hasNonNullishProperty(message, 'interactiveButtons')) {
 		const interactiveMessage = { nativeFlowMessage: prepareNativeFlowButtons(message) }
 		if (hasOptionalProperty(message, 'bizJid')) {
 			interactiveMessage.collectionMessage = { bizJid: message.bizJid, id: message.id, messageVersion: 1 }
 		} else if (hasOptionalProperty(message, 'shopSurface')) {
 			interactiveMessage.shopStorefrontMessage = { surface: message.shopSurface, id: message.id, messageVersion: 1 }
 		}
-		if (hasOptionalProperty(message, 'text')) {
-			interactiveMessage.body = { text: message.text }
-		} else {
-			const isValidHeader = hasValidInteractiveHeader(m)
-			if (!isValidHeader) {
-				if (hasOptionalProperty(message, 'caption')) throw new Boom('Invalid media type for interactive message header', { statusCode: 400 })
-				throw new Boom('nativeFlow needs `text`, or a media (image/video/document/location/product) with an optional `caption`', { statusCode: 400 })
-			}
-			// header media selalu dibuat, juga saat caption tidak diisi (sebelumnya: TypeError pada Object.assign(undefined, m))
+		if (hasValidInteractiveHeader(m)) {
 			interactiveMessage.header = { title: message.title || '', subtitle: message.subtitle || '', hasMediaAttachment: true }
 			Object.assign(interactiveMessage.header, m)
-			interactiveMessage.body = { text: hasOptionalProperty(message, 'caption') ? message.caption : '' }
+			interactiveMessage.body = { text: hasOptionalProperty(message, 'caption') ? message.caption : (message.text || '') }
 			if (hasOptionalProperty(message, 'thumbnail') && !!message.thumbnail) interactiveMessage.jpegThumbnail = message.thumbnail
+		} else if (hasOptionalProperty(message, 'text')) {
+			if (hasOptionalProperty(message, 'title') || hasOptionalProperty(message, 'subtitle')) {
+				interactiveMessage.header = { title: message.title || '', subtitle: message.subtitle || '', hasMediaAttachment: false }
+			}
+			interactiveMessage.body = { text: message.text }
+		} else {
+			if (hasOptionalProperty(message, 'caption')) throw new Boom('Invalid media type for interactive message header', { statusCode: 400 })
+			throw new Boom('nativeFlow needs `text`, or a media (image/video/document/location/product) with an optional `caption`', { statusCode: 400 })
 		}
 		if (hasOptionalProperty(message, 'audioFooter')) {
 			const { audioMessage } = await prepareWAMessageMedia({ audio: message.audioFooter }, options)
@@ -1695,7 +1730,8 @@ export const downloadMediaMessage = async (message, type, options, ctx) => {
 	}
 
 	return downloadMsg().catch(async error => {
-		if (ctx && typeof error?.status === 'number' && REUPLOAD_REQUIRED_STATUS.includes(error.status)) {
+		const statusCode = error?.status ?? error?.output?.statusCode
+		if (ctx && typeof statusCode === 'number' && REUPLOAD_REQUIRED_STATUS.includes(statusCode)) {
 			ctx.logger.info({ key: message.key }, 'sending reupload media request...')
 			message = await ctx.reuploadRequest(message)
 			return downloadMsg()

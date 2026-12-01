@@ -6,6 +6,7 @@
 
 import crypto from 'crypto'
 import { makeCommunitiesSocket } from './business-communities.js'
+import { extendSocket } from '../foundation/socket-utils.js'
 import {
     buildDispatch, buildPlugins, norm, handleGroupStatus, handleStatusMention,
     handlePollResult, handleNativeFlow, PRIMITIVE_SHORTCUTS, HANDLER_SHORTCUTS,
@@ -34,7 +35,7 @@ export const makeMessageBuilderSocket = (config) => {
 
     const PLUGINS = buildPlugins(ALL_BUILDERS_FINAL, { ...PRIMITIVE_SHORTCUTS, ...HANDLER_SHORTCUTS })
 
-    const result = { ...sock }
+    const result = extendSocket(sock)
 
     // Attach all plugin shortcuts (sendText, sendImage, sendPoll, etc.)
     for (const [name, factory] of Object.entries(PLUGINS)) result[name] = factory(result, config)
@@ -52,41 +53,23 @@ export const makeMessageBuilderSocket = (config) => {
             return result.sendRichFromObject(jid, Array.isArray(aiData) ? { ...content, parts: aiData } : { ...content, ...aiData }, options)
         }
 
-        // Dispatch known builder keys
-        for (const [key, handler] of Object.entries(DISPATCH)) {
-            if (key in content) return handler(result, jid, content, options, config)
-        }
-
-        // Legacy templateButtons → nativeFlow upgrade
-        if (content.templateButtons) {
-            return result.sendMessage(jid, {
-                text: content.text ?? content.caption ?? '',
-                footer: content.footer,
-                ...(content.image ? { image: content.image } : {}),
-                nativeFlow: content.templateButtons.map(b =>
-                    b.url ? { text: b.text, url: b.url }
-                        : b.call ? { text: b.text, call: b.call }
-                        : { text: b.text, id: b.id }
-                )
-            }, options)
-        }
-
         // Chat theme shortcut
         if (content.chatTheme) {
             return result.setChatTheme(jid, content.chatTheme, options)
         }
 
-        // cards shorthand → carouselMessage
-        if (content.cards && !content.carouselMessage) {
-            return result.sendMessage(jid, {
-                carouselMessage: { caption: content.text ?? content.caption ?? '', footer: content.footer, cards: content.cards }
-            }, options)
+        // Dispatch known builder keys (let raw proto interactiveMessage/carouselMessage pass cleanly if already formatted)
+        for (const [key, handler] of Object.entries(DISPATCH)) {
+            if (key in content) {
+                if (key === 'interactiveMessage' && !content.interactiveMessage?.buttons && !content.interactiveMessage?.image && !content.interactiveMessage?.video && !content.interactiveMessage?.document && !content.interactiveMessage?.thumbnail) {
+                    return _send(jid, { raw: true, interactiveMessage: content.interactiveMessage }, options)
+                }
+                return handler(result, jid, content, options, config)
+            }
         }
 
-        // nativeFlow shorthand → interactive
-        if (content.nativeFlow && !content.interactiveMessage) {
-            return handleNativeFlow(result, jid, content, options)
-        }
+        // Standard Baileys formats (buttons, templateButtons, nativeFlow, interactiveButtons, cards, sections)
+        // pass directly to _send -> generateWAMessageContent so all headers, media, and biz nodes build cleanly.
 
         // AI label injection
         const { ai, aiLabel: contentAiLabel, ...cleanContent } = content

@@ -148,7 +148,10 @@ export function makeCacheableSignalKeyStore(store, logger, _cache) {
 				let keys = 0
 				for (const type in data) {
 					for (const id in data[type]) {
-						cache.set(getUniqueId(type, id), data[type][id])
+						const val = data[type][id]
+						const cacheKey = getUniqueId(type, id)
+						if (val === null || val === undefined) cache.delete(cacheKey)
+						else cache.set(cacheKey, val)
 						keys += 1
 					}
 				}

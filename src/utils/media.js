@@ -7,7 +7,7 @@ import { once } from 'node:events'
 import { createReadStream, createWriteStream, promises as fs } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Readable, Transform } from 'node:stream'
+import { Readable, PassThrough, Transform } from 'node:stream'
 import { proto } from '../../WAProto/index.js'
 import { Boom } from '../foundation/boom.js'
 import { extractImageThumbFallback } from '../foundation/image-thumb.js'
@@ -363,10 +363,131 @@ export async function generateThumbnail(file, mediaType, options) {
 	return { thumbnail, originalImageDimensions }
 }
 
+const getHttpStreamNode = (url, options = {}, redirectCount = 0) =>
+	new Promise((resolve, reject) => {
+		if (redirectCount > 5) return reject(new Boom(`Too many redirects fetching ${url}`, { statusCode: 310, data: { url } }))
+		let parsedUrl
+		try {
+			parsedUrl = new URL(url.toString())
+		} catch (err) {
+			return reject(err)
+		}
+		const isHttps = parsedUrl.protocol === 'https:'
+		const importMod = isHttps ? import('node:https') : import('node:http')
+		importMod.then(httpModule => {
+			const hdrs = options.headers
+				? Array.isArray(options.headers)
+					? Object.fromEntries(options.headers)
+					: { ...options.headers }
+				: {}
+			const idleTimeoutMs = typeof options.timeout === 'number' ? options.timeout : 60_000
+			let settled = false
+			const req = httpModule.request(
+				{
+					hostname: parsedUrl.hostname,
+					port: parsedUrl.port || (isHttps ? 443 : 80),
+					path: parsedUrl.pathname + parsedUrl.search,
+					method: 'GET',
+					headers: hdrs,
+					agent: options.agent
+				},
+				res => {
+					const status = res.statusCode || 0
+					if (status >= 300 && status < 400 && res.headers.location) {
+						res.resume()
+						const nextUrl = new URL(res.headers.location, parsedUrl).toString()
+						settled = true
+						resolve(getHttpStreamNode(nextUrl, options, redirectCount + 1))
+						return
+					}
+					if (status < 200 || status >= 400) {
+						res.resume()
+						settled = true
+						reject(new Boom(`Failed to fetch stream from ${url}`, { statusCode: status, data: { url } }))
+						return
+					}
+					const contentLengthHeader = res.headers['content-length']
+					const expectedLength = contentLengthHeader !== undefined ? Number(contentLengthHeader) : undefined
+					res._httpStatusCode = status
+					res._expectedLength = Number.isFinite(expectedLength) ? expectedLength : undefined
+					res._contentRange = res.headers['content-range']
+					res._aborted = false
+
+					if (idleTimeoutMs > 0) {
+						res.setTimeout(idleTimeoutMs, () => {
+							const timeoutErr = new Boom(`Download stalled (no data for ${idleTimeoutMs}ms)`, { statusCode: 408, data: { url } })
+							res.destroy(timeoutErr)
+						})
+					}
+					res.once('aborted', () => {
+						res._aborted = true
+					})
+					res.once('close', () => {
+						// Only treat close as premature truncation if the HTTP parser did NOT receive a complete response
+						if (!res.complete && !res.errored) {
+							res._aborted = true
+							const truncErr = new Boom('Download stream closed prematurely', {
+								statusCode: 503,
+								data: { url, expectedLength }
+							})
+							res.destroy(truncErr)
+						}
+					})
+					settled = true
+					resolve(res)
+				}
+			)
+
+			const onAbort = () => {
+				const abortErr = options.signal?.reason || new Boom('Download aborted', { statusCode: 499, data: { url } })
+				req.destroy(abortErr)
+				if (!settled) {
+					settled = true
+					reject(abortErr)
+				}
+			}
+			if (options.signal) {
+				if (options.signal.aborted) return onAbort()
+				options.signal.addEventListener('abort', onAbort, { once: true })
+				req.once('close', () => options.signal?.removeEventListener('abort', onAbort))
+			}
+
+			if (idleTimeoutMs > 0) {
+				req.setTimeout(idleTimeoutMs, () => {
+					const timeoutErr = new Boom(`HTTP request idle timeout after ${idleTimeoutMs}ms`, { statusCode: 408, data: { url } })
+					req.destroy(timeoutErr)
+				})
+			}
+
+			req.on('error', err => {
+				if (!settled) {
+					settled = true
+					reject(err)
+				}
+			})
+			req.end()
+		}).catch(reject)
+	})
+
 export const getHttpStream = async (url, options = {}) => {
-	const response = await fetch(url.toString(), { dispatcher: options.dispatcher, method: 'GET', headers: options.headers })
+	// Use Node native http/https in Node runtime unless a custom undici dispatcher is supplied;
+	// avoids undici fetch() 300s bodyTimeout & multi-GB stream premature termination bugs.
+	if (isNodeRuntime() && !options.dispatcher) {
+		return getHttpStreamNode(url, options)
+	}
+	const response = await fetch(url.toString(), {
+		dispatcher: options.dispatcher,
+		method: 'GET',
+		headers: options.headers,
+		signal: options.signal
+	})
 	if (!response.ok) throw new Boom(`Failed to fetch stream from ${url}`, { statusCode: response.status, data: { url } })
-	return response.body instanceof Readable ? response.body : Readable.fromWeb(response.body)
+	const stream = response.body instanceof Readable ? response.body : Readable.fromWeb(response.body)
+	stream._httpStatusCode = response.status
+	const len = response.headers.get('content-length')
+	stream._expectedLength = len ? Number(len) : undefined
+	stream._contentRange = response.headers.get('content-range')
+	return stream
 }
 
 export const encryptedStream = async (media, mediaType, { logger, saveOriginalFileIfRequired, opts } = {}) => {
@@ -444,10 +565,14 @@ const toSmallestChunkSize = num => Math.floor(num / AES_CHUNK_SIZE) * AES_CHUNK_
 
 export const getUrlFromDirectPath = (directPath, host = DEF_MEDIA_HOST) => `https://${host}${directPath}`
 
+// Some media messages carry a placeholder `url` on `a.whatsapp.net` which does not resolve.
+const PLACEHOLDER_MEDIA_HOST = 'a.whatsapp.net'
+
 const extractHost = url => {
 	if (!url) return undefined
 	try {
-		return new URL(url).host
+		const host = new URL(url).host
+		return host === PLACEHOLDER_MEDIA_HOST ? undefined : host
 	} catch {
 		return undefined
 	}
@@ -462,7 +587,30 @@ export const downloadContentFromMessage = async ({ mediaKey, directPath, url }, 
 	return downloadEncryptedContent(downloadUrl, keys, opts)
 }
 
-export const downloadEncryptedContent = async (downloadUrl, { cipherKey, iv }, { startByte, endByte, options } = {}) => {
+const waitForStreamDrain = stream =>
+	new Promise((resolve, reject) => {
+		if (stream.destroyed) return reject(new Error('Stream destroyed'))
+		const onDrain = () => { cleanup(); resolve() }
+		const onClose = () => { cleanup(); reject(new Error('Stream closed')) }
+		const onError = err => { cleanup(); reject(err) }
+		const cleanup = () => {
+			stream.off('drain', onDrain)
+			stream.off('close', onClose)
+			stream.off('error', onError)
+		}
+		stream.once('drain', onDrain)
+		stream.once('close', onClose)
+		stream.once('error', onError)
+	})
+
+const isNonRetryableHttpStatus = err => {
+	const status = err?.output?.statusCode ?? err?.status
+	if (typeof status !== 'number') return false
+	// 408 (timeout) & 429 (rate limit) are transient; other 4xx (400/401/403/404/410/416) are permanent
+	return status >= 400 && status < 500 && status !== 408 && status !== 429
+}
+
+export const downloadEncryptedContent = async (downloadUrl, { cipherKey, iv }, { startByte, endByte, options, maxRetries = 8 } = {}) => {
 	let bytesFetched = 0
 	let startChunk = 0
 	let firstBlockIsIV = false
@@ -476,63 +624,180 @@ export const downloadEncryptedContent = async (downloadUrl, { cipherKey, iv }, {
 	}
 	const endChunk = endByte ? toSmallestChunkSize(endByte || 0) + AES_CHUNK_SIZE : undefined
 	const headersInit = options?.headers ? options.headers : undefined
-	const headers = {
+	const baseHeaders = {
 		...(headersInit ? (Array.isArray(headersInit) ? Object.fromEntries(headersInit) : headersInit) : {}),
 		Origin: DEFAULT_ORIGIN
 	}
-	if (startChunk || endChunk) {
-		headers.Range = `bytes=${startChunk}-`
-		if (endChunk) headers.Range += endChunk
-	}
-	const fetched = await getHttpStream(downloadUrl, { ...(options || {}), headers })
-	let remainingBytes = Buffer.from([])
-	let aes
 
-	const pushBytes = (bytes, push) => {
+	const makeRequestHeaders = offset => {
+		const headers = { ...baseHeaders }
+		if (offset > 0 || endChunk) {
+			headers.Range = `bytes=${offset}-`
+			if (endChunk) headers.Range += endChunk
+		}
+		return headers
+	}
+
+	// Open the initial request eagerly so callers awaiting downloadContentFromMessage receive HTTP 404/410 errors immediately
+	let initialStream = await getHttpStream(downloadUrl, { ...(options || {}), headers: makeRequestHeaders(startChunk) })
+
+	const output = new PassThrough()
+	let activeFetched = initialStream
+
+	const pushBytes = async bytes => {
+		if (!bytes || bytes.length === 0 || output.destroyed) return
+		let outSlice = bytes
 		if (startByte || endByte) {
 			const start = bytesFetched >= startByte ? undefined : Math.max(startByte - bytesFetched, 0)
 			const end = bytesFetched + bytes.length < endByte ? undefined : Math.max(endByte - bytesFetched, 0)
-			push(bytes.slice(start, end))
+			outSlice = bytes.subarray(start, end)
 			bytesFetched += bytes.length
-		} else {
-			push(bytes)
+		}
+		if (outSlice.length > 0 && !output.write(outSlice)) {
+			await waitForStreamDrain(output)
 		}
 	}
 
-	const output = new Transform({
-		transform(chunk, _, callback) {
-			let data = remainingBytes.length ? Buffer.concat([remainingBytes, chunk]) : chunk
-			const decryptLength = toSmallestChunkSize(data.length)
-			remainingBytes = data.slice(decryptLength)
-			data = data.slice(0, decryptLength)
-			if (!aes) {
-				let ivValue = iv
-				if (firstBlockIsIV) {
-					ivValue = data.slice(0, AES_CHUNK_SIZE)
-					data = data.slice(AES_CHUNK_SIZE)
-				}
-				aes = Crypto.createDecipheriv('aes-256-cbc', cipherKey, ivValue)
-				if (endByte) aes.setAutoPadding(false)
-			}
-			try {
-				pushBytes(aes.update(data), b => this.push(b))
-				callback()
-			} catch (error) {
-				callback(error)
-			}
-		},
-		final(callback) {
-			try {
-				pushBytes(aes.final(), b => this.push(b))
-				callback()
-			} catch (error) {
-				callback(error)
-			}
+	output.once('close', () => {
+		if (activeFetched && !activeFetched.destroyed) {
+			activeFetched.destroy()
 		}
 	})
 
-	fetched.on('error', err => output.destroy(err))
-	return fetched.pipe(output, { end: true })
+	;(async () => {
+		let currentOffset = startChunk
+		let needFirstBlockIV = firstBlockIsIV
+		let aes = null
+		let lastCipherBlock = null
+		let pendingPlainTail = null
+		let remainingBytes = Buffer.alloc(0)
+		let retryCount = 0
+
+		const emitDecrypted = async plain => {
+			if (!plain || plain.length === 0) return
+			if (endByte) {
+				await pushBytes(plain)
+				return
+			}
+			// Hold back only the very last 16-byte plaintext block until clean EOF so PKCS#7
+			// padding can be stripped accurately, while keeping AES-CBC state stateless across resumes.
+			if (pendingPlainTail) await pushBytes(pendingPlainTail)
+			if (plain.length > AES_CHUNK_SIZE) {
+				await pushBytes(plain.subarray(0, plain.length - AES_CHUNK_SIZE))
+			}
+			pendingPlainTail = Buffer.from(plain.subarray(plain.length - AES_CHUNK_SIZE))
+		}
+
+		while (!output.destroyed) {
+			let fetched = initialStream
+			initialStream = null
+			let skipBytes = 0
+
+			try {
+				if (!fetched) {
+					const headers = makeRequestHeaders(currentOffset)
+					fetched = await getHttpStream(downloadUrl, { ...(options || {}), headers })
+					activeFetched = fetched
+					if (currentOffset > 0 && fetched._httpStatusCode === 200) {
+						skipBytes = currentOffset
+					}
+				}
+
+				let respBytes = 0
+				for await (let chunk of fetched) {
+					if (output.destroyed) {
+						fetched.destroy()
+						return
+					}
+					if (!Buffer.isBuffer(chunk)) chunk = Buffer.from(chunk)
+					respBytes += chunk.length
+					if (skipBytes > 0) {
+						if (chunk.length <= skipBytes) {
+							skipBytes -= chunk.length
+							continue
+						}
+						chunk = chunk.subarray(skipBytes)
+						skipBytes = 0
+					}
+
+					let data = remainingBytes.length ? Buffer.concat([remainingBytes, chunk]) : chunk
+					const decryptLength = toSmallestChunkSize(data.length)
+					remainingBytes = Buffer.from(data.subarray(decryptLength))
+					data = data.subarray(0, decryptLength)
+
+					if (data.length > 0) {
+						retryCount = 0
+						if (!aes) {
+							let ivValue = iv
+							if (needFirstBlockIV) {
+								ivValue = data.subarray(0, AES_CHUNK_SIZE)
+								data = data.subarray(AES_CHUNK_SIZE)
+								currentOffset += AES_CHUNK_SIZE
+								needFirstBlockIV = false
+							}
+							aes = Crypto.createDecipheriv('aes-256-cbc', cipherKey, ivValue)
+							aes.setAutoPadding(false)
+						}
+						if (data.length > 0) {
+							lastCipherBlock = Buffer.from(data.subarray(data.length - AES_CHUNK_SIZE))
+							currentOffset += data.length
+							await emitDecrypted(aes.update(data))
+						}
+					}
+				}
+
+				if (
+					fetched._aborted ||
+					fetched.complete === false ||
+					(Number.isFinite(fetched._expectedLength) && respBytes < fetched._expectedLength)
+				) {
+					throw new Boom(`Download truncated at ${respBytes} of ${fetched._expectedLength ?? '?'} bytes`, { statusCode: 503 })
+				}
+				if (!aes) {
+					throw new Boom('Media download stream ended with insufficient data to decrypt', { statusCode: 416 })
+				}
+				const finalRemainder = aes.final()
+				if (finalRemainder?.length) await emitDecrypted(finalRemainder)
+				if (!endByte && pendingPlainTail) {
+					const padLen = pendingPlainTail[pendingPlainTail.length - 1]
+					if (padLen < 1 || padLen > AES_CHUNK_SIZE) {
+						throw new Boom('Invalid PKCS#7 padding at end of encrypted media', { statusCode: 500 })
+					}
+					for (let i = pendingPlainTail.length - padLen; i < pendingPlainTail.length; i++) {
+						if (pendingPlainTail[i] !== padLen) {
+							throw new Boom('Invalid PKCS#7 padding bytes at end of encrypted media', { statusCode: 500 })
+						}
+					}
+					const unpadded = pendingPlainTail.subarray(0, pendingPlainTail.length - padLen)
+					if (unpadded.length > 0) await pushBytes(unpadded)
+				}
+				output.end()
+				return
+			} catch (err) {
+				if (fetched && !fetched.destroyed) fetched.destroy()
+				if (output.destroyed) return
+				if (options?.signal?.aborted || isNonRetryableHttpStatus(err) || retryCount >= maxRetries) {
+					output.destroy(err)
+					return
+				}
+				retryCount += 1
+				remainingBytes = Buffer.alloc(0)
+				if (lastCipherBlock) {
+					aes = Crypto.createDecipheriv('aes-256-cbc', cipherKey, lastCipherBlock)
+					aes.setAutoPadding(false)
+					needFirstBlockIV = false
+				} else {
+					aes = null
+				}
+				const backoffMs = Math.min(500 * retryCount, 3000)
+				await new Promise(resolve => setTimeout(resolve, backoffMs))
+			}
+		}
+	})().catch(err => {
+		if (!output.destroyed) output.destroy(err)
+	})
+
+	return output
 }
 
 export function extensionForMediaMessage(message) {

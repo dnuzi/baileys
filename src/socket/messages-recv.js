@@ -4,6 +4,7 @@ import { Boom } from '../foundation/boom.js'
 import { Cache } from '../foundation/cache.js'
 import { makeMutex } from '../foundation/concurrency.js'
 import { MessageDeduplicator } from '../foundation/performance.js'
+import { extendSocket } from '../foundation/socket-utils.js'
 import { DEFAULT_CACHE_TTLS, KEY_BUNDLE_TYPE, MIN_PREKEY_COUNT, PLACEHOLDER_MAX_AGE_SECONDS, STATUS_EXPIRY_SECONDS } from '../defaults.js'
 import { ReachoutTimelockEnforcementType, WAMessageStatus, WAMessageStubType } from '../constants.js'
 import {
@@ -1802,8 +1803,7 @@ export const makeMessagesRecvSocket = (config) => {
             logger.warn({ err: err?.message }, 'failed to prune expired tctokens');
         }
     }
-    return {
-        ...sock,
+    return extendSocket(sock, {
         messageDeduplicator,
         sendMessageAck,
         sendRetryRequest,
@@ -1811,5 +1811,5 @@ export const makeMessagesRecvSocket = (config) => {
         fetchMessageHistory,
         requestPlaceholderResend,
         messageRetryManager
-    };
+    });
 };

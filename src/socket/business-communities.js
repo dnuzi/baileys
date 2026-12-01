@@ -1,5 +1,6 @@
 import { proto } from '../../WAProto/index.js'
 import logger from '../foundation/logger.js'
+import { extendSocket } from '../foundation/socket-utils.js'
 import { WAMessageStubType } from '../constants.js'
 import { generateMessageID, generateMessageIDV2, unixTimestampSeconds } from '../utils/wa-protocol-core.js'
 import { getRawMediaUploadData } from '../utils/media.js'
@@ -380,8 +381,7 @@ export const makeBusinessSocket = (config) => {
             deleted: +(productCatalogDelNode?.attrs.deleted_count || 0)
         };
     };
-    return {
-        ...sock,
+    return extendSocket(sock, {
         logger: config.logger,
         getOrderDetails,
         getCatalog,
@@ -392,7 +392,7 @@ export const makeBusinessSocket = (config) => {
         updateBussinesProfile,
         updateCoverPhoto,
         removeCoverPhoto
-    };
+    });
 };
 
 export const makeCommunitiesSocket = (config) => {
@@ -474,8 +474,7 @@ export const makeCommunitiesSocket = (config) => {
         await communityFetchAllParticipating();
         await sock.cleanDirtyBits('groups');
     });
-    return {
-        ...sock,
+    return extendSocket(sock, {
         communityMetadata,
         communityCreate: async (subject, body) => {
             const descriptionId = generateMessageID().substring(0, 12);
@@ -764,7 +763,7 @@ export const makeCommunitiesSocket = (config) => {
             ]);
         },
         communityFetchAllParticipating
-    };
+    });
 };
 export const extractCommunityMetadata = (result) => {
     const community = getBinaryNodeChild(result, 'community');

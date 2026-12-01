@@ -8,6 +8,7 @@ import { executeWMexQuery as genericExecuteWMexQuery } from './socket-core.js'
 import { makeChatsSocket } from './chats.js'
 import { Cache } from '../foundation/cache.js'
 import { RequestCoalescer } from '../foundation/performance.js'
+import { extendSocket } from '../foundation/socket-utils.js'
 
 export const extractGroupMetadata = result => {
 	const group = getBinaryNodeChild(result, 'group')
@@ -146,8 +147,7 @@ export const makeGroupsSocket = config => {
 		}
 	})
 
-	return {
-		...sock,
+	return extendSocket(sock, {
 		groupMetadataCache,
 		groupQuery,
 		groupMetadata,
@@ -258,7 +258,7 @@ export const makeGroupsSocket = config => {
 			groupMetadataCache.delete(jid)
 		},
 		groupFetchAllParticipating
-	}
+	})
 }
 
 const parseNewsletterCreateResponse = response => {
@@ -291,8 +291,7 @@ export const makeNewsletterSocket = config => {
 	const newsletterUpdate = async (jid, updates) =>
 		executeWMexQuery({ newsletter_id: jid, updates: { ...updates, settings: null } }, QueryIds.UPDATE_METADATA, 'xwa2_newsletter_update')
 
-	return {
-		...sock,
+	return extendSocket(sock, {
 		executeWMexQuery,
 		newsletterCreate: async (name, description) => {
 			const rawResponse = await executeWMexQuery({ input: { name, description: description ?? null } }, QueryIds.CREATE, XWAPaths.xwa2_newsletter_create)
@@ -520,5 +519,5 @@ export const makeNewsletterSocket = config => {
 
 		// ── Insights ──────────────────────────────────────────────────────────
 		newsletterInsights: (jid, opts = {}) => executeWMexQuery({ input: { newsletter_id: jid, metrics: opts.metrics ?? ['NET_FOLLOWS', 'UNFOLLOWS'] } }, QueryIds.INSIGHTS, XWAPaths.xwa2_newsletter_admin_insights ?? 'xwa2_newsletter_admin_insights'),
-	}
+	})
 }
