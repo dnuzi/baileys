@@ -283,24 +283,44 @@ export function bindWaitForEvent(ev, event) {
 
 export const bindWaitForConnectionUpdate = ev => bindWaitForEvent(ev, 'connection.update')
 
-const baileysVersion = [2, 3000, 1056491763]
+const baileysVersion = [2, 3000, 1056942037]
+
+const compareWaVersions = (a, b) => {
+	for (let i = 0; i < 3; i++) {
+		const diff = (a?.[i] ?? 0) - (b?.[i] ?? 0)
+		if (diff !== 0) return diff
+	}
+	return 0
+}
 
 export const fetchLatestBaileysVersion = async (options = {}) => {
 	const URL = 'https://raw.githubusercontent.com/WhiskeySockets/Baileys/master/src/Defaults/index.ts'
-	try {
-		const response = await fetch(URL, { dispatcher: options.dispatcher, method: 'GET', headers: options.headers })
+	const fetchPinnedUpstream = async () => {
+		const signal = options.signal ?? AbortSignal.timeout?.(4000)
+		const response = await fetch(URL, { dispatcher: options.dispatcher, method: 'GET', headers: options.headers, signal })
 		if (!response.ok) throw new Boom(`Failed to fetch latest Baileys version: ${response.statusText}`, { statusCode: response.status })
 		const text = await response.text()
-
 		const versionMatch = text.match(/const version = \[(\d+),\s*(\d+),\s*(\d+)\]/)
-		if (versionMatch) {
-			const version = [parseInt(versionMatch[1]), parseInt(versionMatch[2]), parseInt(versionMatch[3])]
-			return { version, isLatest: true }
-		}
-		throw new Error('Could not parse version from Defaults/index.ts')
-	} catch (error) {
-		return { version: baileysVersion, isLatest: false, error }
+		if (!versionMatch) throw new Error('Could not parse version from Defaults/index.ts')
+		const version = [parseInt(versionMatch[1], 10), parseInt(versionMatch[2], 10), parseInt(versionMatch[3], 10)]
+		return { version, isLatest: true }
 	}
+
+	const [upstreamRes, webRes] = await Promise.allSettled([fetchPinnedUpstream(), fetchLatestWaWebVersion(options)])
+	let result =
+		upstreamRes.status === 'fulfilled'
+			? upstreamRes.value
+			: { version: baileysVersion, isLatest: false, error: upstreamRes.reason }
+
+	if (webRes.status === 'fulfilled' && webRes.value?.isLatest) {
+		if (compareWaVersions(webRes.value.version, result.version) > 0) {
+			return { version: webRes.value.version, isLatest: true }
+		}
+	}
+
+	return compareWaVersions(baileysVersion, result.version) > 0
+		? { version: baileysVersion, isLatest: result.isLatest }
+		: result
 }
 
 export const fetchLatestWaWebVersion = async (options = {}) => {
@@ -310,7 +330,8 @@ export const fetchLatestWaWebVersion = async (options = {}) => {
 			'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 		}
 		const headers = { ...defaultHeaders, ...options.headers }
-		const response = await fetch('https://web.whatsapp.com/sw.js', { ...options, method: 'GET', headers })
+		const signal = options.signal ?? AbortSignal.timeout?.(4000)
+		const response = await fetch('https://web.whatsapp.com/sw.js', { ...options, method: 'GET', headers, signal })
 		if (!response.ok) throw new Boom(`Failed to fetch sw.js: ${response.statusText}`, { statusCode: response.status })
 		const data = await response.text()
 		const regex = /\\?"client_revision\\?":\s*(\d+)/
@@ -322,6 +343,34 @@ export const fetchLatestWaWebVersion = async (options = {}) => {
 	} catch (error) {
 		return { version: baileysVersion, isLatest: false, error }
 	}
+}
+
+let _cachedLiveVersion = null
+let _cachedLiveVersionAt = 0
+let _inFlightLiveVersion = null
+const LIVE_VERSION_TTL_MS = 15 * 60 * 1000
+
+export const getLiveWaWebVersion = async (options = {}) => {
+	const now = Date.now()
+	if (_cachedLiveVersion && now - _cachedLiveVersionAt < LIVE_VERSION_TTL_MS) {
+		return _cachedLiveVersion
+	}
+	if (!_inFlightLiveVersion) {
+		_inFlightLiveVersion = fetchLatestWaWebVersion(options)
+			.then(res => {
+				if (res?.isLatest && compareWaVersions(res.version, baileysVersion) >= 0) {
+					_cachedLiveVersion = res.version
+					_cachedLiveVersionAt = Date.now()
+					return res.version
+				}
+				return baileysVersion
+			})
+			.catch(() => _cachedLiveVersion || baileysVersion)
+			.finally(() => {
+				_inFlightLiveVersion = null
+			})
+	}
+	return _inFlightLiveVersion
 }
 
 export const generateMdTagPrefix = () => {

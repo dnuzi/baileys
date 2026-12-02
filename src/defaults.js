@@ -5,7 +5,7 @@ import { createLogger } from './foundation/logger.js'
 
 const logger = createLogger()
 
-const version = [2, 3000, 1056491763]
+const version = [2, 3000, 1056942037]
 
 export const UNAUTHORIZED_CODES = [401, 403, 419]
 export const BIZ_BOT_SUPPORT_PAYLOAD =
@@ -67,6 +67,7 @@ export const DEFAULT_CONNECTION_CONFIG = {
 	maxMsgRetryCount: 5,
 	fireInitQueries: true,
 	disableStickyRouting: false,
+	fetchLiveWaWebVersion: true,
 	auth: undefined,
 	markOnlineOnConnect: true,
 	syncFullHistory: true,

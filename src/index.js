@@ -128,7 +128,7 @@ const makeWASocket = config => {
 	const newConfig = {
 		...DEFAULT_CONNECTION_CONFIG,
 		...config,
-
+		_hasExplicitVersion: config?.version !== undefined,
 		logger: config?.logger ?? DEFAULT_CONNECTION_CONFIG.logger
 	}
 	applyPerformanceMode(newConfig, config)

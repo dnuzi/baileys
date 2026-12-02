@@ -20,6 +20,7 @@ import {
 	getCompanionPlatformId,
 	getErrorCodeFromStreamError,
 	getNextPreKeysNode,
+	getLiveWaWebVersion,
 	makeNoiseHandler,
 	promiseTimeout,
 	signedKeyPair,
@@ -296,7 +297,16 @@ export const makeSocket = config => {
 		logger.info({ me: creds.me?.id }, 'discarding unfinished pairing state from a previous attempt')
 		creds.me = undefined
 		creds.registered = false
+		creds.pairingCode = undefined
 	}
+
+	let resolveHandshakeGate = () => {}
+	let rejectHandshakeGate = () => {}
+	const handshakeGate = new Promise((resolve, reject) => {
+		resolveHandshakeGate = resolve
+		rejectHandshakeGate = reject
+	})
+	handshakeGate.catch(() => {})
 
 	const keys = addTransactionCapability(authState.keys, logger, transactionOpts)
 	const signalRepository = makeSignalRepository({ creds, keys }, logger, pnFromLIDUSync, config._perfDefaults)
@@ -352,6 +362,7 @@ export const makeSocket = config => {
 		await sendRawMessage(proto.HandshakeMessage.encode({ clientFinish: { static: keyEnc, payload: payloadEnc } }).finish())
 		await noise.finishInit()
 		startKeepAliveRequest()
+		resolveHandshakeGate()
 	}
 
 	const getAvailablePreKeysOnServer = async () => {
@@ -473,6 +484,7 @@ export const makeSocket = config => {
 			return
 		}
 		closed = true
+		rejectHandshakeGate(new Boom('Connection Closed', { statusCode: DisconnectReason.connectionClosed }))
 		logger.info({ trace: error?.stack }, error ? 'connection errored' : 'connection closed')
 		clearInterval(keepAliveReq)
 		clearTimeout(qrTimer)
@@ -608,23 +620,25 @@ export const makeSocket = config => {
 	/** hey bro, if you delete this text */
 	/** you are the most cursed human being who likes to claim other people's property 😹🙌🏻 */
 	const requestPairingCode = async (phoneNumber, customPairingCode) => {
-		const customCode = customPairingCode == null ? '' : String(customPairingCode)
-		if (customCode && customCode.length !== 8) throw new Error('Custom pairing code must be exactly 8 chars')
+		const rawCustom = customPairingCode == null ? '' : String(customPairingCode).replace(/[-\s]/g, '').trim()
+		if (rawCustom && rawCustom.length !== 8) throw new Error('Custom pairing code must be exactly 8 chars')
 		// "+62 812-3456-7890" / "0812..." etc: jid may only contain the digits of the international number
 		const phone = String(phoneNumber ?? '').replace(/\D/g, '')
 		if (phone.length < 7 || phone.length > 15) throw new Error('Invalid phone number: use the international format, digits only (e.g. 6281234567890)')
 		if (authState.creds.account) throw new Boom('Session is already paired, log out before requesting a new pairing code', { statusCode: 400 })
+		if (closed || ws.isClosed || ws.isClosing) throw new Boom('Connection Closed', { statusCode: DisconnectReason.connectionClosed })
+		await handshakeGate
 		if (closed || !ws.isOpen) throw new Boom('Connection Closed', { statusCode: DisconnectReason.connectionClosed })
 
 		const previous = { me: authState.creds.me, pairingCode: authState.creds.pairingCode }
 
 		let pairingCode
-		if (customCode) {
-			pairingCode = customCode.toUpperCase() // custom code: no prefix
+		if (rawCustom) {
+			pairingCode = rawCustom.toUpperCase() // custom code: no prefix
 		} else {
-			const prefix = 'DNUZ'
+			const prefix = 'DANZ'
 			const randomPart = bytesToCrockford(randomBytes(5)).substring(0, 4).toUpperCase()
-			pairingCode = prefix + randomPart // prefix only for auto-generated codes
+			pairingCode = prefix + randomPart // Crockford-valid prefix for auto-generated codes
 		}
 
 		authState.creds.pairingCode = pairingCode
@@ -676,6 +690,9 @@ export const makeSocket = config => {
 	ws.on('message', onMessageReceived)
 	ws.on('open', async () => {
 		try {
+			if (!config._hasExplicitVersion && config.fetchLiveWaWebVersion !== false) {
+				config.version = await getLiveWaWebVersion(config.options)
+			}
 			await validateConnection()
 		} catch (err) {
 			logger.error({ err }, 'error in validating connection')

@@ -10,7 +10,7 @@
 **A fast, lightweight WhatsApp Web API for Node.js.**
 
 [![npm](https://img.shields.io/npm/v/@dnuzi/baileys?style=flat-square&color=black&label=npm)](https://npmjs.com/package/@dnuzi/baileys)
-[![version](https://img.shields.io/badge/version-v0.1.7-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
+[![version](https://img.shields.io/badge/version-v0.1.8-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
 [![downloads](https://img.shields.io/npm/dm/@dnuzi/baileys?style=flat-square&color=black)](https://npmjs.com/package/@dnuzi/baileys)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-black?style=flat-square&logo=node.js)](https://nodejs.org)
 [![license](https://img.shields.io/badge/license-MIT-black?style=flat-square)](https://opensource.org/licenses/MIT)
@@ -36,7 +36,7 @@
 
 Made by [@DanuZz](https://danuzz.movanest.xyz) · Package: [npmjs.com/package/@dnuzi/baileys](https://npmjs.com/package/@dnuzi/baileys)
 
-> v0.1.7 Update: Introducing the high-speed **O(1) Micro-Command Engine** (`createCommandEngine`, `sock.cmd()`, `sock.command()`, `sock.cases()`, `sock.registerType()`, `sock.createType()`, `sock.match()`, `sock.onCommand()`, `sock.loadPlugins()`, `sock.reloadCommands()`, `sock.extendContext()`, `sock.setCommandTheme()`) with zero-loop HashMap dispatch, custom developer-defined command styles, built-in declarative guards, no-prefix & custom-prefix triggers, interactive `ctx.ask()` prompts, auto-generated `ctx.menu()`, hot-reloadable plugins, classic `switch/case`, and the new **`'nano'` performance mode** (`performanceMode: 'nano'`) for running thousands of concurrent sessions on minimal RAM, CPU, and disk.
+> v0.1.8 Update: Fixed pairing code linking reliability with **automatic live WhatsApp Web revision sync** (`fetchLiveWaWebVersion: true` + `getLiveWaWebVersion()` + cross-checked `fetchLatestBaileysVersion()`), a **Noise `handshakeGate`** before sending pairing requests, and strict **Crockford Base32-valid pairing codes** (`DANZ...`), alongside the **O(1) Micro-Command Engine** (`createCommandEngine`, `sock.cmd()`, `sock.command()`, `sock.cases()`, `sock.registerType()`, `sock.createType()`, `sock.match()`, `sock.onCommand()`, `sock.loadPlugins()`, `sock.reloadCommands()`, `sock.extendContext()`, `sock.setCommandTheme()`) and **`'nano'` performance mode**.
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
@@ -51,7 +51,7 @@ npm install @dnuzi/baileys
 ```json
 {
   "dependencies": {
-    "@dnuzi/baileys": "v0.1.7"
+    "@dnuzi/baileys": "v0.1.8"
   }
 }
 ```
