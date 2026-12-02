@@ -10,7 +10,7 @@
 **A fast, lightweight WhatsApp Web API for Node.js.**
 
 [![npm](https://img.shields.io/npm/v/@dnuzi/baileys?style=flat-square&color=black&label=npm)](https://npmjs.com/package/@dnuzi/baileys)
-[![version](https://img.shields.io/badge/version-v0.1.6-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
+[![version](https://img.shields.io/badge/version-v0.1.7-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
 [![downloads](https://img.shields.io/npm/dm/@dnuzi/baileys?style=flat-square&color=black)](https://npmjs.com/package/@dnuzi/baileys)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-black?style=flat-square&logo=node.js)](https://nodejs.org)
 [![license](https://img.shields.io/badge/license-MIT-black?style=flat-square)](https://opensource.org/licenses/MIT)
@@ -36,7 +36,7 @@
 
 Made by [@DanuZz](https://danuzz.movanest.xyz) · Package: [npmjs.com/package/@dnuzi/baileys](https://npmjs.com/package/@dnuzi/baileys)
 
-> v0.1.6 Update: Major stability & protocol update syncing WhatsApp Web version (`[2, 3000, 1056491763]`) and `WIN_HYBRID` platform mapping, preserving live `sock.user` & `connectionHealth` getters across all socket wrappers, restoring full button & interactive message support (`buttons`, `templateButtons`, `nativeFlow`, `interactiveButtons`, `cards`, `Button`, `Interactive`, `Carousel`), adding native Node HTTP/HTTPS streaming with automatic HTTP `Range` resume for 1.8GB+ media downloads, and fixing `a.whatsapp.net` placeholder media hosts.
+> v0.1.7 Update: Introducing the high-speed **O(1) Micro-Command Engine** (`createCommandEngine`, `sock.cmd()`, `sock.commands()`, `sock.match()`, `sock.onCommand()`, `sock.loadPlugins()`, `sock.reloadCommands()`) with zero-loop HashMap dispatch, built-in declarative guards (`groupOnly`, `adminOnly`, `botAdmin`, `ownerOnly`, `cooldown`, `args`, `typing`), interactive `ctx.ask()` prompts, auto-generated `ctx.menu()`, hot-reloadable folder plugins, and single-instance multi-session support (`engine.attach(sock)`) alongside full `case/break` compatibility.
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
@@ -51,7 +51,7 @@ npm install @dnuzi/baileys
 ```json
 {
   "dependencies": {
-    "@dnuzi/baileys": "v0.1.6"
+    "@dnuzi/baileys": "v0.1.7"
   }
 }
 ```
@@ -156,6 +156,70 @@ start()
 | `disableStickyRouting` | `false` | `true` stops sending `ED` in the URL and the `sticky_routing` cookie |
 | `waWebSocketUrl` | `wss://web.whatsapp.com/ws/chat` | Custom endpoint only |
 | `logger` | built-in | Any pino-style logger |
+
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
+
+## 🚀 O(1) Micro-Command Engine (Multi-Session & Plugin Ready)
+
+Built for both single bots and multi-session hosting scripts (`1,000–10,000+` sessions on low RAM). Compile commands once into a shared O(1) HashMap with built-in guards, `ctx.ask()` prompts, hot-reloadable plugins, and full `switch/case` support:
+
+```javascript
+import makeWASocket, { createCommandEngine } from '@dnuzi/baileys'
+
+// Share ONE engine instance across 1 or 10,000+ sockets (zero per-session duplicate plugins)
+const engine = createCommandEngine({
+  prefixes: ['.', '!', '/'],
+  owners: ['94771234567']
+})
+
+// Style A: Declarative Micro-Command
+engine.cmd('kick', {
+  aliases: ['remove', 'out'],
+  category: 'group',
+  desc: 'Remove a member from group',
+  groupOnly: true,
+  adminOnly: true,
+  botAdmin: true,
+  cooldown: '5s',
+  typing: true,
+  args: ['target'],
+  async run(ctx) {
+    const target = ctx.mentioned[0] || ctx.quoted?.sender || await ctx.ask('Tag the user to kick:')
+    await ctx.sock.groupParticipantsUpdate(ctx.chat, [target], 'remove')
+    await ctx.react('✅')
+  }
+})
+
+// Style B: Compact Command Table
+engine.commands({
+  ping: (ctx) => ctx.reply(`🏓 Pong! (${ctx.pingMs}ms)`),
+  menu: {
+    aliases: ['help', 'm'],
+    cooldown: '3s',
+    run: (ctx) => ctx.reply(ctx.menu()) // auto-generated categorized menu
+  }
+})
+
+// Style C: Regex / Predicate Triggers
+engine.match(/https?:\/\/(vm\.|www\.)?tiktok\.com\/\S+/i, async (ctx) => {
+  await ctx.react('⏳')
+})
+
+// Style D: Classic switch/case support
+engine.onCommand(async (ctx) => {
+  switch (ctx.command) {
+    case 'id':
+      await ctx.reply(ctx.chat)
+      break
+  }
+})
+
+// Hot-reloadable folder plugins (zero session disconnects!)
+await engine.loadPlugins('./plugins', { watch: true })
+
+// Attach any connected socket (or use sock.cmd / sock.commands directly)
+engine.attach(sock, { sessionId: 'user_1' })
+```
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 

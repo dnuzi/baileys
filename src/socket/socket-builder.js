@@ -7,6 +7,7 @@
 import crypto from 'crypto'
 import { makeCommunitiesSocket } from './business-communities.js'
 import { extendSocket } from '../foundation/socket-utils.js'
+import { createCommandEngine } from '../foundation/command-engine.js'
 import {
     buildDispatch, buildPlugins, norm, handleGroupStatus, handleStatusMention,
     handlePollResult, handleNativeFlow, PRIMITIVE_SHORTCUTS, HANDLER_SHORTCUTS,
@@ -108,6 +109,28 @@ export const makeMessageBuilderSocket = (config) => {
         if (!provided.length) throw new Error('sendStatus requires statusJidList')
         return result.sendMessage('status@broadcast', { ...content, status: true }, { ...options, broadcast: true, statusJidList: provided })
     }
+
+    // Lazy O(1) Command Engine integration (zero memory overhead when unused)
+    let _cmdEngine = null
+    const getEngine = () => {
+        if (!_cmdEngine) {
+            _cmdEngine = createCommandEngine(config.commandEngineOptions || {})
+            _cmdEngine.attach(result)
+        }
+        return _cmdEngine
+    }
+    result.useCommandEngine = engine => {
+        if (!engine) return getEngine()
+        _cmdEngine = engine
+        engine.attach(result)
+        return result
+    }
+    result.cmd = (name, spec) => { getEngine().cmd(name, spec); return result }
+    result.commands = table => { getEngine().commands(table); return result }
+    result.match = (pattern, spec) => { getEngine().match(pattern, spec); return result }
+    result.onCommand = fn => { getEngine().onCommand(fn); return result }
+    result.loadPlugins = (dir, opts) => getEngine().loadPlugins(dir, opts)
+    result.reloadCommands = () => getEngine().reloadPlugins()
 
     // Attach AIRich methods and return fuzzy-proxy-wrapped result
     return attachAIRich(result, config)
