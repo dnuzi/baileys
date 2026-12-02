@@ -15,7 +15,7 @@
 [![node](https://img.shields.io/badge/node-%E2%89%A518-black?style=flat-square&logo=node.js)](https://nodejs.org)
 [![license](https://img.shields.io/badge/license-MIT-black?style=flat-square)](https://opensource.org/licenses/MIT)
 
-[Install](#-install) · [Quick Start](#-quick-start) · [Performance](#-performance-optimization--latency-tuning) · [Messages](#-messages) · [Interactive](#-interactive-messages) · [AI Rich](#-ai-rich-messages) · [Calls](#-calls) · [Credits](#-credits)
+[Install](#-install) · [Quick Start](#-quick-start) · [Command Engine](#-o1-micro-command-engine-multi-session--plugin-ready) · [Performance](#-performance-optimization--latency-tuning) · [Messages](#-messages) · [Interactive](#-interactive-messages) · [AI Rich](#-ai-rich-messages) · [Calls](#-calls) · [Credits](#-credits)
 
 </div>
 
@@ -36,7 +36,7 @@
 
 Made by [@DanuZz](https://danuzz.movanest.xyz) · Package: [npmjs.com/package/@dnuzi/baileys](https://npmjs.com/package/@dnuzi/baileys)
 
-> v0.1.7 Update: Introducing the high-speed **O(1) Micro-Command Engine** (`createCommandEngine`, `sock.cmd()`, `sock.commands()`, `sock.match()`, `sock.onCommand()`, `sock.loadPlugins()`, `sock.reloadCommands()`) with zero-loop HashMap dispatch, built-in declarative guards (`groupOnly`, `adminOnly`, `botAdmin`, `ownerOnly`, `cooldown`, `args`, `typing`), interactive `ctx.ask()` prompts, auto-generated `ctx.menu()`, hot-reloadable folder plugins, and single-instance multi-session support (`engine.attach(sock)`) alongside full `case/break` compatibility.
+> v0.1.7 Update: Introducing the high-speed **O(1) Micro-Command Engine** (`createCommandEngine`, `sock.cmd()`, `sock.command()`, `sock.cases()`, `sock.registerType()`, `sock.createType()`, `sock.match()`, `sock.onCommand()`, `sock.loadPlugins()`, `sock.reloadCommands()`, `sock.extendContext()`, `sock.setCommandTheme()`) with zero-loop HashMap dispatch, custom developer-defined command styles, built-in declarative guards, no-prefix & custom-prefix triggers, interactive `ctx.ask()` prompts, auto-generated `ctx.menu()`, hot-reloadable plugins, classic `switch/case`, and the new **`'nano'` performance mode** (`performanceMode: 'nano'`) for running thousands of concurrent sessions on minimal RAM, CPU, and disk.
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
@@ -140,7 +140,7 @@ start()
 | Option | Default | What it does |
 |---|---|---|
 | `auth` | – | **Required.** The `state` from an auth helper |
-| `performanceMode` | `'balanced'` | Performance preset: `'balanced'` (safe defaults), `'high'` (aggressive caching & lowest latency), or `'low-memory'` (RAM-constrained environments) |
+| `performanceMode` | `'balanced'` | Performance preset: `'balanced'`, `'high'`, `'low-memory'`, or `'nano'` (ultra-minimal RAM/CPU/disk for 1,000–10,000+ sessions) |
 | `dedupTTL` | `30000` (ms) | Deduplication window for incoming message stanzas |
 | `dedupMax` | `2000` | Maximum messages tracked in deduplication buffer |
 | `groupMetadataCacheTTL` | `300000` (ms) | In-memory group metadata cache TTL |
@@ -205,19 +205,67 @@ engine.match(/https?:\/\/(vm\.|www\.)?tiktok\.com\/\S+/i, async (ctx) => {
   await ctx.react('⏳')
 })
 
-// Style D: Classic switch/case support
+// Style D: Classic switch/case & object cases
 engine.onCommand(async (ctx) => {
   switch (ctx.command) {
     case 'id':
       await ctx.reply(ctx.chat)
       break
+    default:
+      return false
   }
 })
 
-// Hot-reloadable folder plugins (zero session disconnects!)
+engine.cases({
+  'info|about': (ctx) => ctx.reply('Bot Info'),
+  'ban|kickuser': { groupOnly: true, adminOnly: true, run: async (ctx) => ctx.react('✅') }
+})
+
+// Style E: Fluent Chainable Builder DSL
+engine.command('warn')
+  .alias('w')
+  .category('moderation')
+  .group()
+  .admin()
+  .cooldown('10s')
+  .run(async (ctx) => ctx.reply('⚠️ Warned!'))
+
+// Style F: Plugin Adapters & No-Prefix / Custom Prefix
+engine.cmd({ command: ['status', 'st'], tags: ['info'], help: ['status'], noPrefix: true, exec: (ctx) => ctx.reply('Online ✅') })
+engine.cmd({ on: 'vip', only: ['group', 'owner'], customPrefix: '#', do: (ctx) => ctx.reply('👑 VIP!') })
+
+// Style G: Define YOUR OWN Custom Command Type & Style
+const myStyle = engine.createType('anime', {
+  detect: (raw) => 'trigger' in raw && 'action' in raw,
+  parse: (raw) => ({
+    name: raw.trigger,
+    aliases: raw.aka,
+    category: raw.menu || 'anime',
+    desc: raw.info,
+    only: raw.rules,
+    cooldown: raw.wait,
+    run: raw.action
+  })
+})
+
+myStyle({
+  trigger: 'waifu',
+  aka: ['w'],
+  rules: 'group',
+  wait: '5s',
+  action: async (ctx) => ctx.reply('✨ Custom style triggered!')
+})
+
+// Customize context & guard/menu theme
+engine.extendContext((ctx) => ({ styledReply: (msg) => ctx.reply(`✦ ${msg}`) }))
+engine.setTheme({
+  onGuardFail: async (ctx, reason, { message }) => ctx.reply(`🛡️ [${reason}] ${message}`)
+})
+
+// Hot-reloadable folder plugins (supports all built-in + custom types, zero disconnects!)
 await engine.loadPlugins('./plugins', { watch: true })
 
-// Attach any connected socket (or use sock.cmd / sock.commands directly)
+// Attach any connected socket (or use sock.cmd / sock.command / sock.cases directly)
 engine.attach(sock, { sessionId: 'user_1' })
 ```
 
@@ -234,7 +282,7 @@ You can select a performance mode when initializing your socket:
 ```javascript
 const sock = makeWASocket({
   auth: state,
-  performanceMode: 'high' // 'balanced' | 'high' | 'low-memory'
+  performanceMode: 'high' // 'balanced' | 'high' | 'low-memory' | 'nano'
 })
 ```
 
@@ -243,6 +291,7 @@ const sock = makeWASocket({
 | `'balanced'` *(default)* | General Bots | Safe, backward-compatible defaults. In-memory group metadata caching (5 min), message deduplication (30s window), request coalescing, and safe event isolation. |
 | `'high'` | Ultra-fast Response Bots | Maximum throughput and lowest latency. Extended caching (15 min group cache, 60s dedup), aggressive request coalescing, enlarged signal cache, and zero-overhead lazy logging. |
 | `'low-memory'` | VPS / Embedded (≤512MB RAM) | Compact cache bounds (100 groups, 500 messages, 2 min TTL) with aggressive garbage collection. |
+| `'nano'` | Multi-Session Hosting (1,000–10,000+ bots, 512MB–1GB RAM) | Ultra-tiny cache bounds (24 groups, 64 dedup, 32 signal keys), zero background sweep timers (`lazySweep`), disables heavy history/init sync, recent message retry cache & presence on connect by default. |
 
 ### 🛠️ Core Optimization Architecture
 

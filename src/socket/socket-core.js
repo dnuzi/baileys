@@ -299,7 +299,7 @@ export const makeSocket = config => {
 	}
 
 	const keys = addTransactionCapability(authState.keys, logger, transactionOpts)
-	const signalRepository = makeSignalRepository({ creds, keys }, logger, pnFromLIDUSync)
+	const signalRepository = makeSignalRepository({ creds, keys }, logger, pnFromLIDUSync, config._perfDefaults)
 	let lastDateRecv
 	let epoch = 1
 	let keepAliveReq

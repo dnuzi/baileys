@@ -79,22 +79,29 @@ export const makeMessagesRecvSocket = (config) => {
 
     const retryMutex = makeMutex();
 
+    const perfDefaults = config._perfDefaults || {};
     const msgRetryCache = config.msgRetryCounterCache ||
         new Cache({
-            max: 8192,
+            max: perfDefaults.msgRetryCacheMax ?? 8192,
             stdTTL: DEFAULT_CACHE_TTLS.MSG_RETRY,
-            useClones: false
+            useClones: false,
+            lazySweep: !!perfDefaults.lazySweep
         });
     const callOfferCache = config.callOfferCache ||
         new Cache({
-            max: 2048,
+            max: perfDefaults.callOfferCacheMax ?? 2048,
             stdTTL: DEFAULT_CACHE_TTLS.CALL_OFFER,
-            useClones: false
+            useClones: false,
+            lazySweep: !!perfDefaults.lazySweep
         });
 
-    const identityAssertDebounce = new Cache({ stdTTL: 5, max: 1000, useClones: false });
+    const identityAssertDebounce = new Cache({
+        stdTTL: 5,
+        max: perfDefaults.identityDebounceMax ?? 1000,
+        useClones: false,
+        lazySweep: !!perfDefaults.lazySweep
+    });
 
-    const perfDefaults = config._perfDefaults || {};
     const dedupTTL = config.dedupTTL ?? perfDefaults.dedupTTL ?? 30000;
     const dedupMax = config.dedupMax ?? perfDefaults.dedupMax ?? 2000;
     const messageDeduplicator = config.messageDeduplicator || new MessageDeduplicator({ ttlMs: dedupTTL, max: dedupMax });

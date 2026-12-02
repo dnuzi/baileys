@@ -89,6 +89,7 @@ export const DEFAULT_CONNECTION_CONFIG = {
 	 * - 'balanced'   (default) – safe, backward-compatible, moderate caching
 	 * - 'high'       – aggressive caching & coalescing, still RAM-bounded
 	 * - 'low-memory' – small caches, frequent eviction
+	 * - 'nano'       – ultra-minimal RAM/CPU/disk footprint for massive multi-session bots
 	 */
 	performanceMode: 'balanced'
 }

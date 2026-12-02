@@ -114,7 +114,11 @@ export const makeMessageBuilderSocket = (config) => {
     let _cmdEngine = null
     const getEngine = () => {
         if (!_cmdEngine) {
-            _cmdEngine = createCommandEngine(config.commandEngineOptions || {})
+            _cmdEngine = createCommandEngine({
+                cooldownCacheMax: config._perfDefaults?.cooldownCacheMax,
+                lazySweep: !!config._perfDefaults?.lazySweep,
+                ...(config.commandEngineOptions || {})
+            })
             _cmdEngine.attach(result)
         }
         return _cmdEngine
@@ -126,9 +130,15 @@ export const makeMessageBuilderSocket = (config) => {
         return result
     }
     result.cmd = (name, spec) => { getEngine().cmd(name, spec); return result }
-    result.commands = table => { getEngine().commands(table); return result }
+    result.command = name => getEngine().command(name)
+    result.commands = (table, sharedMeta) => { getEngine().commands(table, sharedMeta); return result }
+    result.cases = (table, sharedMeta) => { getEngine().cases(table, sharedMeta); return result }
     result.match = (pattern, spec) => { getEngine().match(pattern, spec); return result }
     result.onCommand = fn => { getEngine().onCommand(fn); return result }
+    result.registerType = (name, adapter) => { getEngine().registerType(name, adapter); return result }
+    result.createType = (name, adapter) => getEngine().createType(name, adapter)
+    result.extendContext = ext => { getEngine().extendContext(ext); return result }
+    result.setCommandTheme = theme => { getEngine().setTheme(theme); return result }
     result.loadPlugins = (dir, opts) => getEngine().loadPlugins(dir, opts)
     result.reloadCommands = () => getEngine().reloadPlugins()
 

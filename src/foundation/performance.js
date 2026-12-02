@@ -62,30 +62,76 @@ export const PERFORMANCE_MODE_DEFAULTS = {
 		lazyLogging: true,
 		signalCacheMax: 256,
 		signalCacheTTL: 2 * 60 * 1000
+	},
+
+	/**
+	 * nano — ultra-minimal RAM, CPU & disk footprint for 1,000–10,000+ concurrent
+	 * mini-bot sessions on 512MB–1GB RAM hosts. Disables background sweep timers,
+	 * caps every per-socket cache tightly, and disables heavy history/init sync by default.
+	 */
+	nano: {
+		groupMetadataCacheTTL: 60 * 1000,           // 60 s
+		groupMetadataCacheMax: 24,
+		contactCacheTTL: 2 * 60 * 1000,
+		contactCacheMax: 48,
+		dedupTTL: 10 * 1000,                        // 10 s
+		dedupMax: 64,
+		msgRetryCacheMax: 64,
+		callOfferCacheMax: 32,
+		userDevicesCacheMax: 64,
+		placeholderResendCacheMax: 64,
+		identityDebounceMax: 64,
+		lidMappingCacheMax: 256,
+		migratedSessionCacheMax: 256,
+		signalCacheMax: 32,
+		signalCacheTTL: 60 * 1000,
+		cooldownCacheMax: 512,
+		coalescingEnabled: true,
+		lazyLogging: true,
+		lazySweep: true,
+		syncFullHistory: false,
+		fireInitQueries: false,
+		enableRecentMessageCache: false,
+		markOnlineOnConnect: false,
+		linkPreviewImageThumbnailWidth: 0
 	}
 }
 
 /**
  * Returns the performance preset for a given mode, falling back to 'balanced'.
- * @param {'balanced'|'high'|'low-memory'|string} mode
+ * @param {'balanced'|'high'|'low-memory'|'nano'|string} mode
  * @returns {object}
  */
 export function getPerformanceModeDefaults(mode) {
 	return PERFORMANCE_MODE_DEFAULTS[mode] ?? PERFORMANCE_MODE_DEFAULTS.balanced
 }
 
+const SOCKET_FLAG_KEYS = [
+	'syncFullHistory',
+	'fireInitQueries',
+	'enableRecentMessageCache',
+	'markOnlineOnConnect',
+	'linkPreviewImageThumbnailWidth'
+]
+
 /**
  * Merges performance-mode defaults into the config passed to makeWASocket.
  * Only fills in keys that are NOT already explicitly set by the caller.
  *
- * @param {object} config  - raw makeWASocket config
- * @returns {object}       - enriched config (same reference, mutated in place)
+ * @param {object} config     - merged makeWASocket config
+ * @param {object} [rawConfig] - original caller config before defaults
+ * @returns {object}          - enriched config (same reference, mutated in place)
  */
-export function applyPerformanceMode(config) {
+export function applyPerformanceMode(config, rawConfig = null) {
 	const mode = config.performanceMode ?? 'balanced'
 	const defaults = getPerformanceModeDefaults(mode)
 	config._perfMode = mode
 	config._perfDefaults = defaults
+	for (const key of SOCKET_FLAG_KEYS) {
+		if (key in defaults && (!rawConfig || rawConfig[key] === undefined)) {
+			config[key] = defaults[key]
+		}
+	}
 	return config
 }
 

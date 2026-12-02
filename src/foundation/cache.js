@@ -6,7 +6,7 @@ export class Cache {
 		this.dispose = options.dispose || (() => {})
 		this._store = new Map()
 
-		if (this.ttl > 0) {
+		if (this.ttl > 0 && !options.lazySweep) {
 			// Adaptive sweep interval:
 			// - Short TTL (<= 60s): sweep every 30-60s
 			// - Medium TTL (<= 30m): sweep every 1-7.5m (ttl / 4)

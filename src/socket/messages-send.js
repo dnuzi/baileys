@@ -63,11 +63,13 @@ export const makeMessagesSocket = (config) => {
     const { ev, authState, messageMutex, signalRepository, upsertMessage, query, fetchPrivacySettings, sendNode, groupMetadata, groupToggleEphemeral, registerSocketEndHandler } = sock;
     const getLIDForPN = signalRepository.lidMapping.getLIDForPN.bind(signalRepository.lidMapping);
 
+    const perfDefaults = config._perfDefaults || {};
     const inFlightTcTokenIssuance = new Set();
     const userDevicesCache = config.userDevicesCache ||
         new Cache({
             ttl: DEFAULT_CACHE_TTLS.USER_DEVICES * 1000,
-            max: 1000
+            max: perfDefaults.userDevicesCacheMax ?? 1000,
+            lazySweep: !!perfDefaults.lazySweep
         });
 
     const devicesMutex = makeMutex();

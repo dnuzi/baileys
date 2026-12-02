@@ -6,8 +6,13 @@ import { isHostedLidUser, isHostedPnUser, isLidUser, isPnUser, jidDecode, jidNor
 import { SenderKeyName, SenderKeyRecord, GroupCipher, GroupSessionBuilder, SenderKeyDistributionMessage } from './signal-group.js'
 
 export class LIDMappingStore {
-	constructor(keys, logger, pnToLIDFunc) {
-		this.mappingCache = new Cache({ ttl: 3 * 24 * 60 * 60 * 1000, max: 5000, updateAgeOnGet: true })
+	constructor(keys, logger, pnToLIDFunc, perfDefaults = {}) {
+		this.mappingCache = new Cache({
+			ttl: 3 * 24 * 60 * 60 * 1000,
+			max: perfDefaults.lidMappingCacheMax ?? 5000,
+			updateAgeOnGet: true,
+			lazySweep: !!perfDefaults.lazySweep
+		})
 		this.inflightLIDLookups = new Map()
 		this.inflightPNLookups = new Map()
 		this.keys = keys
@@ -277,11 +282,16 @@ function extractIdentityFromPkmsg(ciphertext) {
 	}
 }
 
-export function makeLibSignalRepository(auth, logger, pnToLIDFunc) {
-	const lidMapping = new LIDMappingStore(auth.keys, logger, pnToLIDFunc)
-	const storage = signalStorage(auth, lidMapping)
+export function makeLibSignalRepository(auth, logger, pnToLIDFunc, perfDefaults = {}) {
+	const lidMapping = new LIDMappingStore(auth.keys, logger, pnToLIDFunc, perfDefaults)
+	const storage = signalStorage(auth, lidMapping, perfDefaults)
 	const parsedKeys = auth.keys
-	const migratedSessionCache = new Cache({ ttl: 3 * 24 * 60 * 60 * 1000, max: 5000, updateAgeOnGet: true })
+	const migratedSessionCache = new Cache({
+		ttl: 3 * 24 * 60 * 60 * 1000,
+		max: perfDefaults.migratedSessionCacheMax ?? 5000,
+		updateAgeOnGet: true,
+		lazySweep: !!perfDefaults.lazySweep
+	})
 
 	const ensureSenderKeyAndCreateSkdm = async (group, meId) => {
 		const senderName = jidToSignalSenderKeyName(group, meId)
@@ -530,8 +540,12 @@ const jidToSignalProtocolAddress = jid => {
 
 const jidToSignalSenderKeyName = (group, user) => new SenderKeyName(group, jidToSignalProtocolAddress(user))
 
-function signalStorage({ creds, keys }, lidMapping) {
-	const senderKeyCache = new Cache({ max: 1000, ttl: 5 * 60 * 1000 })
+function signalStorage({ creds, keys }, lidMapping, perfDefaults = {}) {
+	const senderKeyCache = new Cache({
+		max: perfDefaults.signalCacheMax ?? 1000,
+		ttl: perfDefaults.signalCacheTTL ?? (5 * 60 * 1000),
+		lazySweep: !!perfDefaults.lazySweep
+	})
 
 	const resolveLIDSignalAddress = async id => {
 		if (id.includes('.')) {

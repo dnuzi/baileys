@@ -68,7 +68,12 @@ export const makeChatsSocket = config => {
 	const historySyncStatus = { initialBootstrapComplete: false, recentSyncComplete: false }
 	let historySyncPausedTimeout
 	const blockedCollections = new Set()
-	const placeholderResendCache = config.placeholderResendCache || new Cache({ ttl: DEFAULT_CACHE_TTLS.MSG_RETRY * 1000 })
+	const perfDefaults = config._perfDefaults || {}
+	const placeholderResendCache = config.placeholderResendCache || new Cache({
+		ttl: DEFAULT_CACHE_TTLS.MSG_RETRY * 1000,
+		max: config.placeholderResendCacheMax ?? perfDefaults.placeholderResendCacheMax ?? Infinity,
+		lazySweep: !!perfDefaults.lazySweep
+	})
 
 	const getAppStateSyncKey = async keyId => {
 		const { [keyId]: key } = await authState.keys.get('app-state-sync-key', [keyId])

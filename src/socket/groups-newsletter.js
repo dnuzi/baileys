@@ -81,7 +81,7 @@ export const makeGroupsSocket = config => {
 	const perfDefaults = config._perfDefaults || {}
 	const groupCacheTTL = config.groupMetadataCacheTTL ?? perfDefaults.groupMetadataCacheTTL ?? (5 * 60 * 1000)
 	const groupCacheMax = config.groupMetadataCacheMax ?? perfDefaults.groupMetadataCacheMax ?? 500
-	const groupMetadataCache = config.groupMetadataCache || new Cache({ ttl: groupCacheTTL, max: groupCacheMax })
+	const groupMetadataCache = config.groupMetadataCache || new Cache({ ttl: groupCacheTTL, max: groupCacheMax, lazySweep: !!perfDefaults.lazySweep })
 	const groupCoalescer = new RequestCoalescer()
 
 	const groupQuery = async (jid, type, content) => query({ tag: 'iq', attrs: { type, xmlns: 'w:g2', to: jid }, content })
