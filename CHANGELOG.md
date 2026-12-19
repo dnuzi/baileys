@@ -1,0 +1,67 @@
+# Changelog
+
+All notable changes to **`@dnuzi/baileys`** are documented in this file.
+
+## [0.1.9] - 2026-12-19
+
+### Added
+- **Sticker Audio** (`src/utils/sticker-audio.js`): Send stickers with embedded audio (`audioStickerMessage` + `stickerMessage.audioMessage`). Exports `sendStickerAudio`, `patchAudioStickerProto`, `addWebpExif`, `convertImageToWebp`, `convertVideoToWebp`, `prepareStickerAudio`, `isWebpBuffer`, `isAnimatedWebp`, `webpSize`, plus `sock.sendStickerAudio()` and `sock.sendMessage(jid, { stickerAudio })`.
+- **Sticker React** (`src/utils/sticker-react.js`): Stack sticker reactions via `messageAssociation` (type `11`) with JSON-safe slot serialization. Exports `sendStickerReact`, `packStickerReact`, `unpackStickerReact`, `extractStickerReactNode`, `createStickerReactStore`, plus `sock.sendStickerReact()` and `sock.sendMessage(jid, { stickerReact })`.
+- **View-Once Decrypt** (`src/utils/view-once.js`): Unwrap, cache, and decrypt view-once images, videos, PTV round videos, voice notes, and text messages. Exports `decryptViewOnce`, `extractViewOnceMedia`, `isViewOnceMessage`, `createViewOnceCache`, `enableAndroidLogin`, `VIEW_ONCE_WRAPPERS`, `VIEW_ONCE_TYPES`.
+- Added per-socket `androidLogin` (default `true`) and `cacheViewOnce` (default `true`, automatically `false` in `'nano'` mode) connection options.
+
+### Removed
+- Removed `checkStatusWA` (`src/utils/check-status.js`).
+
+## [0.1.8] - 2026-12-02
+
+### Fixed
+- Resolved live WhatsApp Web version automatically (`fetchLiveWaWebVersion: true` / `getLiveWaWebVersion()`).
+- Added Noise `handshakeGate` before sending pairing requests.
+- Enforced Crockford Base32-valid pairing codes for reliable linking.
+
+### Added
+- Custom command styles, `'nano'` performance mode, and rainbow startup UI.
+
+## [0.1.7] - 2026-11-28
+
+### Added
+- Built-in **O(1) Micro-Command Engine** (`createCommandEngine`, `sock.cmd()`, `sock.command()`, `sock.cases()`, `sock.match()`, `sock.loadPlugins()`, `sock.reloadCommands()`, `sock.extendContext()`, `sock.setCommandTheme()`).
+
+## [0.1.6] - 2026-11-20
+
+### Changed
+- Version bump and runtime verification updates.
+
+## [0.1.5] - 2026-11-18
+
+### Fixed
+- Updated WA Web version and `WIN_HYBRID` handshake.
+- Preserved socket getters across wrappers.
+- Restored buttons and interactive message sending.
+
+### Added
+- Resumable large media downloads.
+
+## [0.1.4] - 2026-11-15
+
+### Added
+- WhatsApp chat theme settings (`setChatTheme`, `setChatThemeColor`, `CHAT_THEMES`).
+- Stealth device targeting (`participant`, `isSecret`, `protected`).
+
+## [0.1.3] - 2026-11-14
+
+### Added
+- Per-type auth routing (`useKeyvAuthState`).
+- Advanced polls, AI Rich messages, status/stories, newsletter/channels, comments, fake quoted messages, and privacy controls.
+
+## [0.1.1] - 2026-10-28
+
+### Fixed
+- Fixed blank video stream on answered VoIP video calls by packetizing NALUs individually.
+- Optimized CPU and RAM consumption and added CommonJS require compatibility.
+
+## [0.1.0] - 2026-10-22
+
+### Added
+- Optimized message pipeline with deduplication, request coalescing, in-memory group metadata caching, and event emitter fault isolation.

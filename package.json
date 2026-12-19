@@ -4,7 +4,14 @@
   "description": "WhatsApp Web API Library Modification By DanuZz.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/dnuzi"
+    "url": "git+https://github.com/dnuzi/baileys.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dnuzi/baileys/issues"
+  },
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/dnuzi"
   },
   "keywords": [
       "whatsapp",
