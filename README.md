@@ -10,7 +10,7 @@
 **A fast, lightweight WhatsApp Web API for Node.js.**
 
 [![npm](https://img.shields.io/npm/v/@dnuzi/baileys?style=flat-square&color=black&label=npm)](https://npmjs.com/package/@dnuzi/baileys)
-[![version](https://img.shields.io/badge/version-v0.1.9-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
+[![version](https://img.shields.io/badge/version-v0.2.0-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
 [![downloads](https://img.shields.io/npm/dm/@dnuzi/baileys?style=flat-square&color=black)](https://npmjs.com/package/@dnuzi/baileys)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-black?style=flat-square&logo=node.js)](https://nodejs.org)
 [![license](https://img.shields.io/badge/license-MIT-black?style=flat-square)](https://opensource.org/licenses/MIT)
@@ -36,7 +36,7 @@
 
 Made by [@DanuZz](https://danuzz.movanest.xyz) · Package: [npmjs.com/package/@dnuzi/baileys](https://npmjs.com/package/@dnuzi/baileys)
 
-> v0.1.9 Update: Added built-in **Sticker Audio** (`sock.sendStickerAudio`, `patchAudioStickerProto`, `addWebpExif`), **Sticker React** (`sock.sendStickerReact`, `packStickerReact`, `createStickerReactStore`), and **View-Once Decrypt** (`sock.decryptViewOnce`, `extractViewOnceMedia`, `androidLogin`, `cacheViewOnce`) features. Removed `checkStatusWA`.
+> v0.2.0 Update: Published with **npm Provenance** (built and signed on GitHub Actions via `.github/workflows/publish.yml`). Includes **Sticker Audio** (`sock.sendStickerAudio`), **Sticker React** (`sock.sendStickerReact`), and **View-Once Decrypt** (`sock.decryptViewOnce`, `androidLogin`, `cacheViewOnce`). Removed `checkStatusWA`.
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
@@ -51,7 +51,7 @@ npm install @dnuzi/baileys
 ```json
 {
   "dependencies": {
-    "@dnuzi/baileys": "v0.1.9"
+    "@dnuzi/baileys": "v0.2.0"
   }
 }
 ```

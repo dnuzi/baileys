@@ -2,6 +2,12 @@
 
 All notable changes to **`@dnuzi/baileys`** are documented in this file.
 
+## [0.2.0] - 2026-12-19
+
+### Added
+- **Verified npm Provenance publishing** via GitHub Actions (`.github/workflows/publish.yml`) using `npm publish --provenance --access public` and OIDC signing (`id-token: write`).
+- Complete community & repository standards: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, Sponsor funding (`.github/FUNDING.yml`), Issue/PR templates, and Dependabot.
+
 ## [0.1.9] - 2026-12-19
 
 ### Added
