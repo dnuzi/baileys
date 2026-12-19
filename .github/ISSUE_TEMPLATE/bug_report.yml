@@ -1,0 +1,44 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in @dnuzi/baileys
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please fill out the details below so we can reproduce and fix it quickly.
+  - type: input
+    id: version
+    attributes:
+      label: "@dnuzi/baileys version"
+      placeholder: "e.g. 0.1.9"
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: "Node.js version"
+      placeholder: "e.g. v20.18.0"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: "Describe the bug"
+      description: A clear and concise description of what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: "Steps to reproduce"
+      description: Minimal code snippet or steps to reproduce the issue.
+      render: javascript
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Error logs / stack trace"
+      description: Paste any relevant console output (please remove session keys and tokens!).
+      render: text

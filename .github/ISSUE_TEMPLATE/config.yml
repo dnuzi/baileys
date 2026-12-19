@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: GitHub Discussions
+    url: https://github.com/dnuzi/baileys/discussions
+    about: Ask questions and share bots built with @dnuzi/baileys.
+  - name: Developer Website
+    url: https://www.dnuz.top
+    about: Visit DanuZz's official website and updates.
