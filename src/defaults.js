@@ -86,6 +86,15 @@ export const DEFAULT_CONNECTION_CONFIG = {
 	cachedGroupMetadata: async () => undefined,
 	makeSignalRepository: makeLibSignalRepository,
 	/**
+	 * Log in as an Android phone device (without affecting pairing) so WhatsApp delivers view-once media keys.
+	 */
+	androidLogin: true,
+	/**
+	 * Cache incoming view-once messages (keys only, no media bytes) so replies can still be decrypted.
+	 * Defaults to true except in 'nano' performance mode.
+	 */
+	cacheViewOnce: undefined,
+	/**
 	 * Performance mode preset.
 	 * - 'balanced'   (default) – safe, backward-compatible, moderate caching
 	 * - 'high'       – aggressive caching & coalescing, still RAM-bounded

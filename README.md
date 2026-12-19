@@ -10,7 +10,7 @@
 **A fast, lightweight WhatsApp Web API for Node.js.**
 
 [![npm](https://img.shields.io/npm/v/@dnuzi/baileys?style=flat-square&color=black&label=npm)](https://npmjs.com/package/@dnuzi/baileys)
-[![version](https://img.shields.io/badge/version-v0.1.8-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
+[![version](https://img.shields.io/badge/version-v0.1.9-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
 [![downloads](https://img.shields.io/npm/dm/@dnuzi/baileys?style=flat-square&color=black)](https://npmjs.com/package/@dnuzi/baileys)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-black?style=flat-square&logo=node.js)](https://nodejs.org)
 [![license](https://img.shields.io/badge/license-MIT-black?style=flat-square)](https://opensource.org/licenses/MIT)
@@ -36,7 +36,7 @@
 
 Made by [@DanuZz](https://danuzz.movanest.xyz) · Package: [npmjs.com/package/@dnuzi/baileys](https://npmjs.com/package/@dnuzi/baileys)
 
-> v0.1.8 Update: Fixed pairing code linking reliability with **automatic live WhatsApp Web revision sync** (`fetchLiveWaWebVersion: true` + `getLiveWaWebVersion()` + cross-checked `fetchLatestBaileysVersion()`), a **Noise `handshakeGate`** before sending pairing requests, and strict **Crockford Base32-valid pairing codes** (`DANZ...`), alongside the **O(1) Micro-Command Engine** (`createCommandEngine`, `sock.cmd()`, `sock.command()`, `sock.cases()`, `sock.registerType()`, `sock.createType()`, `sock.match()`, `sock.onCommand()`, `sock.loadPlugins()`, `sock.reloadCommands()`, `sock.extendContext()`, `sock.setCommandTheme()`) and **`'nano'` performance mode**.
+> v0.1.9 Update: Added built-in **Sticker Audio** (`sock.sendStickerAudio`, `patchAudioStickerProto`, `addWebpExif`), **Sticker React** (`sock.sendStickerReact`, `packStickerReact`, `createStickerReactStore`), and **View-Once Decrypt** (`sock.decryptViewOnce`, `extractViewOnceMedia`, `androidLogin`, `cacheViewOnce`) features. Removed `checkStatusWA`.
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
@@ -51,7 +51,7 @@ npm install @dnuzi/baileys
 ```json
 {
   "dependencies": {
-    "@dnuzi/baileys": "v0.1.8"
+    "@dnuzi/baileys": "v0.1.9"
   }
 }
 ```
@@ -154,6 +154,8 @@ start()
 | `defaultQueryTimeoutMs` | `60000` | Server request timeout |
 | `getMessage` | `undefined` | Return a stored message by key so retries and poll votes can be decrypted |
 | `disableStickyRouting` | `false` | `true` stops sending `ED` in the URL and the `sticky_routing` cookie |
+| `androidLogin` | `true` | Log in as Android (without changing pairing) so WhatsApp delivers view-once media keys |
+| `cacheViewOnce` | `true` (`false` in `'nano'`) | Cache incoming view-once message keys so replies can still be decrypted |
 | `waWebSocketUrl` | `wss://web.whatsapp.com/ws/chat` | Custom endpoint only |
 | `logger` | built-in | Any pino-style logger |
 
@@ -1013,32 +1015,96 @@ await sock.sendMessage(jid, { limitSharing: true })
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
-## 🔍 Check Number Status
+## 🔊 Sticker Audio
 
-Check whether a phone number is registered on WhatsApp, if it is banned, requires the official WhatsApp client, or get ban appeal status:
+Send stickers that play audio when tapped (uses `audioStickerMessage` + embedded `stickerMessage.audioMessage`). Requires `ffmpeg` on `PATH` (or `@ffmpeg-installer/ffmpeg` installed in your project).
 
 ```javascript
-import { checkStatusWA } from '@dnuzi/baileys'
+// Video -> animated sticker using the video's own sound
+await sock.sendStickerAudio(jid, {
+  video: { url: './clip.mp4' },
+  packname: 'My Pack',
+  author: 'DanuZz'
+})
 
-// Standalone check (no socket connection required)
-const result = await checkStatusWA('+1234567890')
-console.log(result)
-// {
-//   number: '+1234567890',
-//   status: 'banned',
-//   isBanned: true,
-//   isNeedOfficialWa: false,
-//   banInfo: {
-//     banType: 'PERMANENT',
-//     violationType: 'SPAM',
-//     canAppeal: true,
-//     appealToken: '...'
-//   }
-// }
+// Photo or WebP sticker + separate audio track
+await sock.sendStickerAudio(jid, {
+  image: { url: './photo.jpg' }, // or sticker: webpBuffer
+  audio: { url: './sound.mp3' },
+  packname: 'Sound Stickers',
+  author: 'DanuZz',
+  emojis: ['🔊']
+})
 
-// Or call directly from the socket instance
-const info = await sock.checkStatusWA('+1234567890')
+// Shorthand via sendMessage
+await sock.sendMessage(jid, {
+  stickerAudio: {
+    sticker: webpBuffer,
+    audio: audioBuffer
+  }
+})
 ```
+
+Exported helpers: `sendStickerAudio`, `patchAudioStickerProto`, `addWebpExif`, `convertImageToWebp`, `convertVideoToWebp`, `prepareStickerAudio`, `isWebpBuffer`, `isAnimatedWebp`, `webpSize`.
+
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
+
+## 🎭 Sticker React
+
+Stack sticker reactions on any message using `messageAssociation` (type `11`), and optionally serialize stickers into JSON-safe slots for persistence:
+
+```javascript
+import { packStickerReact, createStickerReactStore } from '@dnuzi/baileys'
+
+// React directly with a replied sticker message (or raw stickerMessage)
+await sock.sendStickerReact(chatJid, targetMsg.key, stickerMsg, 3, { delayMs: 350 })
+
+// Shorthand via sendMessage
+await sock.sendMessage(chatJid, {
+  stickerReact: { key: targetMsg.key, sticker: stickerMsg, count: 1 }
+})
+
+// Save stickers in reusable JSON-safe slots (max 20 by default)
+const store = createStickerReactStore({ maxSlots: 20 })
+const { slot } = store.set(1, stickerMsg) // or packStickerReact(stickerMsg)
+await sock.sendStickerReact(chatJid, targetMsg.key, store.get(slot), 5)
+
+// Persist slots anywhere
+const savedJson = store.toJSON()
+store.load(savedJson)
+```
+
+Exported helpers: `sendStickerReact`, `packStickerReact`, `unpackStickerReact`, `extractStickerReactNode`, `createStickerReactStore`.
+
+<p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
+
+## 👁️ View-Once Decrypt
+
+Decrypt and open view-once images, videos, round videos (`ptvMessage`), voice notes, and text messages. `androidLogin: true` is enabled by default so WhatsApp delivers view-once media keys, and `cacheViewOnce` stores incoming view-once keys (no media bytes) so replying to a view-once still works even if WhatsApp strips `mediaKey` from the quoted copy.
+
+```javascript
+import { isViewOnceMessage, extractViewOnceMedia } from '@dnuzi/baileys'
+
+sock.ev.on('messages.upsert', async ({ messages }) => {
+  for (const m of messages) {
+    if (!m.message) continue
+
+    // Check directly on an incoming view-once message
+    if (isViewOnceMessage(m)) {
+      const opened = await sock.decryptViewOnce(m)
+      // opened = { type, kind, node, key, caption, mimetype, ptt, buffer | text, content }
+
+      // Or decrypt & forward in one step
+      await sock.decryptViewOnce(m, { sendTo: m.key.remoteJid, quoted: m })
+    }
+
+    // Or pass a reply message quoting a view-once message (uses sock.viewOnceCache)
+    // const opened = await sock.decryptViewOnce(replyMsg, { type: 'stream' })
+  }
+})
+```
+
+Exported helpers: `decryptViewOnce`, `extractViewOnceMedia`, `isViewOnceMessage`, `createViewOnceCache`, `enableAndroidLogin`, `VIEW_ONCE_WRAPPERS`, `VIEW_ONCE_TYPES`.
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 

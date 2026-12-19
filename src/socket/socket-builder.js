@@ -19,6 +19,9 @@ import {
 import { attachAIRich } from '../foundation/ai-rich.js'
 import { generateMessageIDV2 } from '../utils/wa-protocol-core.js'
 import { generateWAMessageFromContent } from '../utils/message-compose.js'
+import { sendStickerAudio } from '../utils/sticker-audio.js'
+import { sendStickerReact } from '../utils/sticker-react.js'
+import { createViewOnceCache, decryptViewOnce, extractViewOnceMedia, isViewOnceMessage } from '../utils/view-once.js'
 
 const ALL_BUILDERS = [Button, Interactive, Carousel, Album, Poll, Payment, Order, Event, StickerPack, VerticalAlbum, GridImage, VideoGrid, A2UI]
 
@@ -57,6 +60,17 @@ export const makeMessageBuilderSocket = (config) => {
         // Chat theme shortcut
         if (content.chatTheme) {
             return result.setChatTheme(jid, content.chatTheme, options)
+        }
+
+        // Sticker Audio shortcut
+        if (content.stickerAudio) {
+            return sendStickerAudio(result, jid, content.stickerAudio)
+        }
+
+        // Sticker React shortcut
+        if (content.stickerReact) {
+            const { key, sticker, count, ...srOpts } = content.stickerReact
+            return sendStickerReact(result, jid, key, sticker, count, srOpts)
         }
 
         // Dispatch known builder keys (let raw proto interactiveMessage/carouselMessage pass cleanly if already formatted)
@@ -141,6 +155,31 @@ export const makeMessageBuilderSocket = (config) => {
     result.setCommandTheme = theme => { getEngine().setTheme(theme); return result }
     result.loadPlugins = (dir, opts) => getEngine().loadPlugins(dir, opts)
     result.reloadCommands = () => getEngine().reloadPlugins()
+
+    // Sticker Audio, Sticker React & View-Once Decrypt
+    const shouldCacheVo = config.cacheViewOnce ?? config.performanceMode !== 'nano'
+    const viewOnceCache = createViewOnceCache(
+        typeof config.viewOnceCacheOptions === 'object' ? config.viewOnceCacheOptions : undefined
+    )
+    if (shouldCacheVo) {
+        result.ev.on('messages.upsert', ({ messages }) => {
+            if (!Array.isArray(messages)) return
+            for (const m of messages) {
+                if (!m?.message || !m?.key?.remoteJid || !m?.key?.id) continue
+                const found = extractViewOnceMedia(m.message)
+                if (found?.viewOnce && (found.node?.mediaKey || found.node?.text)) {
+                    viewOnceCache.set(m.key.remoteJid, m.key.id, m)
+                }
+            }
+        })
+    }
+    result.viewOnceCache = viewOnceCache
+    result.extractViewOnceMedia = extractViewOnceMedia
+    result.isViewOnceMessage = isViewOnceMessage
+    result.decryptViewOnce = (msg, opts) => decryptViewOnce(result, msg, opts)
+    result.sendStickerAudio = (jid, opts) => sendStickerAudio(result, jid, opts)
+    result.sendStickerReact = (jid, targetKey, sticker, count = 1, opts) =>
+        sendStickerReact(result, jid, targetKey, sticker, count, opts)
 
     // Attach AIRich methods and return fuzzy-proxy-wrapped result
     return attachAIRich(result, config)

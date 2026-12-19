@@ -33,7 +33,6 @@ import {
 } from '../binary/wa-binary.js'
 import { USyncQuery, USyncUser } from './usync.js'
 import { makeSocket } from './socket-core.js'
-import { checkStatusWA } from '../utils/check-status.js'
 import {
 	buildSpamReportIq,
 	buildSimpleReportNode,
@@ -685,7 +684,6 @@ export const makeChatsSocket = config => {
 		updateGroupsAddPrivacy,
 		updateDefaultDisappearingMode,
 		reportSpam,
-		checkStatusWA,
 		getBusinessProfile,
 		resyncAppState,
 		chatModify,
@@ -703,5 +701,3 @@ export const makeChatsSocket = config => {
 		removeQuickReply
 	})
 }
-
-export { checkStatusWA }

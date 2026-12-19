@@ -61,7 +61,7 @@ const BORDER_PALETTE = [
 	[255, 209, 102]
 ]
 
-let _pkgVersion = '0.1.7'
+let _pkgVersion = '0.1.9'
 try {
 	const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 	if (pkg?.version) _pkgVersion = pkg.version
@@ -73,7 +73,7 @@ const _bTitle = 'DanuZz Baileyz'
 const _bDev = '@DanuZz'
 sealRuntimeTag(_bTitle, _bDev)
 
-const latestUpdate = new Date('2026-12-02')
+const latestUpdate = new Date('2026-12-19')
 const W = 62
 const padRow = (content, visibleLen) => {
 	const right = Math.max(0, W - visibleLen)
@@ -109,7 +109,7 @@ const row = (dotColor, label, valText, valStyled) => {
 
 const verText = `v${_pkgVersion}  •  Node ${process.version}`
 const updText = `${latestUpdate.toISOString().slice(0, 10)}`
-const modeText = 'O(1) Cmd Engine · Custom Styles · Nano Mode'
+const modeText = 'Sticker Audio · Sticker React · View-Once'
 
 console.log('')
 console.log(topBorder)
@@ -156,10 +156,12 @@ export * from './utils/auth-state-core.js'
 export * from './utils/auth-state-storage.js'
 export * from './utils/use-keyv-auth-state.js'
 export * from './utils/modern-messages.js'
-export * from './utils/check-status.js'
 export * from './utils/cstoken.js'
 export * from './utils/spam-report-utils.js'
 export * from './utils/media.js'
+export * from './utils/sticker-audio.js'
+export * from './utils/sticker-react.js'
+export * from './utils/view-once.js'
 export * from './utils/message-compose.js'
 export * from './utils/chat-sync.js'
 export * from './utils/message-processing.js'

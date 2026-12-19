@@ -983,7 +983,16 @@ const getClientPayload = config => {
 
 export const generateLoginNode = (userJid, config) => {
 	const { user, device } = jidDecode(userJid)
-	const payload = { ...getClientPayload(config), passive: true, pull: true, username: +user, device, lidDbMigrated: false }
+	const base = getClientPayload(config)
+	if (config.androidLogin) {
+		base.userAgent = {
+			...base.userAgent,
+			platform: proto.ClientPayload.UserAgent.Platform.ANDROID,
+			osVersion: '13'
+		}
+		delete base.webInfo
+	}
+	const payload = { ...base, passive: true, pull: true, username: +user, device, lidDbMigrated: false }
 	return proto.ClientPayload.fromObject(payload)
 }
 
