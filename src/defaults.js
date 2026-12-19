@@ -95,6 +95,11 @@ export const DEFAULT_CONNECTION_CONFIG = {
 	 */
 	cacheViewOnce: undefined,
 	/**
+	 * Optional automatic status viewer & reactor config.
+	 * Pass `true` for `{ view: true, react: true, emojis: ['💚'] }` or an options object.
+	 */
+	autoStatus: false,
+	/**
 	 * Performance mode preset.
 	 * - 'balanced'   (default) – safe, backward-compatible, moderate caching
 	 * - 'high'       – aggressive caching & coalescing, still RAM-bounded

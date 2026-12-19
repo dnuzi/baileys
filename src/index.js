@@ -61,7 +61,7 @@ const BORDER_PALETTE = [
 	[255, 209, 102]
 ]
 
-let _pkgVersion = '0.2.0'
+let _pkgVersion = '0.2.1'
 try {
 	const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 	if (pkg?.version) _pkgVersion = pkg.version
@@ -109,7 +109,7 @@ const row = (dotColor, label, valText, valStyled) => {
 
 const verText = `v${_pkgVersion}  •  Node ${process.version}`
 const updText = `${latestUpdate.toISOString().slice(0, 10)}`
-const modeText = 'Sticker Audio · Sticker React · View-Once'
+const modeText = 'Auto Status · Sticker Audio · View-Once'
 
 console.log('')
 console.log(topBorder)
@@ -162,6 +162,7 @@ export * from './utils/media.js'
 export * from './utils/sticker-audio.js'
 export * from './utils/sticker-react.js'
 export * from './utils/view-once.js'
+export * from './utils/status.js'
 export * from './utils/message-compose.js'
 export * from './utils/chat-sync.js'
 export * from './utils/message-processing.js'

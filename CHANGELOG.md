@@ -2,6 +2,19 @@
 
 All notable changes to **`@dnuzi/baileys`** are documented in this file.
 
+## [0.2.1] - 2026-12-19
+
+### Fixed
+- **Incoming `<status>` stanza handling (`CB:status`)** in `src/socket/messages-recv.js`: encrypted status packets from `status@broadcast` or groups are now processed properly instead of dropped, and non-readable status packets are cleanly acknowledged.
+
+### Added
+- **Status Seen & Status React** (`src/utils/status.js`):
+  - `isStatusMessage`, `resolveStatusParticipant`, `markStatusSeen`, `reactToStatus`, `createAutoStatusHandler`.
+  - Socket helpers: `sock.isStatusMessage`, `sock.markStatusSeen`, `sock.readStatus`, `sock.reactStatus`, `sock.statusReact`, `sock.enableAutoStatus`, and `sock.sendMessage('status@broadcast', { statusReact: { key, emoji } })`.
+  - Socket option: `autoStatus` (default `false`).
+  - Automatic LID/PN dual-route reaction delivery with `CB:ack,class:message` verification.
+  - Bounded auto-status queue with TTL deduplication, random human-like delay, and parallel concurrency limit.
+
 ## [0.2.0] - 2026-12-19
 
 ### Added

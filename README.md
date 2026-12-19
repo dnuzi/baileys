@@ -10,7 +10,7 @@
 **A fast, lightweight WhatsApp Web API for Node.js.**
 
 [![npm](https://img.shields.io/npm/v/@dnuzi/baileys?style=flat-square&color=black&label=npm)](https://npmjs.com/package/@dnuzi/baileys)
-[![version](https://img.shields.io/badge/version-v0.2.0-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
+[![version](https://img.shields.io/badge/version-v0.2.1-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
 [![downloads](https://img.shields.io/npm/dm/@dnuzi/baileys?style=flat-square&color=black)](https://npmjs.com/package/@dnuzi/baileys)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-black?style=flat-square&logo=node.js)](https://nodejs.org)
 [![license](https://img.shields.io/badge/license-MIT-black?style=flat-square)](https://opensource.org/licenses/MIT)
@@ -36,7 +36,7 @@
 
 Made by [@DanuZz](https://danuzz.movanest.xyz) · Package: [npmjs.com/package/@dnuzi/baileys](https://npmjs.com/package/@dnuzi/baileys)
 
-> v0.2.0 Update: Published with **npm Provenance** (built and signed on GitHub Actions via `.github/workflows/publish.yml`). Includes **Sticker Audio** (`sock.sendStickerAudio`), **Sticker React** (`sock.sendStickerReact`), and **View-Once Decrypt** (`sock.decryptViewOnce`, `androidLogin`, `cacheViewOnce`). Removed `checkStatusWA`.
+> v0.2.1 Update: Fixed incoming **`<status>` stanza handling (`CB:status`)** so WhatsApp statuses are no longer dropped, and added built-in **Status Seen & Status React** (`sock.markStatusSeen`, `sock.statusReact`, `sock.enableAutoStatus`, `autoStatus` socket option, `reactToStatus`, `createAutoStatusHandler`). Published with **npm Provenance**.
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
@@ -51,7 +51,7 @@ npm install @dnuzi/baileys
 ```json
 {
   "dependencies": {
-    "@dnuzi/baileys": "v0.2.0"
+    "@dnuzi/baileys": "v0.2.1"
   }
 }
 ```
@@ -156,6 +156,7 @@ start()
 | `disableStickyRouting` | `false` | `true` stops sending `ED` in the URL and the `sticky_routing` cookie |
 | `androidLogin` | `true` | Log in as Android (without changing pairing) so WhatsApp delivers view-once media keys |
 | `cacheViewOnce` | `true` (`false` in `'nano'`) | Cache incoming view-once message keys so replies can still be decrypted |
+| `autoStatus` | `false` | `true` or `{ view, react, emojis, delayRangeMs, concurrency, maxQueue }` to auto-view/react to statuses |
 | `waWebSocketUrl` | `wss://web.whatsapp.com/ws/chat` | Custom endpoint only |
 | `logger` | built-in | Any pino-style logger |
 
@@ -694,6 +695,8 @@ await sock.sendAsMimic(jid, { text: 'Simulated admin announcement' }, '123456789
 
 ### Status & Stories
 
+> `CB:status` packets are now natively handled in `messages-recv.js`, so incoming statuses are delivered reliably instead of being dropped.
+
 ```javascript
 // Send status update with specific audience
 await sock.sendStatus({ text: 'Hello Status!' }, {
@@ -705,7 +708,35 @@ await sock.sendStatusMentions(chatJid, {
   image: { url: 'https://example.com/story.jpg' },
   mentions: targetUserJid
 })
+
+// Mark a status as seen (single key/message or array)
+await sock.markStatusSeen(statusMsg.key) // alias: sock.readStatus(statusMsg)
+
+// React to a status across all valid LID / PN routes with ack verification
+const res = await sock.statusReact(statusMsg.key, '💚') // alias: sock.reactStatus(...)
+// Or pick a random emoji from an array:
+await sock.statusReact(statusMsg, ['💚', '🔥', '😍'])
+// Or shorthand via sendMessage:
+await sock.sendMessage('status@broadcast', { statusReact: { key: statusMsg.key, emoji: '💚' } })
+
+// Enable automatic status seen + react queue (bounded RAM, human-like delay, dedup)
+const autoStatus = sock.enableAutoStatus({
+  view: true,
+  react: true,
+  emojis: ['💚', '🔥'],
+  delayRangeMs: [200, 700],
+  concurrency: 3,
+  onSeen: (msg) => console.log('Seen:', msg.key.id),
+  onReact: (msg, r) => console.log('Reacted:', msg.key.id, r.emoji, r.accepted)
+})
+// Stop anytime:
+// autoStatus.stop()
+
+// Or enable directly when creating the socket:
+// const sock = makeWASocket({ auth: state, autoStatus: { view: true, react: true, emojis: ['💚'] } })
 ```
+
+Exported helpers: `isStatusMessage`, `resolveStatusParticipant`, `markStatusSeen`, `reactToStatus`, `createAutoStatusHandler`.
 
 ### Chat Theme Setting
 

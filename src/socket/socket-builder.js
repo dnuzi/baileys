@@ -22,6 +22,7 @@ import { generateWAMessageFromContent } from '../utils/message-compose.js'
 import { sendStickerAudio } from '../utils/sticker-audio.js'
 import { sendStickerReact } from '../utils/sticker-react.js'
 import { createViewOnceCache, decryptViewOnce, extractViewOnceMedia, isViewOnceMessage } from '../utils/view-once.js'
+import { createAutoStatusHandler, isStatusMessage, markStatusSeen, reactToStatus } from '../utils/status.js'
 
 const ALL_BUILDERS = [Button, Interactive, Carousel, Album, Poll, Payment, Order, Event, StickerPack, VerticalAlbum, GridImage, VideoGrid, A2UI]
 
@@ -71,6 +72,12 @@ export const makeMessageBuilderSocket = (config) => {
         if (content.stickerReact) {
             const { key, sticker, count, ...srOpts } = content.stickerReact
             return sendStickerReact(result, jid, key, sticker, count, srOpts)
+        }
+
+        // Status React shortcut
+        if (content.statusReact) {
+            const { key, emoji, ...stOpts } = content.statusReact
+            return reactToStatus(result, key, emoji, stOpts)
         }
 
         // Dispatch known builder keys (let raw proto interactiveMessage/carouselMessage pass cleanly if already formatted)
@@ -180,6 +187,20 @@ export const makeMessageBuilderSocket = (config) => {
     result.sendStickerAudio = (jid, opts) => sendStickerAudio(result, jid, opts)
     result.sendStickerReact = (jid, targetKey, sticker, count = 1, opts) =>
         sendStickerReact(result, jid, targetKey, sticker, count, opts)
+
+    // Status Seen & Status React
+    result.isStatusMessage = isStatusMessage
+    result.markStatusSeen = keyOrKeys => markStatusSeen(result, keyOrKeys)
+    result.readStatus = keyOrKeys => markStatusSeen(result, keyOrKeys)
+    result.reactStatus = (keyOrMsg, emoji, opts) => reactToStatus(result, keyOrMsg, emoji, opts)
+    result.statusReact = (keyOrMsg, emoji, opts) => reactToStatus(result, keyOrMsg, emoji, opts)
+    result.enableAutoStatus = opts => createAutoStatusHandler(result, opts)
+    if (config.autoStatus) {
+        result.autoStatusHandler = createAutoStatusHandler(
+            result,
+            config.autoStatus === true ? { view: true, react: true } : config.autoStatus
+        )
+    }
 
     // Attach AIRich methods and return fuzzy-proxy-wrapped result
     return attachAIRich(result, config)

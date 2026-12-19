@@ -1665,6 +1665,19 @@ export const makeMessagesRecvSocket = (config) => {
     ws.on('CB:message', async (node) => {
         await processNode('message', node, 'processing message', handleMessage);
     });
+    ws.on('CB:status', async (node) => {
+        const { id, from, participant, type } = node.attrs || {};
+        const readable = Array.isArray(node.content) && node.content.some(x => x.tag === 'enc' || x.tag === 'plaintext');
+        const isStatusOrigin = from === 'status@broadcast' || isJidGroup(from);
+        if (readable && isStatusOrigin && !shouldIgnoreJid(from)) {
+            await processNode('status', node, 'processing status', handleMessage);
+            return;
+        }
+        const attrs = { id, to: from, class: 'status' };
+        if (participant) attrs.participant = participant;
+        if (type) attrs.type = type;
+        await sendNode({ tag: 'ack', attrs }).catch(error => onUnexpectedError(error, 'acking status'));
+    });
     ws.on('CB:call', async (node) => {
         await processNode('call', node, 'handling call', handleCall);
     });

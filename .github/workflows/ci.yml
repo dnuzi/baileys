@@ -34,6 +34,9 @@ jobs:
             assert.equal(typeof b.sendStickerAudio, 'function');
             assert.equal(typeof b.sendStickerReact, 'function');
             assert.equal(typeof b.decryptViewOnce, 'function');
+            assert.equal(typeof b.markStatusSeen, 'function');
+            assert.equal(typeof b.reactToStatus, 'function');
+            assert.equal(typeof b.createAutoStatusHandler, 'function');
             assert.equal(b.checkStatusWA, undefined);
 
             const vo = { message: { viewOnceMessageV2: { message: { imageMessage: { mediaKey: Buffer.from('k') } } } } };
