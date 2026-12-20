@@ -151,6 +151,12 @@ export class WaVoipCoordinator {
         this.manager.on('call_screen_share', (call, share) => {
             ctx.emit('voip_call_screen_share', { call, share });
         });
+        this.manager.on('call_video_state', (call, videoState) => {
+            ctx.emit('voip_call_video_state', { call, videoState });
+        });
+        this.manager.on('call_inbound_video', (call, frame) => {
+            ctx.emit('voip_call_inbound_video', { call, frame });
+        });
         this.manager.on('call_error', (error) => {
             ctx.emit('voip_call_error', error);
         });

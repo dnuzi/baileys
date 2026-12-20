@@ -2,6 +2,19 @@
 
 All notable changes to **`@dnuzi/baileys`** are documented in this file.
 
+## [0.2.2] - 2026-12-20
+
+### Changed
+- **True zero runtime dependencies**: removed `chalk` from `package.json`.
+
+### Fixed
+- Forwarded `call_video_state` (`voip_call_video_state`) and `call_inbound_video` (`voip_call_inbound_video`) in `src/voip/WaVoipCoordinator.js`.
+
+### Added
+- **VoIP Call Recorder** (`src/voip/recorder.js`): Records incoming 16 kHz PCM audio (Float32 or s16le -> MP3) and raw H.264 Annex-B video (+ AAC -> MP4 with `+faststart` and stream-copy fallback). Supports mid-call video upgrade capture, auto-finalization, and sending recordings back to WhatsApp. Exports `CallRecorder`, `float32ToPcm16`, `startRecording`, `stopRecording`, `stopAndSendRecording`, `isRecording`, `getRecording`, `getActiveRecordingIds`, `listRecordings`.
+- **VoIP Controller & Auto-Responder** (`src/voip/controller.js`): Modes (`'both' | 'audio' | 'video' | 'reject' | 'ignore'`), caller blocklist, answer delay, max duration safety timer, auto-recording, loop playback, call history ring buffer, and call statistics. Exports `VoipController`, `createVoipController`.
+- Added normalized control & recording methods on `Voip` and `VoipCall`: `call.record()`, `call.stopRecording()`, `call.stopAndSendRecording()`, `voip.startRecording()`, `voip.stopRecording()`, `voip.stopAndSendRecording()`, `voip.listRecordings()`, `voip.createController()`, `voip.setMuted()`, `voip.setHandRaised()`, `voip.setVideoEnabled()`, `voip.setScreenShare()`, `voip.sendReaction()`, `voip.loadAudio()`, `voip.loadVideo()`, `voip.getActiveCalls()`.
+
 ## [0.2.1] - 2026-12-19
 
 ### Fixed

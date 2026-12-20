@@ -10,7 +10,7 @@
 **A fast, lightweight WhatsApp Web API for Node.js.**
 
 [![npm](https://img.shields.io/npm/v/@dnuzi/baileys?style=flat-square&color=black&label=npm)](https://npmjs.com/package/@dnuzi/baileys)
-[![version](https://img.shields.io/badge/version-v0.2.1-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
+[![version](https://img.shields.io/badge/version-v0.2.2-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
 [![downloads](https://img.shields.io/npm/dm/@dnuzi/baileys?style=flat-square&color=black)](https://npmjs.com/package/@dnuzi/baileys)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-black?style=flat-square&logo=node.js)](https://nodejs.org)
 [![license](https://img.shields.io/badge/license-MIT-black?style=flat-square)](https://opensource.org/licenses/MIT)
@@ -36,7 +36,7 @@
 
 Made by [@DanuZz](https://danuzz.movanest.xyz) · Package: [npmjs.com/package/@dnuzi/baileys](https://npmjs.com/package/@dnuzi/baileys)
 
-> v0.2.1 Update: Fixed incoming **`<status>` stanza handling (`CB:status`)** so WhatsApp statuses are no longer dropped, and added built-in **Status Seen & Status React** (`sock.markStatusSeen`, `sock.statusReact`, `sock.enableAutoStatus`, `autoStatus` socket option, `reactToStatus`, `createAutoStatusHandler`). Published with **npm Provenance**.
+> v0.2.2 Update: **True zero runtime dependencies** (`chalk` removed!). Fixed VoIP event forwarding (`voip_call_video_state`, `voip_call_inbound_video`) and added advanced VoIP features: **Call Recording** (`CallRecorder`, `startRecording`, `stopRecording`, `stopAndSendRecording`, `listRecordings`, `call.record()`), **VoIP Auto-Responder Controller** (`VoipController`, `createVoipController`, blocklist, modes, delay, stats, call history), and normalized call control methods (`setMuted`, `setHandRaised`, `setVideoEnabled`, `setScreenShare`, `sendReaction`, `loadAudio`, `loadVideo`).
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
@@ -51,7 +51,7 @@ npm install @dnuzi/baileys
 ```json
 {
   "dependencies": {
-    "@dnuzi/baileys": "v0.2.1"
+    "@dnuzi/baileys": "v0.2.2"
   }
 }
 ```
@@ -1376,6 +1376,56 @@ await voip.end(true)        // only release the slots
 - Going over the limit throws `Maximum concurrent calls reached`. In `callMany()` it is returned as `error` for that number and the rest still go through.
 - `callMany()` accepts the same media and options as `call()` and dials duplicate numbers once.
 - A safety timeout emits `error` if a call never ends (starts at 105 s).
+
+### Call Recording (Audio & Video)
+
+Record active calls directly to MP3 (16 kHz PCM) or MP4 (raw H.264 Annex-B + AAC with `+faststart`), including mid-call video upgrades. Uses system `ffmpeg` (zero extra npm dependencies).
+
+```javascript
+import Voip, { CallRecorder, startRecording, stopRecording, stopAndSendRecording, listRecordings } from '@dnuzi/baileys/voip'
+
+// Record directly from a VoipCall
+call.record({ dir: './recordings', isVideo: true, sock, targetJid: ownerJid })
+
+// Or via Voip helpers
+voip.startRecording(call.callId, { dir: './recordings' })
+const result = await voip.stopRecording(call.callId)
+// Or stop, finalize, and send straight to WhatsApp:
+await voip.stopAndSendRecording(call.callId, { targetJid: ownerJid })
+
+// List saved recordings
+const files = voip.listRecordings('./recordings', 10)
+```
+
+### VoIP Auto-Responder Controller
+
+Manage incoming calls with modes (`'both' | 'audio' | 'video' | 'reject' | 'ignore'`), blocklist, answer delay, max call duration safety timer, auto-recording, call history, and stats:
+
+```javascript
+const controller = voip.createController({
+  autoCall: true,
+  mode: 'both',              // 'both' | 'audio' | 'video' | 'reject' | 'ignore'
+  answerDelaySec: 1,
+  maxCallDurationSec: 180,
+  loopMedia: false,
+  autoRecord: true,
+  recordSendTo: 'owner',     // 'owner' | 'chat'
+  recordingsDir: './recordings',
+  audioSource: './voice.ogg',
+  videoSource: './clip.mp4',
+  resolution: '480p',
+  blocklist: ['94771234567']
+})
+
+await controller.start()
+
+controller.block('94779999999')
+controller.unblock('94779999999')
+console.log(controller.getStats())
+console.log(controller.getHistory(10))
+```
+
+Normalized `Voip` control methods: `setMuted`, `setHandRaised`, `setVideoEnabled`, `setScreenShare`, `sendReaction`, `loadAudio`, `loadVideo`, `getActiveCalls`.
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 

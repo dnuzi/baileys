@@ -61,7 +61,7 @@ const BORDER_PALETTE = [
 	[255, 209, 102]
 ]
 
-let _pkgVersion = '0.2.1'
+let _pkgVersion = '0.2.2'
 try {
 	const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 	if (pkg?.version) _pkgVersion = pkg.version
@@ -73,7 +73,7 @@ const _bTitle = 'DanuZz Baileyz'
 const _bDev = '@DanuZz'
 sealRuntimeTag(_bTitle, _bDev)
 
-const latestUpdate = new Date('2026-12-19')
+const latestUpdate = new Date('2026-12-20')
 const W = 62
 const padRow = (content, visibleLen) => {
 	const right = Math.max(0, W - visibleLen)
@@ -109,7 +109,7 @@ const row = (dotColor, label, valText, valStyled) => {
 
 const verText = `v${_pkgVersion}  •  Node ${process.version}`
 const updText = `${latestUpdate.toISOString().slice(0, 10)}`
-const modeText = 'Auto Status · Sticker Audio · View-Once'
+const modeText = 'Zero-Deps · VoIP Recorder · Auto Status'
 
 console.log('')
 console.log(topBorder)

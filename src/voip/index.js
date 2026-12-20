@@ -2,7 +2,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { EventEmitter } from 'node:events';
 import { VoipClient } from './voipClient.js';
-import { CallDirection, CallMediaType } from './types.js';
+import { CallDirection, CallMediaType, CallState, EndCallReason } from './types.js';
+import {
+    CallRecorder,
+    float32ToPcm16,
+    startRecording,
+    stopRecording,
+    stopAndSendRecording,
+    isRecording,
+    getRecording,
+    getActiveRecordingIds,
+    listRecordings,
+} from './recorder.js';
+import { VoipController, createVoipController } from './controller.js';
 
 const RESOLUTION_PRESETS = {
     '240p': { width: 320, height: 240, frameRate: 20 },
@@ -396,6 +408,22 @@ class VoipCall extends EventEmitter {
         return this.#silenced;
     }
 
+    record(options = {}) {
+        return startRecording(this, options);
+    }
+
+    stopRecording() {
+        return this.callId ? stopRecording(this.callId) : Promise.resolve(null);
+    }
+
+    stopAndSendRecording(options = {}) {
+        return this.callId ? stopAndSendRecording(this.callId, options) : Promise.resolve(null);
+    }
+
+    get isRecording() {
+        return this.callId ? isRecording(this.callId) : false;
+    }
+
     async end() {
         return this.hangup();
     }
@@ -613,6 +641,48 @@ export default class Voip {
     async hangup(callId) {
         return this.#requireCoordinator().endCall(callId);
     }
+    setMuted(callId, muted = true) {
+        return this.#requireCoordinator().setMute(callId, !!muted);
+    }
+    async setHandRaised(callId, raised = true) {
+        return this.#requireCoordinator().setHandRaised(callId, !!raised);
+    }
+    async setVideoEnabled(callId, enabled = true) {
+        const c = this.#requireCoordinator();
+        return enabled ? c.startVideoMidCall(callId) : c.stopVideoMidCall(callId, { keepSource: true });
+    }
+    async setScreenShare(callId, sharing = true) {
+        return this.#requireCoordinator().setScreenShare(callId, !!sharing);
+    }
+    sendReaction(callId, emoji) {
+        return this.#requireCoordinator().sendReaction(callId, emoji);
+    }
+    async loadAudio(callId, source) {
+        return this.#requireCoordinator().loadAudio(callId, source);
+    }
+    async loadVideo(callId, source) {
+        return this.#requireCoordinator().loadVideo(callId, source);
+    }
+    startRecording(callId, options = {}) {
+        const call = [...this.#calls].find((c) => c.callId === callId);
+        if (!call) throw new Error(`Active call ${callId} not found.`);
+        return startRecording(call, { sock: this.#conn, ...options });
+    }
+    stopRecording(callId) {
+        return stopRecording(callId);
+    }
+    stopAndSendRecording(callId, options = {}) {
+        return stopAndSendRecording(callId, { sock: this.#conn, ...options });
+    }
+    listRecordings(dir = './recordings', limit = 10) {
+        return listRecordings(dir, limit);
+    }
+    createController(options = {}) {
+        return createVoipController(this, { sock: this.#conn, ...options });
+    }
+    getActiveCalls() {
+        return this.calls;
+    }
     #requireCoordinator() {
         if (!this.coordinator)
             throw new Error('Call listen() first.');
@@ -626,3 +696,24 @@ export default class Voip {
         await Promise.all([...this.#calls].map((call) => call.hangup()));
     }
 }
+
+export {
+    Voip,
+    VoipCall,
+    VoipClient,
+    CallRecorder,
+    VoipController,
+    createVoipController,
+    float32ToPcm16,
+    startRecording,
+    stopRecording,
+    stopAndSendRecording,
+    isRecording,
+    getRecording,
+    getActiveRecordingIds,
+    listRecordings,
+    CallDirection,
+    CallMediaType,
+    CallState,
+    EndCallReason,
+};

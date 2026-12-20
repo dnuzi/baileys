@@ -1,7 +1,7 @@
 {
   "name": "@dnuzi/baileys",
-  "version": "0.2.1",
-  "description": "WhatsApp Web API Library Modification By DanuZz.",
+  "version": "0.2.2",
+  "description": "Zero-dependency WhatsApp Web API Library Modification By DanuZz.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dnuzi/baileys.git"
@@ -47,9 +47,6 @@
   "scripts": {
     "preinstall": "node ./engine-requirements.js",
     "benchmark": "node scripts/benchmark.js"
-  },
-  "dependencies": {
-    "chalk": "^4.1.2"
   },
   "engines": {
     "node": ">=18.0.0"
