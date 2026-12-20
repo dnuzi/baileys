@@ -104,7 +104,9 @@ export class WaManualRelay extends EventEmitter {
     this.logger.debug('manual relay configuring relays', { count: relays.length });
     this.configuring = true;
     for (const relay of relays) {
-      const port = relay.port || CONFIG.TRUE_WEB_CLIENT_RELAY_PORT;
+      // WhatsApp's <te2> nodes often advertise UDP 3478 (STUN/mobile port), while the
+      // web client DTLS/SCTP relay listens on UDP 3480 (TRUE_WEB_CLIENT_RELAY_PORT).
+      const port = relay.port === 3478 ? CONFIG.TRUE_WEB_CLIENT_RELAY_PORT : (relay.port || CONFIG.TRUE_WEB_CLIENT_RELAY_PORT);
       const connectionId = this.makeConnectionId(relay.ip, port, relay.authTokenId);
       this.relayMap.set(connectionId, {
         id: connectionId,
@@ -363,6 +365,7 @@ export class WaManualRelay extends EventEmitter {
       });
 
       conn.connectionTimeout = setTimeout(() => {
+        this.logger.debug('relay connect timed out', { connectionId: relayInfo.id, ip: targetIp, port: targetPort, dtlsConnected: dtls.isConnected });
         settle(new Error(`relay connect timed out after ${CONFIG.CONNECTION_TIMEOUT_MS}ms`));
       }, CONFIG.CONNECTION_TIMEOUT_MS);
 
@@ -524,13 +527,14 @@ export class WaManualRelay extends EventEmitter {
   }
 
   sendToRelay(ip, port, data) {
+    const normalizedPort = port === 3478 ? CONFIG.TRUE_WEB_CLIENT_RELAY_PORT : port;
     if (this.configuring) {
-      this.globalBuffer.push({ ip, port, data });
+      this.globalBuffer.push({ ip, port: normalizedPort, data });
       this.globalBufferedBytes += byteLengthOf(data);
       return;
     }
     for (const [, conn] of this.connections) {
-      if (conn.relayInfo.ip !== ip || conn.relayInfo.port !== port) continue;
+      if (conn.relayInfo.ip !== ip || (conn.relayInfo.port !== port && conn.relayInfo.port !== normalizedPort)) continue;
       if (conn.state === ConnectionState.Open && conn.dataChannel) {
         try {
           conn.dataChannel.send(data);

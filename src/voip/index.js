@@ -472,7 +472,8 @@ export default class Voip {
     }
     async call(jid, media, resolution, options = {}) {
         this.#assertCapacity();
-        const targetJid = String(jid || '').replace(/\D/g, '');
+        const raw = String(jid || '').trim();
+        const targetJid = raw.includes('@') ? raw : raw.replace(/\D/g, '');
         if (!targetJid)
             throw new Error('Invalid phone number / jid.');
         return this.#launch(targetJid, media, resolution, options, (client, first, videoConfig) => client.call(targetJid, {
@@ -562,7 +563,10 @@ export default class Voip {
                     : Math.max(item?.durationMs ?? 120_000, 45_000) + 60_000;
                 scheduleSafety(windowMs);
             };
-            const call = new VoipCall(items, () => { this.#calls.delete(call); }, {
+            const call = new VoipCall(items, () => {
+                if (safetyTimer.handle) clearTimeout(safetyTimer.handle);
+                this.#calls.delete(call);
+            }, {
                 autoEndCall: options.autoEndCall,
                 loop: options.loop,
                 autoDowngrade: options.autoDowngrade,
@@ -582,8 +586,12 @@ export default class Voip {
                 call._finish('failed');
                 throw err;
             }
-            activeCall.on('ended', () => clearTimeout(safetyTimer.handle));
-            activeCall.on('error', () => clearTimeout(safetyTimer.handle));
+            if (activeCall.ended) {
+                clearTimeout(safetyTimer.handle);
+            } else {
+                activeCall.once('ended', () => clearTimeout(safetyTimer.handle));
+                activeCall.once('error', () => clearTimeout(safetyTimer.handle));
+            }
             await call._attach(activeCall);
             return call;
         }

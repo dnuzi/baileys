@@ -10,7 +10,7 @@
 **A fast, lightweight WhatsApp Web API for Node.js.**
 
 [![npm](https://img.shields.io/npm/v/@dnuzi/baileys?style=flat-square&color=black&label=npm)](https://npmjs.com/package/@dnuzi/baileys)
-[![version](https://img.shields.io/badge/version-v0.2.2-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
+[![version](https://img.shields.io/badge/version-v0.2.3-black?style=flat-square)](https://npmjs.com/package/@dnuzi/baileys)
 [![downloads](https://img.shields.io/npm/dm/@dnuzi/baileys?style=flat-square&color=black)](https://npmjs.com/package/@dnuzi/baileys)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-black?style=flat-square&logo=node.js)](https://nodejs.org)
 [![license](https://img.shields.io/badge/license-MIT-black?style=flat-square)](https://opensource.org/licenses/MIT)
@@ -36,7 +36,7 @@
 
 Made by [@DanuZz](https://danuzz.movanest.xyz) · Package: [npmjs.com/package/@dnuzi/baileys](https://npmjs.com/package/@dnuzi/baileys)
 
-> v0.2.2 Update: **True zero runtime dependencies** (`chalk` removed!). Fixed VoIP event forwarding (`voip_call_video_state`, `voip_call_inbound_video`) and added advanced VoIP features: **Call Recording** (`CallRecorder`, `startRecording`, `stopRecording`, `stopAndSendRecording`, `listRecordings`, `call.record()`), **VoIP Auto-Responder Controller** (`VoipController`, `createVoipController`, blocklist, modes, delay, stats, call history), and normalized call control methods (`setMuted`, `setHandRaised`, `setVideoEnabled`, `setScreenShare`, `sendReaction`, `loadAudio`, `loadVideo`).
+> v0.2.3 Update: **Fixed VoIP outgoing calls, ACK error 439, LID JID handling, and live audio/video relay connectivity** — fixed `<offer>` stanza child order & capability byte (`0x13`), preserved `@lid` JIDs in `Voip.call()`, mapped WhatsApp relay port `3478` → `3480` for DTLS/SCTP handshake, terminated failed calls on ACK error, and prevented uncaught safety-timeout crashes. Zero runtime dependencies.
 
 <p align="center"><img src="https://raw.githubusercontent.com/dnuzi/mova-npm-media/771b2cfb40aa7aa905214c6ca8e400040bb43b0f/assets/divider.svg" width="100%" height="10" alt=""/></p>
 
@@ -51,7 +51,7 @@ npm install @dnuzi/baileys
 ```json
 {
   "dependencies": {
-    "@dnuzi/baileys": "v0.2.2"
+    "@dnuzi/baileys": "v0.2.3"
   }
 }
 ```

@@ -4,8 +4,8 @@
 
 | Version | Supported |
 | ------- | --------- |
-| `0.2.2` (latest) | :white_check_mark: |
-| `< 0.2.2` | :x: |
+| `0.2.3` (latest) | :white_check_mark: |
+| `< 0.2.3` | :x: |
 
 We recommend always running the latest release from npm:
 

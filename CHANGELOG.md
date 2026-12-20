@@ -2,6 +2,15 @@
 
 All notable changes to **`@dnuzi/baileys`** are documented in this file.
 
+## [0.2.3] - 2026-12-20
+
+### Fixed
+- **VoIP relay port mapping (`3478` → `3480`)** in `src/voip/relay/WaManualRelay.js`: WhatsApp `<te2>` nodes advertise UDP port `3478`, while the Web DTLS/SCTP relay listens on UDP `3480`. Fixes `dtlsConnected: false` / 20s relay timeouts and enables live two-way audio & video streaming.
+- **VoIP `<offer>` ACK error `439`** in `src/voip/signaling/signaling.js`: enforced strict child node order (`privacy → audio(8000) → audio(16000) → net → capability → destination → encopt → device-identity → video`) and corrected `CAPABILITY_OFFER` final byte (`0x07` → `0x13`).
+- **VoIP LID JID preservation** in `src/voip/index.js`: `Voip.call()` now keeps `@lid` and `@s.whatsapp.net` JIDs intact instead of stripping non-digits.
+- **VoIP ACK error handling** in `src/voip/call/WaCallMediaSession.js`: properly emits error, transitions call to ended, and cleans up immediately when the server rejects an offer.
+- **VoIP safety timeout crash** in `src/voip/index.js`: clears the safety timer on release and immediately when `activeCall.ended` is already true.
+
 ## [0.2.2] - 2026-12-20
 
 ### Changed

@@ -95,7 +95,7 @@ export async function decryptCallKey(deps, node, peerJid, logger) {
     }
     return undefined;
 }
-const CAPABILITY_OFFER = new Uint8Array([0x01, 0x05, 0xf7, 0x09, 0xe4, 0xbb, 0x07]);
+const CAPABILITY_OFFER = new Uint8Array([0x01, 0x05, 0xf7, 0x09, 0xe4, 0xbb, 0x13]);
 const CAPABILITY_PREACCEPT = new Uint8Array([0x01, 0x05, 0xff, 0x09, 0xe4, 0xbb, 0x07]);
 export async function buildCallParticipantNodes(deps, devices, callKey) {
     await deps.sessionResolver.ensureSessionsBatch(devices);
@@ -143,21 +143,9 @@ export async function buildOfferStanza(deps, stores, callId, callKey, peerJid, i
     catch (err) {
         log.trace('tctoken lookup failed', { message: toError(err).message });
     }
+    // Strict child node order required by WhatsApp signaling server (prevents ACK error 439):
+    // privacy -> audio(8000) -> audio(16000) -> net -> capability -> destination -> encopt -> device-identity -> video
     offerContent.push({ tag: 'audio', attrs: { enc: 'opus', rate: '8000' }, content: undefined }, { tag: 'audio', attrs: { enc: 'opus', rate: '16000' }, content: undefined });
-    if (isVideo) {
-
-        offerContent.push({
-            tag: 'video',
-            attrs: {
-                enc: 'h.264',
-                dec: 'H264',
-                screen_width: '1920',
-                screen_height: '1080',
-                device_orientation: '0'
-            },
-            content: undefined
-        });
-    }
     offerContent.push({ tag: 'net', attrs: { medium: '3' }, content: undefined });
     offerContent.push({
         tag: 'capability',
@@ -177,7 +165,20 @@ export async function buildOfferStanza(deps, stores, callId, callKey, peerJid, i
             content: creds.signedIdentity
         });
     }
-    return {
+    if (isVideo) {
+        offerContent.push({
+            tag: 'video',
+            attrs: {
+                enc: 'h.264',
+                dec: 'H264',
+                screen_width: '1920',
+                screen_height: '1080',
+                device_orientation: '0'
+            },
+            content: undefined
+        });
+    }
+    const stanza = {
         tag: 'call',
         attrs: { to: peerJid, id: generateCallStanzaId() },
         content: [
@@ -188,6 +189,16 @@ export async function buildOfferStanza(deps, stores, callId, callKey, peerJid, i
             }
         ]
     };
+    log.debug('[DIAG] offer stanza', {
+        to: peerJid,
+        callCreator,
+        isVideo,
+        deviceCount: devices.length,
+        hasTcToken: offerContent.some((c) => c.tag === 'privacy'),
+        hasDeviceIdentity: offerContent.some((c) => c.tag === 'device-identity'),
+        children: offerContent.map((c) => c.tag)
+    });
+    return stanza;
 }
 export async function buildAcceptStanza(deps, callId, callKey, peerJid, callCreator, isVideo) {
     await deps.messageDispatch.syncSignalSession(callCreator);

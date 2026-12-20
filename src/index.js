@@ -61,7 +61,7 @@ const BORDER_PALETTE = [
 	[255, 209, 102]
 ]
 
-let _pkgVersion = '0.2.2'
+let _pkgVersion = '0.2.3'
 try {
 	const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 	if (pkg?.version) _pkgVersion = pkg.version

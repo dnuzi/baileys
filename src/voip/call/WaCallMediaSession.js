@@ -549,7 +549,17 @@ export class WaCallMediaSession {
             return;
         const error = node.attrs?.error;
         if (error) {
-            this.logger.error('ack error', { callId: this.info.callId, error });
+            this.logger.error('ack error', { callId: this.info.callId, error, attrs: node.attrs });
+            const err = new Error(`Call offer rejected by WhatsApp server (ACK error ${error})`);
+            err.callId = this.info.callId;
+            err.ackError = error;
+            this.delegate.emitError?.(err);
+            if (!this.info.isEnded) {
+                this.info.applyTransition({ type: 'terminated', reason: EndCallReason.Failed });
+                this.delegate.emitState(this.info);
+                this.delegate.emitEnded?.(this.info);
+                this.cleanup();
+            }
             return;
         }
         const { relays, participantJids, uuid, selfPid, peerPid, hbhKey } = parseRelayFromAck(node);
