@@ -968,7 +968,8 @@ const prepareNativeFlowButtons = message => {
 			}
 			return button
 		}),
-		messageParamsJson: JSON.stringify(messageParamsJson)
+		messageParamsJson: JSON.stringify(messageParamsJson),
+		messageVersion: message.messageVersion ?? 1
 	}
 }
 
@@ -1358,7 +1359,7 @@ export const generateWAMessageContent = async (message, options) => {
 						}
 						const isValidHeader = hasValidCarouselHeader(carouselHeader)
 						if (!isValidHeader) throw new Boom('Invalid media type for carousel card', { statusCode: 400 })
-						const carouselCard = { nativeFlowMessage: prepareNativeFlowButtons(card.nativeFlow ? card : { nativeFlow: [] }) }
+						const carouselCard = { nativeFlowMessage: prepareNativeFlowButtons(card.nativeFlow || card.interactiveButtons ? card : { nativeFlow: [] }) }
 						// header media wajib ada di setiap card (dulu hilang kalau card memakai `text`, dan TypeError kalau tanpa `caption`)
 						carouselCard.header = { title: card.title || '', subtitle: card.subtitle || '', hasMediaAttachment: true }
 						Object.assign(carouselCard.header, carouselHeader)

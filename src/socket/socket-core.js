@@ -43,12 +43,39 @@ const wMexQuery = (variables, queryId, query, generateMessageTag) =>
 		content: [{ tag: 'query', attrs: { query_id: queryId }, content: Buffer.from(JSON.stringify({ variables }), 'utf-8') }]
 	})
 
+const decodeMexContentToString = content => {
+	if (typeof content === 'string') return content
+	if (Buffer.isBuffer(content)) return content.toString('utf-8')
+	if (content instanceof Uint8Array) return Buffer.from(content.buffer, content.byteOffset, content.byteLength).toString('utf-8')
+	return String(content)
+}
+
+const parseMexJsonSafe = (content, dataPath, result) => {
+	const raw = decodeMexContentToString(content)
+	const trimmed = raw.trim()
+	if (!trimmed) return null
+	const jsonStart = trimmed.indexOf('{')
+	try {
+		return JSON.parse(trimmed)
+	} catch (err) {
+		if (jsonStart > 0) {
+			try {
+				return JSON.parse(trimmed.slice(jsonStart))
+			} catch {
+				// fall through to Boom error below
+			}
+		}
+		const action = (dataPath || '').startsWith('xwa2_') ? dataPath.substring(5).replace(/_/g, ' ') : dataPath?.replace(/_/g, ' ') || 'query'
+		throw new Boom(`Failed to ${action}: invalid JSON response from server (${err.message})`, { statusCode: 502, data: result })
+	}
+}
+
 export const executeWMexQuery = async (variables, queryId, dataPath, query, generateMessageTag) => {
 	const result = await wMexQuery(variables, queryId, query, generateMessageTag)
 	const child = getBinaryNodeChild(result, 'result')
 	if (child?.content) {
-		const data = JSON.parse(child.content.toString())
-		if (data.errors && data.errors.length > 0) {
+		const data = parseMexJsonSafe(child.content, dataPath, result)
+		if (data?.errors && data.errors.length > 0) {
 			const errorMessages = data.errors.map(err => err.message || 'Unknown error').join(', ')
 			const firstError = data.errors[0]
 			const errorCode = firstError.extensions?.error_code || 400

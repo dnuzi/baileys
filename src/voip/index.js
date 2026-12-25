@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { EventEmitter } from 'node:events';
 import { VoipClient } from './voipClient.js';
+import { WasmVoipManager, WasmVoipCall } from './wasm/wrapper.js';
 import { CallDirection, CallMediaType, CallState, EndCallReason } from './types.js';
 import {
     CallRecorder,
@@ -431,6 +432,8 @@ class VoipCall extends EventEmitter {
 
 export default class Voip {
     #conn;
+    #engineMode;
+    #wasm = null;
     #client = null;
     #clientForConn = null;
     #calls = new Set();
@@ -441,12 +444,19 @@ export default class Voip {
     #voipLogLevel;
     constructor(conn, opts = {}) {
         this.#conn = conn;
+        this.#engineMode = opts.engine === 'js' ? 'js' : 'wasm';
         this.#ffprobePath = opts.ffprobePath || 'ffprobe';
         this.#voipLogLevel = opts.voipLogLevel ?? 'warn';
         this.#maxConcurrentCalls = opts.maxConcurrentCalls ?? 1;
         if (!Number.isSafeInteger(this.#maxConcurrentCalls) || this.#maxConcurrentCalls < 1)
             throw new Error('maxConcurrentCalls must be a positive integer.');
         this.#tmpDir = opts.tmpDir;
+    }
+    #getWasm() {
+        if (this.#wasm)
+            return this.#wasm;
+        this.#wasm = new WasmVoipManager(this.#conn, { logger: this.#conn?.logger });
+        return this.#wasm;
     }
     #getClient() {
         if (this.#client && this.#clientForConn === this.#conn)
@@ -458,6 +468,9 @@ export default class Voip {
         });
         this.#clientForConn = this.#conn;
         return this.#client;
+    }
+    get engine() {
+        return this.#engineMode;
     }
     get calls() {
         return [...this.#calls];
@@ -476,6 +489,9 @@ export default class Voip {
         const targetJid = raw.includes('@') ? raw : raw.replace(/\D/g, '');
         if (!targetJid)
             throw new Error('Invalid phone number / jid.');
+        if (this.#engineMode === 'wasm') {
+            return this.#launchWasm(targetJid, media, resolution, options, (mgr, items, videoConfig) => mgr.place(targetJid, items, videoConfig, options));
+        }
         return this.#launch(targetJid, media, resolution, options, (client, first, videoConfig) => client.call(targetJid, {
             audioSource: first.source,
             isVideo: first.kind === 'video',
@@ -487,6 +503,13 @@ export default class Voip {
     async accept(callId, media, resolution, options = {}) {
         await this.listen();
         this.#assertCapacity();
+        if (this.#engineMode === 'wasm') {
+            const mgr = this.#getWasm();
+            const info = mgr.incoming.find((c) => c.callId === callId);
+            if (!info)
+                throw new Error(`Unknown call ${callId}.`);
+            return this.#launchWasm(info.jid, media, resolution, options, (m, items, videoConfig) => m.accept(callId, items, videoConfig, options));
+        }
         const info = this.coordinator.getCall(callId);
         if (!info)
             throw new Error(`Unknown call ${callId}.`);
@@ -501,12 +524,23 @@ export default class Voip {
     }
     async reject(callId, reason) {
         await this.listen();
+        if (this.#engineMode === 'wasm') {
+            return this.#getWasm().reject(callId);
+        }
         return this.coordinator.rejectCall(callId, reason);
     }
     get incoming() {
+        if (this.#engineMode === 'wasm') {
+            return this.#wasm?.incoming ?? [];
+        }
         return (this.coordinator?.getCalls() ?? []).filter((info) => info.direction === CallDirection.Incoming && info.isRinging);
     }
     onIncoming(listener) {
+        if (this.#engineMode === 'wasm') {
+            const mgr = this.#getWasm();
+            mgr.on('incoming', listener);
+            return () => mgr.off('incoming', listener);
+        }
         const coordinator = this.#requireCoordinator();
         const wrapped = (info) => listener({
             callId: info.callId,
@@ -518,6 +552,52 @@ export default class Voip {
         });
         coordinator.on('call_incoming', wrapped);
         return () => coordinator.off('call_incoming', wrapped);
+    }
+    async #launchWasm(targetJid, media, resolution, options, begin) {
+        this.#pending++;
+        let reserved = true;
+        const releaseReservation = () => {
+            if (!reserved)
+                return;
+            reserved = false;
+            this.#pending--;
+        };
+        const items = [];
+        const cleanupItems = () => {
+            for (const item of items) {
+                if (item?.isTemp && fs.existsSync(item.source))
+                    fs.unlink(item.source, () => { });
+            }
+        };
+        try {
+            const rawItems = Array.isArray(media) ? media : [media ?? 'silence'];
+            for (const raw of rawItems) {
+                if (raw === 'silence' || raw == null) {
+                    items.push({ kind: 'audio', source: 'silence', isTemp: false });
+                    continue;
+                }
+                items.push(await normalizeItem(raw, this.#ffprobePath, this.#tmpDir));
+            }
+            const first = items[0];
+            const videoConfig = resolveVideoConfig(resolution, { width: first.sourceWidth, height: first.sourceHeight });
+            const mgr = this.#getWasm();
+            await mgr.ensureReady();
+            const call = await begin(mgr, items, videoConfig);
+            this.#calls.add(call);
+            releaseReservation();
+            call.once('ended', () => {
+                this.#calls.delete(call);
+                cleanupItems();
+            });
+            return call;
+        }
+        catch (err) {
+            cleanupItems();
+            throw err;
+        }
+        finally {
+            releaseReservation();
+        }
     }
     async #launch(targetJid, media, resolution, options, begin) {
         this.#pending++;
@@ -624,6 +704,10 @@ export default class Voip {
     }
 
     async listen() {
+        if (this.#engineMode === 'wasm') {
+            await this.#getWasm().ensureReady();
+            return this;
+        }
         await this.#getClient().connect();
         return this;
     }
@@ -641,34 +725,64 @@ export default class Voip {
         return this;
     }
     async acceptCall(callId) {
+        if (this.#engineMode === 'wasm')
+            return this.accept(callId);
         return this.#requireCoordinator().acceptCall(callId);
     }
     async rejectCall(callId, reason) {
+        if (this.#engineMode === 'wasm')
+            return this.reject(callId, reason);
         return this.#requireCoordinator().rejectCall(callId, reason);
     }
     async hangup(callId) {
+        if (this.#engineMode === 'wasm') {
+            const call = this.#wasm?.getCall(callId);
+            if (call) return call.hangup();
+            return;
+        }
         return this.#requireCoordinator().endCall(callId);
     }
     setMuted(callId, muted = true) {
+        if (this.#engineMode === 'wasm') {
+            return this.#wasm?.getCall(callId)?.mute(!!muted);
+        }
         return this.#requireCoordinator().setMute(callId, !!muted);
     }
     async setHandRaised(callId, raised = true) {
+        if (this.#engineMode === 'wasm') {
+            return this.#wasm?.getCall(callId)?.raiseHand(!!raised);
+        }
         return this.#requireCoordinator().setHandRaised(callId, !!raised);
     }
     async setVideoEnabled(callId, enabled = true) {
+        if (this.#engineMode === 'wasm') {
+            return this.#wasm?.getCall(callId)?.setVideoEnabled(!!enabled);
+        }
         const c = this.#requireCoordinator();
         return enabled ? c.startVideoMidCall(callId) : c.stopVideoMidCall(callId, { keepSource: true });
     }
     async setScreenShare(callId, sharing = true) {
+        if (this.#engineMode === 'wasm') {
+            return this.#wasm?.getCall(callId)?.shareScreen(!!sharing);
+        }
         return this.#requireCoordinator().setScreenShare(callId, !!sharing);
     }
     sendReaction(callId, emoji) {
+        if (this.#engineMode === 'wasm') {
+            return this.#wasm?.getCall(callId)?.react(emoji) ?? false;
+        }
         return this.#requireCoordinator().sendReaction(callId, emoji);
     }
     async loadAudio(callId, source) {
+        if (this.#engineMode === 'wasm') {
+            return this.#wasm?.getCall(callId)?.loadAudio(source);
+        }
         return this.#requireCoordinator().loadAudio(callId, source);
     }
     async loadVideo(callId, source) {
+        if (this.#engineMode === 'wasm') {
+            return this.#wasm?.getCall(callId)?.loadVideo(source);
+        }
         return this.#requireCoordinator().loadVideo(callId, source);
     }
     startRecording(callId, options = {}) {
@@ -698,6 +812,10 @@ export default class Voip {
     }
     async end(force = false) {
         if (force) {
+            if (this.#wasm) {
+                this.#wasm.dispose();
+                this.#wasm = null;
+            }
             this.#calls.clear();
             return;
         }
@@ -709,6 +827,8 @@ export {
     Voip,
     VoipCall,
     VoipClient,
+    WasmVoipManager,
+    WasmVoipCall,
     CallRecorder,
     VoipController,
     createVoipController,

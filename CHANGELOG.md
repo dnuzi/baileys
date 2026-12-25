@@ -2,6 +2,15 @@
 
 All notable changes to **`@dnuzi/baileys`** are documented in this file.
 
+## [0.2.4] - 2026-12-25
+
+### Fixed
+- **Native-flow buttons & carousels rendering on WhatsApp Web/Android** (`src/utils/message-compose.js`): `prepareNativeFlowButtons()` now includes `messageVersion: message.messageVersion ?? 1`, and carousel cards also accept `interactiveButtons` in addition to `nativeFlow`.
+- **Newsletter / channel `w:mex` JSON parse errors** (`src/socket/socket-core.js`, `src/socket/messages-recv.js`): safely decodes `Buffer`, `Uint8Array`, and string payloads before `JSON.parse()`, handles leading non-JSON prefix bytes cleanly, and avoids crashing on non-JSON binary notification frames.
+
+### Added
+- **Vendored Rust WASM VoIP engine** (`src/voip/wasm/`) with pure-JS DTLS/SCTP relay adapter (`relay-adapter.js`) and Baileys socket host bridge (`host-adapter.js`). Still zero runtime npm dependencies.
+
 ## [0.2.3] - 2026-12-20
 
 ### Fixed

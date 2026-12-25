@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
 import { createNoopLogger } from '../shim/core.js';
-import { isLidJid } from '../shim/protocol.js';
+import { isLidJid, toUserJid } from '../shim/protocol.js';
 import { hasNodeChild } from '../shim/transport.js';
 import { resolvePositive, toError } from '../shim/util.js';
 import { generateCallKey } from '../crypto/encryption.js';
@@ -42,6 +42,7 @@ export class WaCallManager extends EventEmitter {
             const selfLid = creds?.meLid || creds?.meJid || '';
             await session.initMedia(selfLid, peerJid);
             const offerStanza = await buildOfferStanza(this.deps, this.stores, callId, callKey, peerJid, options.isVideo ?? false, this.logger.child({ component: 'signaling' }));
+            session.offerStanzaId = offerStanza.attrs?.id || null;
             await this.deps.lowLevelCoordinator.sendNode(offerStanza);
         }
         catch (err) {
@@ -385,6 +386,14 @@ export class WaCallManager extends EventEmitter {
             if (session)
                 return session;
         }
+        const ackId = node.attrs?.id;
+        if (ackId) {
+            for (const session of this.calls.values()) {
+                if (session.offerStanzaId && session.offerStanzaId === ackId) {
+                    return session;
+                }
+            }
+        }
         const outgoing = [];
         for (const session of this.calls.values()) {
             if (session.info.isInitiator && !session.info.isEnded) {
@@ -396,9 +405,19 @@ export class WaCallManager extends EventEmitter {
         }
         if (outgoing.length === 1)
             return outgoing[0];
-
-        this.logger.trace('offer ack could not be routed', {
+        const fromJid = node.attrs?.from;
+        if (fromJid) {
+            const fromBase = toUserJid(fromJid);
+            const matched = outgoing.filter((s) => toUserJid(s.info.peerJid) === fromBase);
+            if (matched.length === 1)
+                return matched[0];
+            if (matched.length > 1)
+                return matched[matched.length - 1];
+        }
+        this.logger.warn('offer ack could not be routed', {
             callId: callId ?? null,
+            ackId: ackId ?? null,
+            from: fromJid ?? null,
             candidateCount: outgoing.length
         });
         return null;

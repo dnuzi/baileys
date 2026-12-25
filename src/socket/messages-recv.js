@@ -167,10 +167,24 @@ export const makeMessagesRecvSocket = (config) => {
             }
             let mexResponse;
             try {
-                mexResponse = JSON.parse(updateNode.content.toString());
+                const rawContent = updateNode.content;
+                const rawText = typeof rawContent === 'string'
+                    ? rawContent
+                    : Buffer.isBuffer(rawContent)
+                        ? rawContent.toString('utf-8')
+                        : rawContent instanceof Uint8Array
+                            ? Buffer.from(rawContent.buffer, rawContent.byteOffset, rawContent.byteLength).toString('utf-8')
+                            : String(rawContent ?? '');
+                const trimmed = rawText.trim();
+                const jsonStart = trimmed.indexOf('{');
+                if (jsonStart < 0) {
+                    logger.debug({ opName, len: rawText.length }, 'skipping non-JSON mex notification payload');
+                    return;
+                }
+                mexResponse = JSON.parse(jsonStart > 0 ? trimmed.slice(jsonStart) : trimmed);
             }
             catch (error) {
-                logger.error({ err: error, opName }, 'failed to parse mex notification JSON');
+                logger.warn({ err: error, opName }, 'failed to parse mex notification JSON');
                 return;
             }
             if (mexResponse.errors?.length) {
@@ -274,7 +288,13 @@ export const makeMessagesRecvSocket = (config) => {
                 return;
             }
             const contentBuf = typeof payloadContent === 'string' ? Buffer.from(payloadContent, 'binary') : Buffer.from(payloadContent);
-            data = JSON.parse(contentBuf.toString());
+            const rawText = contentBuf.toString('utf-8').trim();
+            const jsonStart = rawText.indexOf('{');
+            if (jsonStart < 0) {
+                logger.debug({ opName: payloadNode?.attrs?.op_name, len: contentBuf.length }, 'skipping non-JSON legacy mex newsletter notification');
+                return;
+            }
+            data = JSON.parse(jsonStart > 0 ? rawText.slice(jsonStart) : rawText);
         }
         catch (error) {
             logger.error({ err: error, node: binaryNodeToString(node) }, 'failed to parse mex newsletter notification');

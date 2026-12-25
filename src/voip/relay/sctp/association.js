@@ -8,11 +8,11 @@ const RETRANSMIT_TIMEOUT_MS = 1000;
 const MAX_INIT_RETRIES = 5;
 const HEARTBEAT_INTERVAL_MS = 5000;
 
-const SEND_WINDOW_SIZE = 32;
-const MAX_VIDEO_QUEUE_AGE_MS = 400;
-const MAX_QUEUED_VIDEO_PACKETS = 200;
+const SEND_WINDOW_SIZE = 64;
+const MAX_VIDEO_QUEUE_AGE_MS = 1200;
+const MAX_QUEUED_VIDEO_PACKETS = 512;
 const MAX_QUEUED_AUDIO_FRAMES = 20;
-const MAX_VIDEO_IN_FLIGHT = 24;
+const MAX_VIDEO_IN_FLIGHT = 48;
 const STALE_GAP_TSN_LIMIT = 512;
 
 function randomUint32() {
@@ -201,7 +201,7 @@ export class SctpAssociation extends EventEmitter {
       const tsn = this.#nextTsn;
       this.#nextTsn = (this.#nextTsn + 1) >>> 0;
       const streamSeq = isAudio ? this.#outboundStreamSeq++ : this.#outboundVideoStreamSeq++;
-      const chunk = sctp.buildData({ tsn, streamId: 0, streamSeq, ppid: 53, payload, unordered: isAudio });
+      const chunk = sctp.buildData({ tsn, streamId: 0, streamSeq: 0, ppid: 53, payload, unordered: true });
       const packet = sctp.buildPacket({ sourcePort: SCTP_PORT, destinationPort: SCTP_PORT, verificationTag: this.#peerVerificationTag, chunks: [chunk] });
       const entry = { packet, timer: null, isAudio };
       this.#inFlight.set(tsn, entry);
